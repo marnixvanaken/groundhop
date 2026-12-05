@@ -62,6 +62,8 @@ DAGEN = 60
 # De competities waarvan de clubs meedoen, met hun niveau in hun land. Elke
 # club brengt zijn hele speelschema mee: beker en Europa dus ook. Een
 # competitie erbij kost een minuut per nacht (een speelschema per club).
+# De Regionalliga West (RLW) stond erin, maar Transfermarkt gaf op die code
+# geen clubs; een nieuwe code eerst proberen met --club op een van zijn clubs.
 #   code op Transfermarkt, naam, land (voor OpenStreetMap), niveau
 COMPETITIES = [
     ("NL1", "Eredivisie", "nl", 1),
@@ -72,7 +74,6 @@ COMPETITIES = [
     ("L1", "Bundesliga", "de", 1),
     ("L2", "2. Bundesliga", "de", 2),
     ("L3", "3. Liga", "de", 3),
-    ("RLW", "Regionalliga West", "de", 4),
     ("FR1", "Ligue 1", "fr", 1),
     ("FR2", "Ligue 2", "fr", 2),
 ]
@@ -84,6 +85,8 @@ EUROPA = {"CL", "CLQ", "EL", "ELQ", "UCOL", "UCOQ", "ECLQ", "19YL", "USC"}
 NIVEAU = {code: niveau for code, _, _, niveau in COMPETITIES} | NIVEAU_EXTRA
 
 MIN_CLUBS, MAX_CLUBS = 12, 24
+WACHT_OPNIEUW = 20        # seconden voor een tweede poging op een speelschema
+STOP_NA = 5               # zoveel clubs achter elkaar mislukt: stoppen
 OPNIEUW_PROBEREN = 30     # dagen voordat een stadion zonder plek weer gezocht wordt
 
 # Wikidata en OpenStreetMap willen weten wie er vraagt; geen persoonsgegevens.
@@ -543,14 +546,28 @@ def haal_alles(opnieuw: bool = False, dump: bool = False) -> int:
 
     schemas, mislukt = {}, []
     ids = list(clubs)
+    op_rij = 0
     for i, cid in enumerate(ids):
         voortgang("speelschema's", i, len(ids))
-        rijen = tmap.speelschema(cid, jaar)
+        rijen = []
+        # Houdt Transfermarkt ons vijf clubs achter elkaar tegen, dan heeft
+        # verder vragen geen zin: de rest krijgt zijn duels van de vorige ronde.
+        if op_rij < STOP_NA:
+            print(f"  [{i + 1}/{len(ids)}] {clubs[cid].get('naam') or cid}", flush=True)
+            rijen = tmap.speelschema(cid, jaar)
+            if not rijen:
+                # Meestal Cloudflare die even afremt (403): wachten helpt.
+                print(f"    … over {WACHT_OPNIEUW} s nog een keer", flush=True)
+                time.sleep(WACHT_OPNIEUW)
+                rijen = tmap.speelschema(cid, jaar)
+            tmap.wacht()
+        op_rij = 0 if rijen else op_rij + 1
         if not rijen:
             mislukt.append(cid)
             rijen = oude_duels(cid, vorige, vandaag.isoformat())
         schemas[cid] = rijen
-        tmap.wacht()
+    if op_rij >= STOP_NA:
+        print(f"  ! Transfermarkt hield {STOP_NA} clubs achter elkaar tegen; gestopt")
     if len(mislukt) == len(ids):
         print("  ✗ geen enkel speelschema opgehaald — het vorige bestand blijft staan")
         voortgang("klaar")

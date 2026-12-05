@@ -799,9 +799,19 @@ class Handler(SimpleHTTPRequestHandler):
                 self.end_headers()
 
 
+class Server(ThreadingHTTPServer):
+    def handle_error(self, request, client_address):
+        """Een browser die de verbinding verbreekt voordat het antwoord er is
+        (je wisselt van scherm terwijl live zetten nog loopt) is geen fout van
+        de server. Op Windows gaf dat een hele traceback per verzoek."""
+        if isinstance(sys.exc_info()[1], ConnectionError):
+            return
+        super().handle_error(request, client_address)
+
+
 if __name__ == "__main__":
     DATA_DIR.mkdir(exist_ok=True)
-    server = ThreadingHTTPServer(("", PORT), Handler)
+    server = Server(("", PORT), Handler)
     print(f"\n  ⚽ Match Tracker Server")
     print(f"  ─────────────────────────────────")
     print(f"  Open: http://localhost:{PORT}")
