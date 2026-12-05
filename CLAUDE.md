@@ -24,3 +24,14 @@ De albums (clubs en stadions per competitie) volgen altijd het lopende seizoen.
   de laptop ophaalt, staat in `data/collecties_seizoen.json`. Vanuit de cloud is
   Transfermarkt niet bereikbaar: de juiste lijsten komen van de laptop.
 - Test: `python3 test/collecties.test.py`.
+
+## Home Assistant
+
+`homeassistant/groundhop/` is een add-on die GroundHop dag en nacht draait op een
+Home Assistant (de Green van de gebruiker), met de nachtronde van `server.py`. De
+repo is via `repository.yaml` als add-on-repository toe te voegen. Bij elke start
+haalt `run.sh` de nieuwste versie op en start het `opstarten.py`, net als
+`GroundHop.bat`. Draait GroundHop op de Green, dan werkt een herstart van de
+add-on hem bij. De uitleg voor de gebruiker staat in `DOCS.md`.
+
+- Test: `python3 test/homeassistant.test.py`.
