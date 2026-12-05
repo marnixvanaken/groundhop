@@ -243,7 +243,7 @@ def albums(d, clubs, coords, venues):
         groep = f"{comp['naam']} {label}"
         items = [club_uit(c) for c in lijst]
         uit.append({"id": f"{comp['id']}-clubs", "soort": "clubs", "groep": groep,
-                    "titel": "Clubs", "items": items})
+                    "land": comp.get("land"), "titel": "Clubs", "items": items})
 
         stadions = {}
         for c in lijst:
@@ -260,7 +260,7 @@ def albums(d, clubs, coords, venues):
                           "gezien": bool(v), "n": v["visits"] if v else 0,
                           "key": v["key"] if v else None})
         uit.append({"id": f"{comp['id']}-stadions", "soort": "stadions", "groep": groep,
-                    "titel": "Stadions", "items": items})
+                    "land": comp.get("land"), "titel": "Stadions", "items": items})
 
     landen = defaultdict(int)
     for p in d["players"]:

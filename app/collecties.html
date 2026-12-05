@@ -21,6 +21,9 @@
    album; wat je nog mist zie je pas in het album zelf, zodat dit overzicht
    kort blijft. */
 .uitleg{font-size:13px; color:var(--content-2); padding:0 4px; line-height:1.45;}
+/* Het vlaggetje van het land voor de naam van de competitie; iets groter dan
+   de kleine kapitalen ernaast, anders valt hij weg. */
+.card-head h2 .vlag-img{height:1.15em; vertical-align:-0.2em; margin-right:0.5em;}
 </style>
 </head>
 <body>
@@ -42,7 +45,7 @@ function render(){
   const groepen = [];
   for (const a of albums()){
     let g = groepen.find(x => x.naam === a.groep);
-    if (!g) groepen.push(g = {naam: a.groep, albums: []});
+    if (!g) groepen.push(g = {naam: a.groep, land: a.land, albums: []});
     g.albums.push(a);
   }
   const vol = albums().filter(a => a.gezien === a.totaal).length;
@@ -51,7 +54,7 @@ function render(){
       ? `${vol} van de ${albums().length} ${vol === 1 ? 'is' : 'zijn'} al vol.` : ''}</p>
     ${groepen.map(g => `
       <section class="card">
-        <div class="card-head"><h2>${esc(g.naam)}</h2></div>
+        <div class="card-head"><h2>${vlag(g.land)}${esc(g.naam)}</h2></div>
         <div style="height:6px"></div>
         ${g.albums.map(a => `
           <a class="album-rij" href="${albumHref(a.id)}">

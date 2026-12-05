@@ -5,12 +5,14 @@
   "clubs": "tm = het Transfermarkt-id van de club; daarop wordt gekoppeld. Zonder id (een club die je nog nooit zag) wordt op naam gekoppeld.",
   "stadions": "Een stadion telt als je er een wedstrijd zag, van welke competitie ook. De namen worden vergeleken met je stadions en hun aliassen in venue_coords.json.",
   "landen": "Werelddelen volgen de confederaties; en/sx/wa/nx zijn Engeland, Schotland, Wales en Noord-Ierland, zoals Transfermarkt ze codeert.",
-  "tm_code": "De code van de competitie op Transfermarkt: NL1 Eredivisie, NL2 Keuken Kampioen Divisie, BE1 Jupiler Pro League."
+  "tm_code": "De code van de competitie op Transfermarkt: NL1 Eredivisie, NL2 Keuken Kampioen Divisie, BE1 Jupiler Pro League, ES1 LaLiga, GB1 Premier League, IT1 Serie A, L1 Bundesliga, FR1 Ligue 1.",
+  "land": "Het land van de competitie, als vlag op Collecties; en is Engeland, zoals bij de werelddelen."
  },
  "competities": [
   {
    "id": "eredivisie",
    "naam": "Eredivisie",
+   "land": "nl",
    "seizoen": "2025/26",
    "clubs": [
     {
@@ -109,6 +111,7 @@
   {
    "id": "kkd",
    "naam": "Keuken Kampioen Divisie",
+   "land": "nl",
    "seizoen": "2025/26",
    "clubs": [
     {
@@ -212,6 +215,7 @@
   {
    "id": "pro-league",
    "naam": "Jupiler Pro League",
+   "land": "be",
    "seizoen": "2025/26",
    "clubs": [
     {
@@ -296,6 +300,531 @@
     }
    ],
    "tm_code": "BE1"
+  },
+  {
+   "id": "laliga",
+   "naam": "LaLiga",
+   "land": "es",
+   "seizoen": "2025/26",
+   "tm_code": "ES1",
+   "clubs": [
+    {
+     "naam": "Real Madrid",
+     "tm": 418,
+     "stadion": "Santiago Bernabéu"
+    },
+    {
+     "naam": "FC Barcelona",
+     "tm": 131,
+     "stadion": "Spotify Camp Nou"
+    },
+    {
+     "naam": "Atlético Madrid",
+     "tm": 13,
+     "stadion": "Riyadh Air Metropolitano"
+    },
+    {
+     "naam": "Athletic Bilbao",
+     "tm": 621,
+     "stadion": "San Mamés"
+    },
+    {
+     "naam": "Villarreal CF",
+     "tm": 1050,
+     "stadion": "Estadio de la Cerámica"
+    },
+    {
+     "naam": "Real Betis Sevilla",
+     "tm": 150,
+     "stadion": "Estadio de La Cartuja"
+    },
+    {
+     "naam": "Celta de Vigo",
+     "tm": 940,
+     "stadion": "Abanca-Balaídos"
+    },
+    {
+     "naam": "Rayo Vallecano",
+     "tm": 367,
+     "stadion": "Estadio de Vallecas"
+    },
+    {
+     "naam": "CA Osasuna",
+     "tm": 331,
+     "stadion": "El Sadar"
+    },
+    {
+     "naam": "RCD Mallorca",
+     "tm": 237,
+     "stadion": "Estadi Mallorca Son Moix"
+    },
+    {
+     "naam": "Real Sociedad",
+     "tm": 681,
+     "stadion": "Reale Arena"
+    },
+    {
+     "naam": "Valencia CF",
+     "tm": 1049,
+     "stadion": "Mestalla"
+    },
+    {
+     "naam": "Getafe CF",
+     "tm": 3709,
+     "stadion": "Coliseum"
+    },
+    {
+     "naam": "RCD Espanyol Barcelona",
+     "tm": 714,
+     "stadion": "RCDE Stadium"
+    },
+    {
+     "naam": "Deportivo Alavés",
+     "tm": 1108,
+     "stadion": "Mendizorroza"
+    },
+    {
+     "naam": "Girona FC",
+     "tm": 12321,
+     "stadion": "Estadi Montilivi"
+    },
+    {
+     "naam": "Sevilla FC",
+     "tm": 368,
+     "stadion": "Ramón Sánchez-Pizjuán"
+    },
+    {
+     "naam": "Elche CF",
+     "tm": 1531,
+     "stadion": "Estadio Martínez Valero"
+    },
+    {
+     "naam": "Levante UD",
+     "tm": 3368,
+     "stadion": "Ciutat de València"
+    },
+    {
+     "naam": "Real Oviedo",
+     "tm": 2497,
+     "stadion": "Estadio Carlos Tartiere"
+    }
+   ]
+  },
+  {
+   "id": "premier-league",
+   "naam": "Premier League",
+   "land": "en",
+   "seizoen": "2025/26",
+   "tm_code": "GB1",
+   "clubs": [
+    {
+     "naam": "Liverpool FC",
+     "tm": 31,
+     "stadion": "Anfield"
+    },
+    {
+     "naam": "Arsenal FC",
+     "tm": 11,
+     "stadion": "Emirates Stadium"
+    },
+    {
+     "naam": "Manchester City",
+     "tm": 281,
+     "stadion": "Etihad Stadium"
+    },
+    {
+     "naam": "Chelsea FC",
+     "tm": 631,
+     "stadion": "Stamford Bridge"
+    },
+    {
+     "naam": "Newcastle United",
+     "tm": 762,
+     "stadion": "St James' Park"
+    },
+    {
+     "naam": "Aston Villa",
+     "tm": 405,
+     "stadion": "Villa Park"
+    },
+    {
+     "naam": "Nottingham Forest",
+     "tm": 703,
+     "stadion": "The City Ground"
+    },
+    {
+     "naam": "Brighton & Hove Albion",
+     "tm": 1237,
+     "stadion": "American Express Stadium"
+    },
+    {
+     "naam": "AFC Bournemouth",
+     "tm": 989,
+     "stadion": "Vitality Stadium"
+    },
+    {
+     "naam": "Brentford FC",
+     "tm": 1148,
+     "stadion": "Gtech Community Stadium"
+    },
+    {
+     "naam": "Fulham FC",
+     "tm": 931,
+     "stadion": "Craven Cottage"
+    },
+    {
+     "naam": "Crystal Palace",
+     "tm": 873,
+     "stadion": "Selhurst Park"
+    },
+    {
+     "naam": "Everton FC",
+     "tm": 29,
+     "stadion": "Hill Dickinson Stadium"
+    },
+    {
+     "naam": "West Ham United",
+     "tm": 379,
+     "stadion": "London Stadium"
+    },
+    {
+     "naam": "Manchester United",
+     "tm": 985,
+     "stadion": "Old Trafford"
+    },
+    {
+     "naam": "Wolverhampton Wanderers",
+     "tm": 543,
+     "stadion": "Molineux Stadium"
+    },
+    {
+     "naam": "Tottenham Hotspur",
+     "tm": 148,
+     "stadion": "Tottenham Hotspur Stadium"
+    },
+    {
+     "naam": "Leeds United",
+     "tm": 399,
+     "stadion": "Elland Road"
+    },
+    {
+     "naam": "Burnley FC",
+     "tm": 1132,
+     "stadion": "Turf Moor"
+    },
+    {
+     "naam": "Sunderland AFC",
+     "tm": 289,
+     "stadion": "Stadium of Light"
+    }
+   ]
+  },
+  {
+   "id": "serie-a",
+   "naam": "Serie A",
+   "land": "it",
+   "seizoen": "2025/26",
+   "tm_code": "IT1",
+   "clubs": [
+    {
+     "naam": "SSC Napoli",
+     "tm": 6195,
+     "stadion": "Stadio Diego Armando Maradona"
+    },
+    {
+     "naam": "Inter",
+     "tm": 46,
+     "stadion": "Giuseppe Meazza"
+    },
+    {
+     "naam": "Atalanta BC",
+     "tm": 800,
+     "stadion": "New Balance Arena"
+    },
+    {
+     "naam": "Juventus FC",
+     "tm": 506,
+     "stadion": "Allianz Stadium"
+    },
+    {
+     "naam": "AS Roma",
+     "tm": 12,
+     "stadion": "Olimpico di Roma"
+    },
+    {
+     "naam": "ACF Fiorentina",
+     "tm": 430,
+     "stadion": "Stadio Artemio Franchi"
+    },
+    {
+     "naam": "SS Lazio",
+     "tm": 398,
+     "stadion": "Olimpico di Roma"
+    },
+    {
+     "naam": "AC Milan",
+     "tm": 5,
+     "stadion": "Giuseppe Meazza"
+    },
+    {
+     "naam": "Bologna FC 1909",
+     "tm": 1025,
+     "stadion": "Stadio Renato Dall'Ara"
+    },
+    {
+     "naam": "Como 1907",
+     "tm": 1047,
+     "stadion": "Stadio Giuseppe Sinigaglia"
+    },
+    {
+     "naam": "Torino FC",
+     "tm": 416,
+     "stadion": "Stadio Olimpico Grande Torino"
+    },
+    {
+     "naam": "Udinese Calcio",
+     "tm": 410,
+     "stadion": "Bluenergy Stadium"
+    },
+    {
+     "naam": "Genoa CFC",
+     "tm": 252,
+     "stadion": "Stadio Luigi Ferraris"
+    },
+    {
+     "naam": "Hellas Verona",
+     "tm": 276,
+     "stadion": "Stadio Marcantonio Bentegodi"
+    },
+    {
+     "naam": "Cagliari Calcio",
+     "tm": 1390,
+     "stadion": "Unipol Domus"
+    },
+    {
+     "naam": "Parma Calcio 1913",
+     "tm": 130,
+     "stadion": "Stadio Ennio Tardini"
+    },
+    {
+     "naam": "US Lecce",
+     "tm": 1005,
+     "stadion": "Stadio Via del Mare"
+    },
+    {
+     "naam": "US Sassuolo",
+     "tm": 6574,
+     "stadion": "Mapei Stadium - Città del Tricolore"
+    },
+    {
+     "naam": "Pisa Sporting Club",
+     "tm": 4172,
+     "stadion": "Arena Garibaldi"
+    },
+    {
+     "naam": "US Cremonese",
+     "tm": 2239,
+     "stadion": "Stadio Giovanni Zini"
+    }
+   ]
+  },
+  {
+   "id": "bundesliga",
+   "naam": "Bundesliga",
+   "land": "de",
+   "seizoen": "2025/26",
+   "tm_code": "L1",
+   "clubs": [
+    {
+     "naam": "FC Bayern München",
+     "tm": 27,
+     "stadion": "Allianz Arena"
+    },
+    {
+     "naam": "Bayer Leverkusen",
+     "tm": 15,
+     "stadion": "BayArena"
+    },
+    {
+     "naam": "Eintracht Frankfurt",
+     "tm": 24,
+     "stadion": "Deutsche Bank Park"
+    },
+    {
+     "naam": "Borussia Dortmund",
+     "tm": 16,
+     "stadion": "SIGNAL IDUNA PARK"
+    },
+    {
+     "naam": "SC Freiburg",
+     "tm": 60,
+     "stadion": "Europa-Park Stadion"
+    },
+    {
+     "naam": "1.FSV Mainz 05",
+     "tm": 39,
+     "stadion": "MEWA ARENA"
+    },
+    {
+     "naam": "RB Leipzig",
+     "tm": 23826,
+     "stadion": "Red Bull Arena"
+    },
+    {
+     "naam": "SV Werder Bremen",
+     "tm": 86,
+     "stadion": "Weserstadion"
+    },
+    {
+     "naam": "VfB Stuttgart",
+     "tm": 79,
+     "stadion": "MHPArena"
+    },
+    {
+     "naam": "Borussia Mönchengladbach",
+     "tm": 18,
+     "stadion": "Borussia-Park"
+    },
+    {
+     "naam": "VfL Wolfsburg",
+     "tm": 82,
+     "stadion": "Volkswagen Arena"
+    },
+    {
+     "naam": "FC Augsburg",
+     "tm": 167,
+     "stadion": "WWK ARENA"
+    },
+    {
+     "naam": "1.FC Union Berlin",
+     "tm": 89,
+     "stadion": "Stadion An der Alten Försterei"
+    },
+    {
+     "naam": "FC St. Pauli",
+     "tm": 35,
+     "stadion": "Millerntor-Stadion"
+    },
+    {
+     "naam": "TSG 1899 Hoffenheim",
+     "tm": 533,
+     "stadion": "PreZero Arena"
+    },
+    {
+     "naam": "1.FC Heidenheim 1846",
+     "tm": 2036,
+     "stadion": "Voith-Arena"
+    },
+    {
+     "naam": "1.FC Köln",
+     "tm": 3,
+     "stadion": "RheinEnergieSTADION"
+    },
+    {
+     "naam": "Hamburger SV",
+     "tm": 41,
+     "stadion": "Volksparkstadion"
+    }
+   ]
+  },
+  {
+   "id": "ligue-1",
+   "naam": "Ligue 1",
+   "land": "fr",
+   "seizoen": "2025/26",
+   "tm_code": "FR1",
+   "clubs": [
+    {
+     "naam": "Paris Saint-Germain",
+     "tm": 583,
+     "stadion": "Parc des Princes"
+    },
+    {
+     "naam": "Olympique Marseille",
+     "tm": 244,
+     "stadion": "Orange Vélodrome"
+    },
+    {
+     "naam": "AS Monaco",
+     "tm": 162,
+     "stadion": "Stade Louis II"
+    },
+    {
+     "naam": "OGC Nice",
+     "tm": 417,
+     "stadion": "Allianz Riviera"
+    },
+    {
+     "naam": "LOSC Lille",
+     "tm": 1082,
+     "stadion": "Decathlon Arena - Stade Pierre-Mauroy"
+    },
+    {
+     "naam": "Olympique Lyon",
+     "tm": 1041,
+     "stadion": "Groupama Stadium"
+    },
+    {
+     "naam": "RC Strasbourg Alsace",
+     "tm": 667,
+     "stadion": "Stade de la Meinau"
+    },
+    {
+     "naam": "RC Lens",
+     "tm": 826,
+     "stadion": "Stade Bollaert-Delelis"
+    },
+    {
+     "naam": "Stade Brestois 29",
+     "tm": 3911,
+     "stadion": "Stade Francis-Le Blé"
+    },
+    {
+     "naam": "FC Toulouse",
+     "tm": 415,
+     "stadion": "Stadium de Toulouse"
+    },
+    {
+     "naam": "AJ Auxerre",
+     "tm": 290,
+     "stadion": "Stade de l'Abbé-Deschamps"
+    },
+    {
+     "naam": "Stade Rennais FC",
+     "tm": 273,
+     "stadion": "Roazhon Park"
+    },
+    {
+     "naam": "FC Nantes",
+     "tm": 995,
+     "stadion": "Stade de la Beaujoire - Louis Fonteneau"
+    },
+    {
+     "naam": "Angers SCO",
+     "tm": 1420,
+     "stadion": "Stade Raymond-Kopa"
+    },
+    {
+     "naam": "Le Havre AC",
+     "tm": 738,
+     "stadion": "Stade Océane"
+    },
+    {
+     "naam": "FC Lorient",
+     "tm": 1158,
+     "stadion": "Stade du Moustoir - Yves Allainmat"
+    },
+    {
+     "naam": "Paris FC",
+     "tm": 10004,
+     "stadion": "Stade Jean-Bouin"
+    },
+    {
+     "naam": "FC Metz",
+     "tm": 347,
+     "stadion": "Stade Saint-Symphorien"
+    }
+   ]
   }
  ],
  "werelddelen": [
