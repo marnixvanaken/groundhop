@@ -4,3 +4,6 @@
 # publiceer.py vergelijkt de data byte voor byte met GitHub. Zet git op Windows
 # hier CRLF in, dan lijkt alles veranderd en gaat het meteen opnieuw live.
 data/*.json -text
+
+# Met CRLF start bash het startscript van de Home Assistant-add-on niet.
+*.sh text eol=lf

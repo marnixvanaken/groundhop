@@ -1,0 +1,5 @@
+# Hierdoor kan Home Assistant deze repo als add-on-repository toevoegen
+# (Add-on Store, ⋮, Repositories). De add-on zelf staat in homeassistant/groundhop/.
+name: GroundHop
+url: https://github.com/marnixvanaken/groundhop
+maintainer: GroundHop
