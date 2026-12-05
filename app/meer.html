@@ -17,8 +17,9 @@
 <style>
 /* Alleen wat dit scherm zelf nodig heeft; de rest staat in groundhop.css.
 
-   Meer is de plek voor wat geen eigen tab verdient: toevoegen, de lijsten
-   van clubs, competities en scheidsrechters, en waar de data vandaan komt. */
+   Meer is de plek voor wat geen eigen tab verdient: toevoegen, wedstrijden in
+   de buurt, de lijsten van clubs, competities en scheidsrechters, en waar de
+   data vandaan komt. */
 .icoon{width:30px; height:30px; border-radius:8px; flex-shrink:0;
   display:flex; align-items:center; justify-content:center;
   background:var(--accent); color:var(--card);}
@@ -205,6 +206,12 @@ function render(alleClubs){
       <span class="icoon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></span>
       <span class="lijst-main"><span class="lijst-naam">Wedstrijd toevoegen</span>
         <span class="lijst-sub">Zoek een club, kies de duels die je zag</span></span>
+      <span class="chev" aria-hidden="true">›</span>
+    </a>
+    <a class="lijst-rij" href="buurt.html">
+      <span class="icoon" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M8 14.5s5-4 5-8a5 5 0 0 0-10 0c0 4 5 8 5 8z"/><circle cx="8" cy="6.5" r="1.4"/></svg></span>
+      <span class="lijst-main"><span class="lijst-naam">In de buurt</span>
+        <span class="lijst-sub">Wedstrijden bij jou in de buurt, ook in stadions waar je nog niet was</span></span>
       <span class="chev" aria-hidden="true">›</span>
     </a>
     <a class="lijst-rij" href="nieuwtjes.html">

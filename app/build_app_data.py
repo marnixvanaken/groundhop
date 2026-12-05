@@ -178,15 +178,41 @@ def plat(tekst):
     return "".join(c for c in t.lower() if c.isalnum())
 
 
+def stadion_zoeker(venues, coords):
+    """Zoekt een stadion uit je verzameling op naam: geeft het stadion of None.
+
+    Stadionnamen verschillen per bron en per sponsor, dus elke naam die een
+    bezocht stadion draagt (ook de aliassen in venue_coords.json) doet mee, en
+    een naam van minstens zes tekens mag in de andere voorkomen ('Stayen' in
+    'Daio Wasabi Stayen Stadium').
+    """
+    bezocht = {}
+    for v in venues:
+        c = coords.get(v["key"]) or {}
+        for naam in {v["key"], *v["namen"], c.get("display"), *c.get("aliases", [])}:
+            if naam:
+                bezocht[plat(naam)] = v
+
+    def stadion_van(naam):
+        k = plat(naam)
+        if not k:
+            return None
+        if k in bezocht:
+            return bezocht[k]
+        if len(k) >= 6:
+            for b, v in bezocht.items():
+                if k in b or (len(b) >= 6 and b in k):
+                    return v
+        return None
+    return stadion_van
+
+
 def albums(d, clubs, coords, venues):
     """De verzamelalbums uit data/collecties.json, met wat je al zag.
 
     Een club telt als je hem zag spelen, in welke competitie ook; gekoppeld op
     Transfermarkt-id, anders op naam. Een stadion telt als je er een wedstrijd
-    zag. Stadionnamen verschillen per bron en per sponsor, dus elke naam die een
-    bezocht stadion draagt (ook de aliassen in venue_coords.json) doet mee, en
-    een naam van minstens zes tekens mag in de andere voorkomen ('Stayen' in
-    'Daio Wasabi Stayen Stadium').
+    zag (stadion_zoeker).
     """
     pad = ROOT / "data" / "collecties.json"
     if not pad.exists():
@@ -211,21 +237,7 @@ def albums(d, clubs, coords, venues):
         return {"naam": c["naam"], "gezien": False, "n": 0, "crest": wapen(tm), "club": None}
 
     club_op_naam = {plat(c["name"]): c for c in clubs.values()}
-    bezocht = {}
-    for v in venues:
-        c = coords.get(v["key"]) or {}
-        for naam in {v["key"], *v["namen"], c.get("display"), *c.get("aliases", [])}:
-            if naam:
-                bezocht[plat(naam)] = v
-    def stadion_van(naam):
-        k = plat(naam)
-        if k in bezocht:
-            return bezocht[k]
-        if len(k) >= 6:
-            for b, v in bezocht.items():
-                if k in b or (len(b) >= 6 and b in k):
-                    return v
-        return None
+    stadion_van = stadion_zoeker(venues, coords)
 
     # De lijst van het lopende seizoen, als je laptop die heeft opgehaald
     # (collecties_vul.py); anders de terugvallijst uit collecties.json.
@@ -275,6 +287,40 @@ def albums(d, clubs, coords, venues):
         a["gezien"] = sum(1 for i in a["items"] if i["gezien"])
         a["totaal"] = len(a["items"])
     return uit
+
+
+def buurt(d, venues, stadion_sleutel, stadion_van):
+    """De wedstrijden in de buurt (data/in_de_buurt.json, van buurt.py op je
+    laptop), met per stadion of je er al was. None als je laptop ze nog niet
+    ophaalde.
+
+    Al geweest: op naam (stadion_zoeker, met aliassen en sponsornamen), en
+    anders op nummer. Transfermarkt geeft een stadion het nummer van de club
+    die er thuis speelt; een duel in de buurt draagt dat van de thuisclub. Zo
+    herkent hij De Koel ook als het stadion inmiddels anders heet.
+    """
+    pad = ROOT / "data" / "in_de_buurt.json"
+    if not pad.exists():
+        return None
+    b = json.loads(pad.read_text(encoding="utf-8"))
+    op_nummer = {}
+    for m in d["matches"]:
+        v = m.get("venue") or {}
+        if v.get("id") is not None and v.get("name"):
+            op_nummer.setdefault(str(v["id"]), stadion_sleutel(v["name"]))
+    bezoeken = {v["key"]: v["visits"] for v in venues}
+    for cid, st in b.get("stadions", {}).items():
+        gevonden = stadion_van(st["naam"])
+        key = gevonden["key"] if gevonden else op_nummer.get(cid)
+        if key in bezoeken:
+            st["key"], st["n"] = key, bezoeken[key]
+    # De codes zijn van Transfermarkt, ook als je eigen data van Sofascore komt.
+    for code, c in b.get("competities", {}).items():
+        if re.fullmatch(r"[A-Za-z0-9]+", code):
+            c["logo"] = f"https://img.a.transfermarkt.technology/logo/homepageWappen150x150/{code.lower()}.png"
+        if code in DONKER_LOGO:
+            c["donker"] = True
+    return b
 
 
 def main():
@@ -464,6 +510,9 @@ def main():
         })
     venues.sort(key=lambda v: (-v["visits"], v["name"]))
 
+    met_namen = [dict(v, namen=agg[v["key"]]["namen"]) for v in venues]
+    stadion_van = stadion_zoeker(met_namen, coords)
+
     omtrek = json.loads((ROOT / "data" / "europe_outline.json").read_text(encoding="utf-8"))
     west, zuid, oost, noord = omtrek["_uitsnede"]
 
@@ -479,8 +528,7 @@ def main():
         "offmap": [v["key"] for v in venues if v["lat"] is not None
                    and not (west <= v["lon"] <= oost and zuid <= v["lat"] <= noord)],
         "records": d.get("records") or {},
-        "albums": albums(d, clubs, coords,
-                         [dict(v, namen=agg[v["key"]]["namen"]) for v in venues]),
+        "albums": albums(d, clubs, coords, met_namen),
         "totals": {
             "matches": len(matches),
             "goals": d.get("total_goals_witnessed") or alle_goals,
@@ -573,6 +621,9 @@ def main():
           f"{len(clubs)} clubs, {len(spelers)} spelers")
     schrijf("app-data.js", "APP", app)
     schrijf("speler-data.js", "SPELERS", spelers)
+    in_de_buurt = buurt(d, venues, stadion_sleutel, stadion_van)
+    # Ook zonder data een bestand, zodat het scherm geen ontbrekend script laadt.
+    schrijf("buurt-data.js", "BUURT", in_de_buurt)
 
     zonder_logo = sum(1 for c in clubs.values() if not c["crest"])
     zonder_foto = sum(1 for p in spelers.values() if not p["img"])
@@ -587,6 +638,10 @@ def main():
         print(f"  album {a['groep']} · {a['titel']}: {a['gezien']} van {a['totaal']}")
     for namen_ in samengevoegd.values():
         print(f"  één competitie: {' + '.join(namen_)}")
+    if in_de_buurt:
+        st = in_de_buurt["stadions"].values()
+        print(f"  in de buurt: {len(in_de_buurt['wedstrijden'])} duels in {len(st)} stadions, "
+              f"waarvan {sum(1 for s_ in st if s_.get('n'))} al bezocht")
     if zonder_coord:
         print(f"  zonder coordinaat ({len(zonder_coord)}): {', '.join(sorted(zonder_coord))}")
 

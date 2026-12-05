@@ -70,7 +70,7 @@ function schermen(){
     (naam(b.hid) + naam(b.aid)).length - (naam(a.hid) + naam(a.aid)).length).slice(0, 5);
   return [
     'index.html', 'index.html#nieuw', 'duels.html', 'grounds.html', 'spelers.html', 'meer.html',
-    'nieuwtjes.html', 'collecties.html', 'toevoegen.html',
+    'nieuwtjes.html', 'collecties.html', 'toevoegen.html', 'buurt.html',
     ...new Set([...greep(APP.matches, 15), ...langeDuels].map(m => `wedstrijddetail.html#id=${m.id}`)),
     ...greep(APP.venues, 8).map(v => `stadiondetail.html#v=${encodeURIComponent(v.key)}`),
     ...greep(APP.clubs, 8).map(c => `club.html#id=${c.id}`),

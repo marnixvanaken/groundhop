@@ -20,6 +20,7 @@ data/dashboard_data_tm.json
 data/tm_schema_cache/
 data/tm_match_handmatig.json
 data/sofascore_archief/
+data/buurt_voortgang.json
 node_modules/
 package-lock.json
 
@@ -28,6 +29,7 @@ package-lock.json
 # en dan botst elke pull op een bestand dat niemand met de hand schrijft.
 app/app-data.js
 app/speler-data.js
+app/buurt-data.js
 app/crests/
 app/players/
 app/tournaments/

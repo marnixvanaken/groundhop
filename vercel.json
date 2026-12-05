@@ -63,6 +63,10 @@
       "destination": "/app/nieuwtjes.html"
     },
     {
+      "source": "/buurt.html",
+      "destination": "/app/buurt.html"
+    },
+    {
       "source": "/groundhop.js",
       "destination": "/app/groundhop.js"
     },
@@ -85,6 +89,10 @@
     {
       "source": "/speler-data.js",
       "destination": "/app/speler-data.js"
+    },
+    {
+      "source": "/buurt-data.js",
+      "destination": "/app/buurt-data.js"
     },
     {
       "source": "/crests/:bestand",

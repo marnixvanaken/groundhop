@@ -48,6 +48,7 @@ def daily_scheduler():
         print("  [scheduler] Dagelijkse sync gestart (00:00)")
         run_sync()
         nachtelijke_marktwaarde()
+        haal_buurt()
 
 threading.Thread(target=daily_scheduler, daemon=True).start()
 
@@ -200,6 +201,55 @@ def nachtelijke_marktwaarde(aantal: int = 400):
         _marktwaarde_ronde(aantal)
     finally:
         _sync_slot.release()
+
+
+# ── In de buurt ──────────────────────────────────────────────────────────────
+# buurt.py haalt de speelschema's op van de clubs in een rij competities en
+# schrijft data/in_de_buurt.json. Dat duurt een kwartier (een pagina per club),
+# dus het draait op de achtergrond: elke nacht, bij het starten als het
+# overzicht ouder is dan anderhalve dag, en met de knop op het scherm.
+_buurt = {"bezig": False, "fout": None, "klaar": None}
+_buurt_slot = threading.Lock()
+
+
+def haal_buurt() -> bool:
+    """Ophalen, de app-data bouwen en live zetten. False als het al loopt."""
+    if not _buurt_slot.acquire(blocking=False):
+        return False
+    _buurt.update(bezig=True, fout=None)
+    try:
+        r = subprocess.run([sys.executable, "buurt.py"], timeout=6 * 3600, check=False)
+        if r.returncode != 0:
+            _buurt["fout"] = "Ophalen lukte niet; het vorige overzicht blijft staan."
+        # Bouwen en live zetten niet tegelijk met een sync, die doet hetzelfde.
+        # Een sync die zich in die paar seconden meldt, wordt afgewezen en zet
+        # alleen de vlag 'opnieuw'; die ronde start dan hier alsnog.
+        with _sync_slot:
+            subprocess.run([sys.executable, "app/build_app_data.py"], timeout=600, check=False)
+            if r.returncode == 0:
+                zet_live()
+        if _sync_status.get("opnieuw"):
+            threading.Thread(target=run_sync, daemon=True).start()
+        _buurt["klaar"] = time.strftime("%d-%m %H:%M")
+    except Exception as e:
+        _buurt["fout"] = str(e)
+    finally:
+        _buurt["bezig"] = False
+        _buurt_slot.release()
+    return True
+
+
+def buurt_verouderd(uren: float = 36) -> bool:
+    """Is het overzicht er niet, of ouder dan `uren`? Dan stond de laptop
+    vannacht uit, en haalt het starten het alsnog op."""
+    import buurt
+    opgehaald = buurt.lees_json(buurt.UITVOER, {}).get("opgehaald")
+    try:
+        import datetime
+        return (datetime.datetime.now() - datetime.datetime.fromisoformat(opgehaald)
+                ).total_seconds() > uren * 3600
+    except (TypeError, ValueError):
+        return True
 
 
 def marktwaarde_stand() -> dict:
@@ -526,6 +576,11 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_json({"removed": len(weg), "total": len(selectie),
                             "fetching": bool(weg)})
 
+        elif path == "/api/buurt/ververs":
+            if not _buurt["bezig"]:
+                threading.Thread(target=haal_buurt, daemon=True).start()
+            self.send_json({"ok": True, "bezig": True})
+
         elif path == "/api/sync":
             if not _sync_status["running"]:
                 threading.Thread(target=run_sync, daemon=True).start()
@@ -677,6 +732,15 @@ class Handler(SimpleHTTPRequestHandler):
                             "bron": huidige_bron(),
                             "lokaal": self.client_address[0] in ("127.0.0.1", "::1")})
 
+        elif path == "/api/buurt":
+            # Voor het scherm In de buurt: loopt het ophalen, en hoe ver is het.
+            import buurt
+            data = buurt.lees_json(buurt.UITVOER, {})
+            self.send_json({**_buurt,
+                            "voortgang": buurt.lees_json(buurt.VOORTGANG, None) if _buurt["bezig"] else None,
+                            "opgehaald": data.get("opgehaald"),
+                            "aantal": len(data.get("wedstrijden", []))})
+
         elif path == "/api/tm/selectie":
             # De selectie is het eerlijke antwoord op "heb ik deze al?": hij is
             # waar zodra je hem toevoegt, niet pas als het rapport binnen is.
@@ -748,6 +812,16 @@ if __name__ == "__main__":
     if wachtend:
         print(f"  … {wachtend} wedstrijd(en) in je selectie nog niet opgehaald — nu ophalen\n")
         threading.Thread(target=run_sync, daemon=True).start()
+    # Stond de laptop vannacht uit, dan het overzicht van In de buurt alsnog;
+    # een minuut later, zodat het starten zelf er niet op wacht.
+    try:
+        if buurt_verouderd():
+            print("  … wedstrijden in de buurt worden over een minuut opgehaald\n")
+            klok = threading.Timer(60, haal_buurt)
+            klok.daemon = True
+            klok.start()
+    except Exception:
+        pass
     try:
         server.serve_forever()
     except KeyboardInterrupt:

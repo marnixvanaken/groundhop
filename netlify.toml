@@ -82,6 +82,11 @@
   status = 200
 
 [[redirects]]
+  from = "/buurt.html"
+  to = "/app/buurt.html"
+  status = 200
+
+[[redirects]]
   from = "/groundhop.js"
   to = "/app/groundhop.js"
   status = 200
@@ -99,6 +104,11 @@
 [[redirects]]
   from = "/speler-data.js"
   to = "/app/speler-data.js"
+  status = 200
+
+[[redirects]]
+  from = "/buurt-data.js"
+  to = "/app/buurt-data.js"
   status = 200
 
 [[redirects]]
