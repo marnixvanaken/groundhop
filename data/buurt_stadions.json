@@ -236,907 +236,1719 @@
   "383": {
    "stadion": "Philips Stadion",
    "naam": "PSV",
-   "land": "nl"
+   "land": "nl",
+   "lat": 51.4417,
+   "lon": 5.4674,
+   "bron": "venue_coords"
   },
   "234": {
    "stadion": "Stadion Feijenoord \"De Kuip\"",
    "naam": "Feyenoord",
-   "land": "nl"
+   "land": "nl",
+   "lat": 51.8939,
+   "lon": 4.5231,
+   "bron": "venue_coords"
   },
   "610": {
    "stadion": "Johan Cruijff ArenA",
    "naam": "AFC Ajax",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.3144,
+   "lon": 4.9419,
+   "bron": "venue_coords"
   },
   "1090": {
    "stadion": "AFAS Stadion",
    "naam": "AZ Alkmaar",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.6125,
+   "lon": 4.74167,
+   "bron": "wikidata"
   },
   "317": {
    "stadion": "De Grolsch Veste",
    "naam": "FC Twente",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.2367,
+   "lon": 6.8375,
+   "bron": "venue_coords"
   },
   "306": {
    "stadion": "Abe Lenstra Stadion",
    "naam": "sc Heerenveen",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.95861,
+   "lon": 5.93611,
+   "bron": "wikidata"
   },
   "467": {
    "stadion": "Goffertstadion",
    "naam": "NEC Nijmegen",
-   "land": "nl"
+   "land": "nl",
+   "lat": 51.8206,
+   "lon": 5.8203,
+   "bron": "venue_coords"
   },
   "200": {
    "stadion": "Stadion \"Galgenwaard\"",
    "naam": "FC Utrecht",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.0817,
+   "lon": 5.1417,
+   "bron": "venue_coords"
   },
   "202": {
    "stadion": "Euroborg",
    "naam": "FC Groningen",
-   "land": "nl"
+   "land": "nl",
+   "lat": 53.2064,
+   "lon": 6.5836,
+   "bron": "venue_coords"
   },
   "468": {
    "stadion": "Spartastadion Het Kasteel",
    "naam": "Sparta Rotterdam",
-   "land": "nl"
+   "land": "nl",
+   "lat": 51.9203,
+   "lon": 4.4297,
+   "bron": "venue_coords"
   },
   "1435": {
    "stadion": "De Adelaarshorst",
    "naam": "Go Ahead Eagles",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.2589,
+   "lon": 6.1839,
+   "bron": "venue_coords"
   },
   "133": {
    "stadion": "Kooi Stadion",
    "naam": "SC Cambuur",
-   "land": "nl"
+   "land": "nl",
+   "lat": 53.20528,
+   "lon": 5.81472,
+   "bron": "wikidata"
   },
   "385": {
    "stadion": "Fortuna Sittard Stadion",
    "naam": "Fortuna Sittard",
-   "land": "nl"
+   "land": "nl",
+   "lat": 50.9861,
+   "lon": 5.8556,
+   "bron": "venue_coords"
   },
   "1269": {
    "stadion": "MAC³PARK stadion",
    "naam": "PEC Zwolle",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.51729,
+   "lon": 6.12191,
+   "bron": "wikidata"
   },
   "403": {
    "stadion": "Koning Willem II Stadion",
    "naam": "Willem II",
-   "land": "nl"
+   "land": "nl",
+   "lat": 51.5434,
+   "lon": 5.0676,
+   "bron": "venue_coords"
   },
   "1268": {
    "stadion": "WerkTalent Stadion",
    "naam": "ADO Den Haag",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.06278,
+   "lon": 4.38306,
+   "bron": "wikidata"
   },
   "798": {
    "stadion": "Stadion \"Woudestein\"",
    "naam": "Excelsior Rotterdam",
-   "land": "nl"
+   "land": "nl",
+   "lat": 51.9186,
+   "lon": 4.5164,
+   "bron": "venue_coords"
   },
   "1434": {
    "stadion": "BUKO Stadion",
    "naam": "SC Telstar",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.455,
+   "lon": 4.635,
+   "bron": "wikidata"
   },
   "8817": {
    "stadion": "Sportpark \"De Toekomst\"",
    "naam": "Jong Ajax",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.31352,
+   "lon": 4.92891,
+   "bron": "wikidata"
   },
   "9715": {
    "stadion": "TenCate Stadion \"De Herdgang\"",
    "naam": "Jong PSV",
-   "land": "nl"
+   "land": "nl",
+   "lat": 51.4497,
+   "lon": 5.43,
+   "bron": "venue_coords"
   },
   "11368": {
    "stadion": "Sportpark \"De Kalverhoek\" (AFAS Trainingscomplex)",
    "naam": "Jong AZ",
-   "land": "nl"
+   "land": "nl",
+   "geprobeerd": "2026-12-06"
   },
   "132": {
    "stadion": "Rat Verlegh Stadion",
    "naam": "NAC Breda",
-   "land": "nl"
+   "land": "nl",
+   "lat": 51.5815,
+   "lon": 4.7494,
+   "bron": "venue_coords"
   },
   "723": {
    "stadion": "Yanmar Hanasaka Stadion",
    "naam": "Almere City FC",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.39444,
+   "lon": 5.24056,
+   "bron": "wikidata"
   },
   "642": {
    "stadion": "Stadion \"De Vijverberg\"",
    "naam": "De Graafschap",
-   "land": "nl"
+   "land": "nl",
+   "lat": 51.95583,
+   "lon": 6.30972,
+   "bron": "wikidata"
   },
   "192": {
    "stadion": "Parkstad Limburg Stadion",
    "naam": "Roda JC",
-   "land": "nl"
+   "land": "nl",
+   "lat": 50.85694,
+   "lon": 6.00583,
+   "bron": "wikidata"
   },
   "235": {
    "stadion": "Mandemakers Stadion",
    "naam": "RKC Waalwijk",
-   "land": "nl"
+   "land": "nl",
+   "lat": 51.6895,
+   "lon": 5.0583,
+   "bron": "venue_coords"
   },
   "1304": {
    "stadion": "Asito Stadion",
    "naam": "Heracles Almelo",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.33861,
+   "lon": 6.64972,
+   "bron": "wikidata"
   },
   "499": {
    "stadion": "GelreDome",
    "naam": "Vitesse Arnhem",
-   "land": "nl"
+   "land": "nl",
+   "lat": 51.9633,
+   "lon": 5.8919,
+   "bron": "venue_coords"
   },
   "1455": {
    "stadion": "M-Scores Stadion",
    "naam": "FC Dordrecht",
-   "land": "nl"
+   "land": "nl",
+   "lat": 51.8025,
+   "lon": 4.6892,
+   "bron": "venue_coords"
   },
   "17596": {
    "stadion": "Sportpark \"Zoudenbalch\"",
    "naam": "Jong FC Utrecht",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.0856,
+   "lon": 5.1436,
+   "bron": "venue_coords"
   },
   "724": {
    "stadion": "Kras Stadion",
    "naam": "FC Volendam",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.49444,
+   "lon": 5.06639,
+   "bron": "wikidata"
   },
   "1426": {
    "stadion": "Seacon Stadion - De Koel",
    "naam": "VVV-Venlo",
-   "land": "nl"
+   "land": "nl",
+   "lat": 51.3711,
+   "lon": 6.1836,
+   "bron": "venue_coords"
   },
   "500": {
    "stadion": "MySteel Stadion",
    "naam": "Helmond Sport",
-   "land": "nl"
+   "land": "nl",
+   "lat": 51.4839,
+   "lon": 5.6583,
+   "bron": "venue_coords"
   },
   "1283": {
    "stadion": "De Oude Meerdijk",
    "naam": "FC Emmen",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.7803,
+   "lon": 6.8975,
+   "bron": "venue_coords"
   },
   "404": {
    "stadion": "Stadion \"De Vliert\"",
    "naam": "FC Den Bosch",
-   "land": "nl"
+   "land": "nl",
+   "lat": 51.6931,
+   "lon": 5.3186,
+   "bron": "venue_coords"
   },
   "384": {
    "stadion": "Stadion \"De Geusselt\"",
    "naam": "MVV Maastricht",
-   "land": "nl"
+   "land": "nl",
+   "lat": 50.8575,
+   "lon": 5.71778,
+   "bron": "wikidata"
   },
   "1228": {
    "stadion": "Frans Heesen Stadion",
    "naam": "TOP Oss",
-   "land": "nl"
+   "land": "nl",
+   "lat": 51.755,
+   "lon": 5.52806,
+   "bron": "wikidata"
   },
   "3892": {
    "stadion": "Jan Louwers Stadion",
    "naam": "FC Eindhoven",
-   "land": "nl"
+   "land": "nl",
+   "lat": 51.41167,
+   "lon": 5.47944,
+   "bron": "wikidata"
   },
   "20298": {
    "stadion": "Yanmar Stadion",
    "naam": "Jong Almere City FC",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.39441,
+   "lon": 5.24047,
+   "bron": "openstreetmap"
   },
   "3943": {
    "stadion": "Sportpark \"Denoek\"",
    "naam": "HSV Hoek",
-   "land": "nl"
+   "land": "nl",
+   "geprobeerd": "2026-12-06"
   },
   "7116": {
    "stadion": "Sportpark \"De Westmaat\"",
    "naam": "VV IJsselmeervogels",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.2478,
+   "lon": 5.3708,
+   "bron": "venue_coords"
   },
   "8621": {
    "stadion": "Sportpark Nieuw Terbregge",
    "naam": "Jong Sparta Rotterdam",
-   "land": "nl"
+   "land": "nl",
+   "lat": 51.9481,
+   "lon": 4.50441,
+   "bron": "openstreetmap"
   },
   "9933": {
    "stadion": "Sportpark \"De Krom\"",
    "naam": "VV Katwijk",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.21174,
+   "lon": 4.43109,
+   "bron": "openstreetmap"
   },
   "12285": {
    "stadion": "Sportpark \"De Zwaaier\"",
    "naam": "Kozakken Boys",
-   "land": "nl"
+   "land": "nl",
+   "lat": 51.80874,
+   "lon": 4.90837,
+   "bron": "openstreetmap"
   },
   "2838": {
    "stadion": "Sportpark \"Goed Genoeg\"",
    "naam": "AFC Amsterdam",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.33754,
+   "lon": 4.88117,
+   "bron": "openstreetmap"
   },
   "13642": {
    "stadion": "Sportpark \"De Bongerd\"",
    "naam": "BVV Barendrecht",
-   "land": "nl"
+   "land": "nl",
+   "geprobeerd": "2026-12-06"
   },
   "19964": {
    "stadion": "Sportpark \"Panhuis\" (GVVV)",
    "naam": "GVVV Veenendaal",
-   "land": "nl"
+   "land": "nl",
+   "geprobeerd": "2026-12-06"
   },
   "11312": {
    "stadion": "Sportpark \"De Boshoek\"",
    "naam": "HHC Hardenberg",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.56714,
+   "lon": 6.58808,
+   "bron": "openstreetmap"
   },
   "28378": {
    "stadion": "Sportpark \"Spanjaardslaan\"",
    "naam": "Koninklijke HFC Haarlem",
-   "land": "nl"
+   "land": "nl",
+   "geprobeerd": "2026-12-06"
   },
   "10716": {
    "stadion": "Sportpark \"Wesselopark\"",
    "naam": "VV Kloetinge",
-   "land": "nl"
+   "land": "nl",
+   "geprobeerd": "2026-12-06"
   },
   "7110": {
    "stadion": "Sportpark Nieuw Zuid",
    "naam": "KVV Quick Boys Katwijk",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.93496,
+   "lon": 4.74753,
+   "bron": "openstreetmap"
   },
   "9545": {
    "stadion": "Sportpark \"Middelmors\"",
    "naam": "Rijnsburgse Boys",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.2008,
+   "lon": 4.44264,
+   "bron": "openstreetmap"
   },
   "7393": {
    "stadion": "Sportpark \"Tijenraan\"",
    "naam": "RKSV ROHDA Raalte",
-   "land": "nl"
+   "land": "nl",
+   "geprobeerd": "2026-12-06"
   },
   "10803": {
    "stadion": "Sportpark \"De Westmaat\"",
    "naam": "SV Spakenburg",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.2478,
+   "lon": 5.3708,
+   "bron": "venue_coords"
   },
   "6160": {
    "stadion": "Sportpark Zuid",
    "naam": "De Treffers",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.27209,
+   "lon": 5.17493,
+   "bron": "openstreetmap"
   },
   "17605": {
    "stadion": "Sportpark Volendam",
    "naam": "RKAV Volendam",
-   "land": "nl"
+   "land": "nl",
+   "lat": 52.51187,
+   "lon": 5.0619,
+   "bron": "openstreetmap"
   },
   "2282": {
    "stadion": "Jan Breydelstadion",
    "naam": "Club Brugge",
-   "land": "be"
+   "land": "be",
+   "lat": 51.1932,
+   "lon": 3.1806,
+   "bron": "venue_coords"
   },
   "1184": {
    "stadion": "Cegeka Arena",
    "naam": "KRC Genk",
-   "land": "be"
+   "land": "be",
+   "lat": 51.005,
+   "lon": 5.53333,
+   "bron": "wikidata"
   },
   "3948": {
    "stadion": "Stade Joseph Mariën",
    "naam": "Union Saint-Gilloise",
-   "land": "be"
+   "land": "be",
+   "lat": 50.8178,
+   "lon": 4.32917,
+   "bron": "wikidata"
   },
   "58": {
    "stadion": "Lotto Park",
    "naam": "RSC Anderlecht",
-   "land": "be"
+   "land": "be",
+   "lat": 50.83417,
+   "lon": 4.29833,
+   "bron": "wikidata"
   },
   "157": {
    "stadion": "Planet Group arena",
    "naam": "KAA Gent",
-   "land": "be"
+   "land": "be",
+   "lat": 51.0208,
+   "lon": 3.7267,
+   "bron": "venue_coords"
   },
   "3057": {
    "stadion": "Maurice Dufrasne Stadion",
    "naam": "Standard Luik",
-   "land": "be"
+   "land": "be",
+   "lat": 50.6097,
+   "lon": 5.5439,
+   "bron": "venue_coords"
   },
   "1096": {
    "stadion": "Bosuilstadion",
    "naam": "R Antwerp FC",
-   "land": "be"
+   "land": "be",
+   "lat": 51.2306,
+   "lon": 4.4728,
+   "bron": "venue_coords"
   },
   "968": {
    "stadion": "'t Kuipje",
    "naam": "KVC Westerlo",
-   "land": "be"
+   "land": "be",
+   "lat": 51.09472,
+   "lon": 4.92833,
+   "bron": "wikidata"
   },
   "475": {
    "stadion": "Daio Wasabi Stayen Stadium",
    "naam": "Sint-Truidense VV",
-   "land": "be"
+   "land": "be",
+   "lat": 50.8181,
+   "lon": 5.1764,
+   "bron": "venue_coords"
   },
   "354": {
    "stadion": "Achter de Kazerne",
    "naam": "KV Mechelen",
-   "land": "be"
+   "land": "be",
+   "lat": 51.0264,
+   "lon": 4.4861,
+   "bron": "venue_coords"
   },
   "520": {
    "stadion": "Jan Breydelstadion",
    "naam": "Cercle Brugge",
-   "land": "be"
+   "land": "be",
+   "lat": 51.1932,
+   "lon": 3.1806,
+   "bron": "venue_coords"
   },
   "172": {
    "stadion": "Stade du Pays de Charleroi",
    "naam": "R Charleroi SC",
-   "land": "be"
+   "land": "be",
+   "lat": 50.41461,
+   "lon": 4.45379,
+   "bron": "wikidata"
   },
   "2727": {
    "stadion": "King Power at Den Dreef Stadion",
    "naam": "Oud-Heverlee Leuven",
-   "land": "be"
+   "land": "be",
+   "lat": 50.86833,
+   "lon": 4.69417,
+   "bron": "wikidata"
   },
   "3508": {
    "stadion": "Elindus Arena",
    "naam": "Zulte Waregem",
-   "land": "be"
+   "land": "be",
+   "lat": 50.88306,
+   "lon": 3.42889,
+   "bron": "wikidata"
   },
   "5026": {
    "stadion": "Soeverein stadion",
    "naam": "Lommel SK",
-   "land": "be"
+   "land": "be",
+   "lat": 51.23956,
+   "lon": 5.30731,
+   "bron": "openstreetmap"
   },
   "3901": {
    "stadion": "Easi Arena",
    "naam": "RAAL La Louvière",
-   "land": "be"
+   "land": "be",
+   "lat": 50.47737,
+   "lon": 4.20317,
+   "bron": "openstreetmap"
   },
   "601": {
    "stadion": "Guldensporenstadion",
    "naam": "KV Kortrijk",
-   "land": "be"
+   "land": "be",
+   "lat": 50.83028,
+   "lon": 3.24889,
+   "bron": "wikidata"
   },
   "28643": {
    "stadion": "Freethielstadion",
    "naam": "SK Beveren",
-   "land": "be"
+   "land": "be",
+   "lat": 51.21414,
+   "lon": 4.24393,
+   "bron": "wikidata"
   },
   "9010": {
    "stadion": "Dender Football Complex",
    "naam": "FCV Dender EH",
-   "land": "be"
+   "land": "be",
+   "lat": 50.88389,
+   "lon": 4.07083,
+   "bron": "wikidata"
   },
   "43560": {
    "stadion": "The NEST",
    "naam": "Club NXT",
-   "land": "be"
+   "land": "be",
+   "geprobeerd": "2026-12-06"
   },
   "1245": {
    "stadion": "Kehrweg-Stadion",
    "naam": "KAS Eupen",
-   "land": "be"
+   "land": "be",
+   "lat": 50.62639,
+   "lon": 6.04583,
+   "bron": "wikidata"
   },
   "43562": {
    "stadion": "Backline Arena",
    "naam": "Jong KAA Gent",
-   "land": "be"
+   "land": "be",
+   "geprobeerd": "2026-12-06"
   },
   "46736": {
    "stadion": "Leunenstadion",
    "naam": "Jong Genk",
-   "land": "be"
+   "land": "be",
+   "geprobeerd": "2026-12-06"
   },
   "41274": {
    "stadion": "Olympisch Stadion",
    "naam": "Beerschot VA",
-   "land": "be"
+   "land": "be",
+   "lat": 51.185,
+   "lon": 4.38222,
+   "bron": "wikidata"
   },
   "30857": {
    "stadion": "Dakota Arena",
    "naam": "RSCA Futures",
-   "land": "be"
+   "land": "be",
+   "geprobeerd": "2026-12-06"
   },
   "2974": {
    "stadion": "Stade Robert Urbain",
    "naam": "Francs Borains",
-   "land": "be"
+   "land": "be",
+   "geprobeerd": "2026-12-06"
   },
   "7773": {
    "stadion": "Daknamstadion",
    "naam": "KSC Lokeren",
-   "land": "be"
+   "land": "be",
+   "lat": 51.11655,
+   "lon": 3.98737,
+   "bron": "openstreetmap"
   },
   "28107": {
    "stadion": "AsterX Group-f Arena",
    "naam": "K Lierse SK",
-   "land": "be"
+   "land": "be",
+   "geprobeerd": "2026-12-06"
   },
   "3225": {
    "stadion": "Patrostadion",
    "naam": "Patro Eisden Maasmechelen",
-   "land": "be"
+   "land": "be",
+   "lat": 50.9955,
+   "lon": 5.70448,
+   "bron": "wikidata-club"
   },
   "3789": {
    "stadion": "Stedelijk Sportstadion Hasselt",
    "naam": "Sporting Hasselt",
-   "land": "be"
+   "land": "be",
+   "lat": 50.93635,
+   "lon": 5.32104,
+   "bron": "openstreetmap"
   },
   "3159": {
    "stadion": "Stade de Rocourt",
    "naam": "RFC Luik",
-   "land": "be"
+   "land": "be",
+   "lat": 50.66013,
+   "lon": 5.55185,
+   "bron": "openstreetmap"
   },
   "2715": {
    "stadion": "Stade du Paray",
    "naam": "RFC Seraing",
-   "land": "be"
+   "land": "be",
+   "geprobeerd": "2026-12-06"
   },
   "1199": {
    "stadion": "Stade Yvan Georges",
    "naam": "Excelsior Virton",
-   "land": "be"
+   "land": "be",
+   "lat": 49.5625,
+   "lon": 5.53059,
+   "bron": "wikidata"
   },
   "27": {
    "stadion": "Allianz Arena",
    "naam": "FC Bayern München",
-   "land": "de"
+   "land": "de",
+   "lat": 48.21878,
+   "lon": 11.62475,
+   "bron": "wikidata"
   },
   "16": {
    "stadion": "SIGNAL IDUNA PARK",
    "naam": "Borussia Dortmund",
-   "land": "de"
+   "land": "de",
+   "lat": 51.4926,
+   "lon": 7.4518,
+   "bron": "venue_coords"
   },
   "15": {
    "stadion": "BayArena",
    "naam": "Bayer Leverkusen",
-   "land": "de"
+   "land": "de",
+   "lat": 51.0381,
+   "lon": 7.0025,
+   "bron": "venue_coords"
   },
   "23826": {
    "stadion": "Red Bull Arena",
    "naam": "RB Leipzig",
-   "land": "de"
+   "land": "de",
+   "lat": 51.34583,
+   "lon": 12.34806,
+   "bron": "wikidata"
   },
   "79": {
    "stadion": "MHPArena Stuttgart",
    "naam": "VfB Stuttgart",
-   "land": "de"
+   "land": "de",
+   "lat": 48.79222,
+   "lon": 9.23194,
+   "bron": "wikidata"
   },
   "24": {
    "stadion": "Deutsche Bank Park",
    "naam": "Eintracht Frankfurt",
-   "land": "de"
+   "land": "de",
+   "lat": 50.06861,
+   "lon": 8.64528,
+   "bron": "wikidata"
   },
   "533": {
    "stadion": "SNP Arena",
    "naam": "TSG 1899 Hoffenheim",
-   "land": "de"
+   "land": "de",
+   "lat": 49.239,
+   "lon": 8.88828,
+   "bron": "wikidata"
   },
   "60": {
    "stadion": "Europa-Park Stadion",
    "naam": "SC Freiburg",
-   "land": "de"
+   "land": "de",
+   "lat": 48.02154,
+   "lon": 7.83001,
+   "bron": "wikidata"
   },
   "167": {
    "stadion": "WWK ARENA",
    "naam": "FC Augsburg",
-   "land": "de"
+   "land": "de",
+   "lat": 48.32332,
+   "lon": 10.88593,
+   "bron": "wikidata"
   },
   "39": {
    "stadion": "Mewa Arena",
    "naam": "1.FSV Mainz 05",
-   "land": "de"
+   "land": "de",
+   "lat": 49.98417,
+   "lon": 8.22417,
+   "bron": "wikidata"
   },
   "3": {
    "stadion": "RheinEnergieSTADION",
    "naam": "1.FC Köln",
-   "land": "de"
+   "land": "de",
+   "lat": 50.93361,
+   "lon": 6.875,
+   "bron": "wikidata"
   },
   "41": {
    "stadion": "Volksparkstadion",
    "naam": "Hamburger SV",
-   "land": "de"
+   "land": "de",
+   "lat": 53.58694,
+   "lon": 9.89861,
+   "bron": "wikidata"
   },
   "18": {
    "stadion": "ista-Borussia-Park",
    "naam": "Borussia Mönchengladbach",
-   "land": "de"
+   "land": "de",
+   "lat": 51.17458,
+   "lon": 6.38546,
+   "bron": "wikidata"
   },
   "86": {
    "stadion": "Weserstadion",
    "naam": "SV Werder Bremen",
-   "land": "de"
+   "land": "de",
+   "lat": 53.06639,
+   "lon": 8.8375,
+   "bron": "wikidata"
   },
   "89": {
    "stadion": "Stadion An der Alten Försterei",
    "naam": "1.FC Union Berlin",
-   "land": "de"
+   "land": "de",
+   "lat": 52.45722,
+   "lon": 13.56806,
+   "bron": "wikidata"
   },
   "33": {
    "stadion": "Veltins-Arena",
    "naam": "FC Schalke 04",
-   "land": "de"
+   "land": "de",
+   "lat": 51.5545,
+   "lon": 7.06759,
+   "bron": "wikidata"
   },
   "64": {
    "stadion": "Ursapharm-Arena an der Kaiserlinde",
    "naam": "SV 07 Elversberg",
-   "land": "de"
+   "land": "de",
+   "lat": 49.3186,
+   "lon": 7.12167,
+   "bron": "wikidata"
   },
   "127": {
    "stadion": "Home Deluxe Arena",
    "naam": "SC Paderborn 07",
-   "land": "de"
+   "land": "de",
+   "lat": 51.73139,
+   "lon": 8.71083,
+   "bron": "wikidata"
   },
   "82": {
    "stadion": "Volkswagen Arena",
    "naam": "VfL Wolfsburg",
-   "land": "de"
+   "land": "de",
+   "lat": 52.43194,
+   "lon": 10.80389,
+   "bron": "wikidata"
   },
   "4": {
    "stadion": "Max-Morlock-Stadion",
    "naam": "1.FC Nürnberg",
-   "land": "de"
+   "land": "de",
+   "lat": 49.42624,
+   "lon": 11.12562,
+   "bron": "wikidata"
   },
   "35": {
    "stadion": "Millerntor-Stadion",
    "naam": "FC St. Pauli",
-   "land": "de"
+   "land": "de",
+   "lat": 53.55444,
+   "lon": 9.96778,
+   "bron": "wikidata"
   },
   "48": {
    "stadion": "BBBank Wildpark",
    "naam": "Karlsruher SC",
-   "land": "de"
+   "land": "de",
+   "lat": 49.02,
+   "lon": 8.41306,
+   "bron": "wikidata"
   },
   "2": {
    "stadion": "Fritz-Walter-Stadion",
    "naam": "1.FC Kaiserslautern",
-   "land": "de"
+   "land": "de",
+   "lat": 49.43444,
+   "lon": 7.77583,
+   "bron": "wikidata"
   },
   "269": {
    "stadion": "Holstein-Stadion",
    "naam": "Holstein Kiel",
-   "land": "de"
+   "land": "de",
+   "lat": 54.34917,
+   "lon": 10.12361,
+   "bron": "wikidata"
   },
   "2036": {
    "stadion": "Voith-Arena",
    "naam": "1.FC Heidenheim 1846",
-   "land": "de"
+   "land": "de",
+   "lat": 48.6685,
+   "lon": 10.1393,
+   "bron": "wikidata"
   },
   "44": {
    "stadion": "Olympiastadion Berlin",
    "naam": "Hertha BSC",
-   "land": "de"
+   "land": "de",
+   "lat": 52.51472,
+   "lon": 13.23944,
+   "bron": "wikidata"
   },
   "42": {
    "stadion": "Heinz-von-Heiden-Arena",
    "naam": "Hannover 96",
-   "land": "de"
+   "land": "de",
+   "lat": 52.36,
+   "lon": 9.73111,
+   "bron": "wikidata"
   },
   "187": {
    "stadion": "Avnet-Arena",
    "naam": "1.FC Magdeburg",
-   "land": "de"
+   "land": "de",
+   "lat": 52.12556,
+   "lon": 11.67083,
+   "bron": "wikidata"
   },
   "80": {
    "stadion": "Vonovia Ruhrstadion",
    "naam": "VfL Bochum",
-   "land": "de"
+   "land": "de",
+   "lat": 51.48994,
+   "lon": 7.23649,
+   "bron": "wikidata"
   },
   "105": {
    "stadion": "Merck-Stadion am Böllenfalltor",
    "naam": "SV Darmstadt 98",
-   "land": "de"
+   "land": "de",
+   "lat": 49.85778,
+   "lon": 8.67222,
+   "bron": "wikidata"
   },
   "65": {
    "stadion": "Sportpark Ronhof | Thomas Sommer",
    "naam": "SpVgg Greuther Fürth",
-   "land": "de"
+   "land": "de",
+   "lat": 49.48694,
+   "lon": 10.99917,
+   "bron": "wikidata"
   },
   "129": {
    "stadion": "Rudolf-Harbig-Stadion",
    "naam": "SG Dynamo Dresden",
-   "land": "de"
+   "land": "de",
+   "lat": 51.04028,
+   "lon": 13.74778,
+   "bron": "wikidata"
   },
   "23": {
    "stadion": "EINTRACHT-Stadion",
    "naam": "Eintracht Braunschweig",
-   "land": "de"
+   "land": "de",
+   "lat": 52.29,
+   "lon": 10.52139,
+   "bron": "wikidata"
   },
   "10": {
    "stadion": "SchücoArena",
    "naam": "Arminia Bielefeld",
-   "land": "de"
+   "land": "de",
+   "lat": 52.03139,
+   "lon": 8.51694,
+   "bron": "wikidata"
   },
   "25": {
    "stadion": "LEAG Energie Stadion",
    "naam": "FC Energie Cottbus",
-   "land": "de"
+   "land": "de",
+   "lat": 51.75139,
+   "lon": 14.34556,
+   "bron": "wikidata"
   },
   "81": {
    "stadion": "Bremer Brücke",
    "naam": "VfL Osnabrück",
-   "land": "de"
+   "land": "de",
+   "lat": 52.28083,
+   "lon": 8.07111,
+   "bron": "wikidata"
   },
   "983": {
    "stadion": "Dietmar-Hopp-Stadion",
    "naam": "TSG 1899 Hoffenheim II",
-   "land": "de"
+   "land": "de",
+   "lat": 49.2783,
+   "lon": 8.84212,
+   "bron": "wikidata"
   },
   "102": {
    "stadion": "WIRmachenDRUCK Arena",
    "naam": "VfB Stuttgart II",
-   "land": "de"
+   "land": "de",
+   "lat": 48.75394,
+   "lon": 9.18842,
+   "bron": "wikidata"
   },
   "38": {
    "stadion": "MERKUR SPIEL-ARENA",
    "naam": "Fortuna Düsseldorf",
-   "land": "de"
+   "land": "de",
+   "lat": 51.2614,
+   "lon": 6.7331,
+   "bron": "venue_coords"
   },
   "56": {
    "stadion": "Stadion an der Hafenstraße",
    "naam": "Rot-Weiss Essen",
-   "land": "de"
+   "land": "de",
+   "lat": 51.4864,
+   "lon": 6.9758,
+   "bron": "venue_coords"
   },
   "85": {
    "stadion": "Carl-Benz-Stadion",
    "naam": "SV Waldhof Mannheim 07",
-   "land": "de"
+   "land": "de",
+   "lat": 49.47944,
+   "lon": 8.5025,
+   "bron": "wikidata"
   },
   "1": {
    "stadion": "Ludwigsparkstadion",
    "naam": "1.FC Saarbrücken",
-   "land": "de"
+   "land": "de",
+   "lat": 49.2475,
+   "lon": 6.98417,
+   "bron": "wikidata"
   },
   "52": {
    "stadion": "Schauinsland-Reisen-Arena",
    "naam": "MSV Duisburg",
-   "land": "de"
+   "land": "de",
+   "lat": 51.4099,
+   "lon": 6.7775,
+   "bron": "venue_coords"
   },
   "30": {
    "stadion": "Ostseestadion",
    "naam": "FC Hansa Rostock",
-   "land": "de"
+   "land": "de",
+   "lat": 54.08495,
+   "lon": 12.09519,
+   "bron": "wikidata"
   },
   "8": {
    "stadion": "Tivoli",
    "naam": "Alemannia Aachen",
-   "land": "de"
+   "land": "de",
+   "lat": 50.79333,
+   "lon": 6.09722,
+   "bron": "wikidata"
   },
   "91": {
    "stadion": "LVM-Preußenstadion",
    "naam": "Preußen Münster",
-   "land": "de"
+   "land": "de",
+   "lat": 51.92972,
+   "lon": 7.62458,
+   "bron": "wikidata"
   },
   "108": {
    "stadion": "BRITA Arena",
    "naam": "SV Wehen Wiesbaden",
-   "land": "de"
+   "land": "de",
+   "lat": 50.07111,
+   "lon": 8.25667,
+   "bron": "wikidata"
   },
   "109": {
    "stadion": "Jahnstadion Regensburg",
    "naam": "SSV Jahn Regensburg",
-   "land": "de"
+   "land": "de",
+   "lat": 48.9909,
+   "lon": 12.1069,
+   "bron": "wikidata"
   },
   "4795": {
    "stadion": "Audi Sportpark",
    "naam": "FC Ingolstadt 04",
-   "land": "de"
+   "land": "de",
+   "lat": 48.74556,
+   "lon": 11.485,
+   "bron": "wikidata"
   },
   "1622": {
    "stadion": "Sportpark Höhenberg",
    "naam": "FC Viktoria Köln",
-   "land": "de"
+   "land": "de",
+   "lat": 50.9452,
+   "lon": 7.03039,
+   "bron": "wikidata"
   },
   "93": {
    "stadion": "SPORTCLUB Arena",
    "naam": "SC Verl",
-   "land": "de"
+   "land": "de",
+   "lat": 51.8833,
+   "lon": 8.51444,
+   "bron": "wikidata"
   },
   "1557": {
    "stadion": "AKON ARENA",
    "naam": "Würzburger Kickers",
-   "land": "de"
+   "land": "de",
+   "lat": 49.76721,
+   "lon": 9.93284,
+   "bron": "openstreetmap"
   },
   "92": {
    "stadion": "Südstadion",
    "naam": "SC Fortuna Köln",
-   "land": "de"
+   "land": "de",
+   "lat": 50.9175,
+   "lon": 6.94361,
+   "bron": "wikidata"
   },
   "476": {
    "stadion": "Eilenriedestadion",
    "naam": "TSV Havelse",
-   "land": "de"
+   "land": "de",
+   "lat": 52.4083,
+   "lon": 9.60222,
+   "bron": "wikidata"
   },
   "247": {
    "stadion": "Hänsch-Arena",
    "naam": "SV Meppen",
-   "land": "de"
+   "land": "de",
+   "lat": 52.7081,
+   "lon": 7.29806,
+   "bron": "wikidata"
   },
   "2589": {
    "stadion": "WIRmachenDRUCK Arena",
    "naam": "SG Sonnenhof Großaspach",
-   "land": "de"
+   "land": "de",
+   "lat": 48.9807,
+   "lon": 9.39301,
+   "bron": "openstreetmap"
   },
   "583": {
    "stadion": "Parc des Princes",
    "naam": "Paris Saint-Germain",
-   "land": "fr"
+   "land": "fr",
+   "lat": 48.84145,
+   "lon": 2.25305,
+   "bron": "wikidata"
   },
   "162": {
    "stadion": "Stade Louis-II",
    "naam": "AS Monaco",
-   "land": "fr"
+   "land": "fr",
+   "lat": 43.72778,
+   "lon": 7.41556,
+   "bron": "wikidata"
   },
   "667": {
    "stadion": "Stade de la Meinau",
    "naam": "RC Strasbourg Alsace",
-   "land": "fr"
+   "land": "fr",
+   "lat": 48.55942,
+   "lon": 7.75738,
+   "bron": "wikidata"
   },
   "1041": {
    "stadion": "Groupama Stadium",
    "naam": "Olympique Lyon",
-   "land": "fr"
+   "land": "fr",
+   "lat": 45.76522,
+   "lon": 4.98213,
+   "bron": "wikidata"
   },
   "273": {
    "stadion": "Roazhon Park",
    "naam": "FC Stade Rennes",
-   "land": "fr"
+   "land": "fr",
+   "lat": 48.10743,
+   "lon": -1.71282,
+   "bron": "wikidata"
   },
   "1082": {
    "stadion": "Decathlon Arena-Stade Pierre-Mauroy",
    "naam": "LOSC Lille",
-   "land": "fr"
+   "land": "fr",
+   "lat": 50.61196,
+   "lon": 3.13063,
+   "bron": "wikidata"
   },
   "826": {
    "stadion": "Stade Bollaert-Delelis",
    "naam": "RC Lens",
-   "land": "fr"
+   "land": "fr",
+   "lat": 50.4325,
+   "lon": 2.815,
+   "bron": "venue_coords"
   },
   "10004": {
    "stadion": "Stade Jean Bouin",
    "naam": "Paris FC",
-   "land": "fr"
+   "land": "fr",
+   "lat": 48.81716,
+   "lon": 2.34511,
+   "bron": "wikidata"
   },
   "244": {
    "stadion": "CEPAC Vélodrome",
    "naam": "Olympique Marseille",
-   "land": "fr"
+   "land": "fr",
+   "lat": 43.26924,
+   "lon": 5.39491,
+   "bron": "wikidata"
   },
   "417": {
    "stadion": "Allianz Riviera",
    "naam": "OGC Nice",
-   "land": "fr"
+   "land": "fr",
+   "lat": 43.70513,
+   "lon": 7.19262,
+   "bron": "wikidata"
   },
   "415": {
    "stadion": "Stadium Municipal",
    "naam": "FC Toulouse",
-   "land": "fr"
+   "land": "fr",
+   "lat": 43.5833,
+   "lon": 1.43406,
+   "bron": "wikidata"
   },
   "1158": {
    "stadion": "Stade du Moustoir",
    "naam": "FC Lorient",
-   "land": "fr"
+   "land": "fr",
+   "lat": 47.74869,
+   "lon": -3.36929,
+   "bron": "wikidata"
   },
   "290": {
    "stadion": "Stade de l'Abbé-Deschamps",
    "naam": "AJ Auxerre",
-   "land": "fr"
+   "land": "fr",
+   "lat": 47.78672,
+   "lon": 3.58871,
+   "bron": "wikidata"
   },
   "3911": {
    "stadion": "Stade Francis-Le Blé",
    "naam": "Stade Brestois 29",
-   "land": "fr"
+   "land": "fr",
+   "lat": 48.40293,
+   "lon": -4.46148,
+   "bron": "wikidata"
   },
   "1420": {
    "stadion": "Stade Raymond-Kopa",
    "naam": "Angers SCO",
-   "land": "fr"
+   "land": "fr",
+   "lat": 47.45905,
+   "lon": -0.53163,
+   "bron": "wikidata"
   },
   "738": {
    "stadion": "Stade Océane",
    "naam": "Le Havre AC",
-   "land": "fr"
+   "land": "fr",
+   "lat": 49.4988,
+   "lon": 0.1697,
+   "bron": "wikidata"
   },
   "1095": {
    "stadion": "Stade de l'Aube",
    "naam": "ESTAC Troyes",
-   "land": "fr"
+   "land": "fr",
+   "lat": 48.30616,
+   "lon": 4.0982,
+   "bron": "wikidata"
   },
   "1164": {
    "stadion": "Stade Marie-Marvingt",
    "naam": "Le Mans FC",
-   "land": "fr"
+   "land": "fr",
+   "lat": 47.95958,
+   "lon": 0.22129,
+   "bron": "wikidata"
   },
   "1421": {
    "stadion": "Stade Auguste-Delaune",
    "naam": "Stade Reims",
-   "land": "fr"
+   "land": "fr",
+   "lat": 49.24716,
+   "lon": 4.02478,
+   "bron": "wikidata"
   },
   "618": {
    "stadion": "Stade Geoffroy-Guichard",
    "naam": "AS Saint-Étienne",
-   "land": "fr"
+   "land": "fr",
+   "lat": 45.46075,
+   "lon": 4.39017,
+   "bron": "wikidata"
   },
   "995": {
    "stadion": "Stade de la Beaujoire",
    "naam": "FC Nantes",
-   "land": "fr"
+   "land": "fr",
+   "lat": 47.2561,
+   "lon": -1.52466,
+   "bron": "wikidata"
   },
   "969": {
    "stadion": "Stade de la Mosson",
    "naam": "Montpellier HSC",
-   "land": "fr"
+   "land": "fr",
+   "lat": 43.62061,
+   "lon": 3.81279,
+   "bron": "wikidata"
   },
   "347": {
    "stadion": "Stade Saint-Symphorien",
    "naam": "FC Metz",
-   "land": "fr"
+   "land": "fr",
+   "lat": 49.10995,
+   "lon": 6.15953,
+   "bron": "wikidata"
   },
   "1159": {
    "stadion": "Stade Marcel-Picot",
    "naam": "AS Nancy-Lorraine",
-   "land": "fr"
+   "land": "fr",
+   "lat": 48.696,
+   "lon": 6.21222,
+   "bron": "wikidata"
   },
   "9202": {
    "stadion": "Stade Marcel-Tribut",
    "naam": "USL Dunkerque",
-   "land": "fr"
+   "land": "fr",
+   "lat": 51.03556,
+   "lon": 2.39028,
+   "bron": "wikidata"
   },
   "1154": {
    "stadion": "Stade Bauer",
    "naam": "Red Star FC",
-   "land": "fr"
+   "land": "fr",
+   "lat": 48.9061,
+   "lon": 2.34105,
+   "bron": "wikidata"
   },
   "3524": {
    "stadion": "Stade Gabriel-Montpied",
    "naam": "Clermont Foot 63",
-   "land": "fr"
+   "land": "fr",
+   "lat": 45.81584,
+   "lon": 3.12162,
+   "bron": "wikidata"
   },
   "11273": {
    "stadion": "Stade Paul-Lignon",
    "naam": "Rodez AF",
-   "land": "fr"
+   "land": "fr",
+   "lat": 44.35161,
+   "lon": 2.56376,
+   "bron": "wikidata"
   },
   "1290": {
    "stadion": "Stade des Alpes",
    "naam": "Grenoble Foot 38",
-   "land": "fr"
+   "land": "fr",
+   "lat": 45.18747,
+   "lon": 5.74019,
+   "bron": "wikidata"
   },
   "3166": {
    "stadion": "Nouste Camp",
    "naam": "Pau FC",
-   "land": "fr"
+   "land": "fr",
+   "lat": 43.30768,
+   "lon": -0.32523,
+   "bron": "wikidata"
   },
   "1080": {
    "stadion": "Stade Francis Le Basser",
    "naam": "Stade Lavallois",
-   "land": "fr"
+   "land": "fr",
+   "lat": 48.08387,
+   "lon": -0.75351,
+   "bron": "wikidata"
   },
   "855": {
    "stadion": "Stade de Roudourou",
    "naam": "EA Guingamp",
-   "land": "fr"
+   "land": "fr",
+   "lat": 48.56516,
+   "lon": -3.16552,
+   "bron": "wikidata"
   },
   "30204": {
    "stadion": "Parc des Sports d’Annecy",
    "naam": "FC Annecy",
-   "land": "fr"
+   "land": "fr",
+   "lat": 45.91722,
+   "lon": 6.11972,
+   "bron": "wikidata"
   },
   "7042": {
    "stadion": "Stade de la Libération",
    "naam": "US Boulogne",
-   "land": "fr"
+   "land": "fr",
+   "lat": 50.7244,
+   "lon": 1.61907,
+   "bron": "wikidata"
   },
   "750": {
    "stadion": "Stade Auguste-Bonal",
    "naam": "FC Sochaux-Montbéliard",
-   "land": "fr"
+   "land": "fr",
+   "lat": 47.51238,
+   "lon": 6.81116,
+   "bron": "wikidata"
   },
   "2969": {
    "stadion": "Stade Gaston-Gérard",
    "naam": "Dijon FCO",
-   "land": "fr"
+   "land": "fr",
+   "lat": 47.32616,
+   "lon": 5.06757,
+   "bron": "wikidata"
+  },
+  "2385": {
+   "naam": "Union Rochefortoise",
+   "land": "be",
+   "geprobeerd": "2026-12-06"
+  },
+  "239": {
+   "naam": "Viking FK",
+   "land": "nl",
+   "lat": 58.91461,
+   "lon": 5.73044,
+   "bron": "wikidata",
+   "stadion": "SR-Bank Arena"
+  },
+  "405": {
+   "naam": "Aston Villa",
+   "land": "de",
+   "lat": 52.50917,
+   "lon": -1.88472,
+   "bron": "wikidata",
+   "stadion": "Villa Park"
+  },
+  "985": {
+   "naam": "Manchester United",
+   "land": "de",
+   "lat": 53.46306,
+   "lon": -2.29139,
+   "bron": "wikidata",
+   "stadion": "Old Trafford"
+  },
+  "6195": {
+   "naam": "SSC Napoli",
+   "land": "be",
+   "lat": 40.82797,
+   "lon": 14.19301,
+   "bron": "wikidata",
+   "stadion": "Stadio Diego Armando Maradona"
+  },
+  "9267": {
+   "naam": "West Ham United U21",
+   "land": "be",
+   "geprobeerd": "2026-12-06"
+  },
+  "53453": {
+   "naam": "FC Ararat-Armenia ",
+   "land": "nl",
+   "lat": 40.22111,
+   "lon": 44.55528,
+   "bron": "wikidata",
+   "stadion": "Armeense voetbalacademie"
+  },
+  "1237": {
+   "naam": "Brighton & Hove Albion",
+   "land": "fr",
+   "lat": 50.86182,
+   "lon": -0.08328,
+   "bron": "wikidata",
+   "stadion": "American Express Community Stadium"
+  },
+  "678": {
+   "naam": "Aarhus GF",
+   "land": "nl",
+   "lat": 56.13194,
+   "lon": 10.19639,
+   "bron": "wikidata",
+   "stadion": "NRGi Park"
+  },
+  "938": {
+   "naam": "FC Thun",
+   "land": "be",
+   "lat": 46.74482,
+   "lon": 7.60607,
+   "bron": "wikidata",
+   "stadion": "Arena Thun"
+  },
+  "9251": {
+   "naam": "Manchester United U21",
+   "land": "be",
+   "geprobeerd": "2026-12-06"
+  },
+  "9663": {
+   "naam": "SV Excelsior '31 Rijssen",
+   "land": "nl",
+   "geprobeerd": "2026-12-06"
+  },
+  "2790": {
+   "naam": "FC Lugano",
+   "land": "be",
+   "lat": 46.02309,
+   "lon": 8.96012,
+   "bron": "wikidata",
+   "stadion": "AIL Arena"
+  },
+  "40090": {
+   "naam": "FK Kauno Zalgiris",
+   "land": "de",
+   "lat": 54.8972,
+   "lon": 23.9369,
+   "bron": "wikidata",
+   "stadion": "S. Dariaus- en S. Girėnostadion"
+  },
+  "38705": {
+   "naam": "CA Pontarlier",
+   "land": "fr",
+   "geprobeerd": "2026-12-06"
+  },
+  "8728": {
+   "naam": "Aviron Bayonnais",
+   "land": "fr",
+   "lat": 43.49554,
+   "lon": -1.45545,
+   "bron": "wikidata",
+   "stadion": "Stade Didier Deschamps"
+  },
+  "13466": {
+   "naam": "FC Versailles 78",
+   "land": "fr",
+   "geprobeerd": "2026-12-06"
+  },
+  "10874": {
+   "naam": "Stade Bordelais",
+   "land": "fr",
+   "geprobeerd": "2026-12-06"
+  },
+  "79762": {
+   "naam": "US Oberlauterbach Eberbach ",
+   "land": "fr",
+   "geprobeerd": "2026-12-06"
+  },
+  "51404": {
+   "naam": "FC Limonest",
+   "land": "fr",
+   "geprobeerd": "2026-12-06"
+  },
+  "138792": {
+   "naam": "FC Saint-Paul en Jarez",
+   "land": "fr",
+   "geprobeerd": "2026-12-06"
+  },
+  "79720": {
+   "naam": "Cosne UCS Football",
+   "land": "fr",
+   "geprobeerd": "2026-12-06"
+  },
+  "21288": {
+   "naam": "Voltigeurs de Châteaubriant",
+   "land": "fr",
+   "geprobeerd": "2026-12-06"
+  },
+  "33242": {
+   "naam": "Lannion Football Club",
+   "land": "fr",
+   "geprobeerd": "2026-12-06"
+  },
+  "3318": {
+   "naam": "Racing Club de France",
+   "land": "fr",
+   "lat": 48.93145,
+   "lon": 2.24961,
+   "bron": "wikidata",
+   "stadion": "Stade olympique Yves-du-Manoir"
+  },
+  "80591": {
+   "naam": "Saint-Pierre de Milizac",
+   "land": "fr",
+   "geprobeerd": "2026-12-06"
+  },
+  "41298": {
+   "naam": "US Castanéenne",
+   "land": "fr",
+   "geprobeerd": "2026-12-06"
+  },
+  "31012": {
+   "naam": "Sablé-sur-Sarthe FC",
+   "land": "fr",
+   "geprobeerd": "2026-12-06"
+  },
+  "1423": {
+   "naam": "Valenciennes FC",
+   "land": "fr",
+   "lat": 50.34851,
+   "lon": 3.53178,
+   "bron": "wikidata",
+   "stadion": "Stade du Hainaut"
+  },
+  "81451": {
+   "naam": "Riviera FC",
+   "land": "fr",
+   "geprobeerd": "2026-12-06"
+  },
+  "24873": {
+   "naam": "US Reipertswiller",
+   "land": "fr",
+   "geprobeerd": "2026-12-06"
+  },
+  "39336": {
+   "naam": "Brighton & Hove Albion U21",
+   "land": "be",
+   "geprobeerd": "2026-12-06"
+  },
+  "6945": {
+   "naam": "Crystal Palace U21",
+   "land": "nl",
+   "geprobeerd": "2026-12-06"
+  },
+  "141": {
+   "naam": "Galatasaray",
+   "land": "nl",
+   "lat": 41.10339,
+   "lon": 28.991,
+   "bron": "wikidata",
+   "stadion": "Türk Telekom Arena"
+  },
+  "36546": {
+   "naam": "FC Southampton U21",
+   "land": "be",
+   "geprobeerd": "2026-12-06"
+  },
+  "1047": {
+   "naam": "Como 1907",
+   "land": "fr",
+   "lat": 45.81389,
+   "lon": 9.07222,
+   "bron": "wikidata",
+   "stadion": "Stadio Giuseppe Sinigaglia"
+  },
+  "683": {
+   "naam": "Olympiakos Piraeus",
+   "land": "de",
+   "lat": 37.94617,
+   "lon": 23.66454,
+   "bron": "wikidata",
+   "stadion": "Georgios Karaiskákis Stadion"
+  },
+  "2300": {
+   "naam": "Jagiellonia Bialystok",
+   "land": "fr",
+   "lat": 53.10556,
+   "lon": 23.14889,
+   "bron": "wikidata",
+   "stadion": "stadion van Białystok"
+  },
+  "114": {
+   "naam": "Besiktas JK",
+   "land": "be",
+   "lat": 41.03917,
+   "lon": 28.99417,
+   "bron": "wikidata",
+   "stadion": "Vodafone Arena"
+  },
+  "371": {
+   "naam": "Celtic FC",
+   "land": "fr",
+   "lat": 55.84971,
+   "lon": -4.20559,
+   "bron": "wikidata",
+   "stadion": "Celtic Park"
+  },
+  "31": {
+   "naam": "Liverpool FC",
+   "land": "fr",
+   "lat": 53.43083,
+   "lon": -2.96083,
+   "bron": "wikidata",
+   "stadion": "Anfield"
+  },
+  "12": {
+   "naam": "AS Roma",
+   "land": "fr",
+   "lat": 41.93389,
+   "lon": 12.45472,
+   "bron": "wikidata",
+   "stadion": "Stadio Olimpico"
+  },
+  "294": {
+   "naam": "SL Benfica",
+   "land": "nl",
+   "lat": 38.75278,
+   "lon": -9.18472,
+   "bron": "wikidata",
+   "stadion": "Estádio da Luz"
+  },
+  "197": {
+   "naam": "AC Sparta Praag",
+   "land": "fr",
+   "lat": 50.09972,
+   "lon": 14.41612,
+   "bron": "wikidata",
+   "stadion": "Generali Arena"
+  },
+  "710": {
+   "naam": "NK Celje",
+   "land": "nl",
+   "lat": 46.24667,
+   "lon": 15.27028,
+   "bron": "wikidata",
+   "stadion": "Arena Petrol"
   }
  },
  "seizoen": 2026
