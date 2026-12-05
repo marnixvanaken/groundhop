@@ -1,0 +1,26 @@
+# GroundHop als add-on van Home Assistant (bijvoorbeeld op een Home Assistant
+# Green). Draait server.py dag en nacht, met de nachtronde om 00:00.
+# Uitleg voor de gebruiker: DOCS.md (tabblad Documentatie in Home Assistant).
+name: GroundHop
+version: "1.0.0"
+slug: groundhop
+description: Je GroundHop-server, dag en nacht, met de nachtronde om 00:00.
+url: https://github.com/marnixvanaken/groundhop
+arch:
+  - aarch64
+  - amd64
+startup: application
+boot: auto
+webui: "http://[HOST]:[PORT:4000]/"
+ports:
+  4000/tcp: 4000
+ports_description:
+  4000/tcp: De app (open hem op je telefoon of laptop)
+# /config in de add-on is de map addon_configs/…_groundhop op de Samba-share:
+# daar zet je eenmalig de map data van je laptop neer.
+map:
+  - addon_config:rw
+options:
+  github_token: ""
+schema:
+  github_token: password?

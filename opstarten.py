@@ -27,6 +27,9 @@ from pathlib import Path
 
 MAP = Path(__file__).resolve().parent
 ADRES = "http://localhost:4000"
+# In de add-on van Home Assistant (homeassistant/groundhop/run.sh) is er geen
+# scherm en geen browser: daar open je de app op je telefoon of laptop.
+ADDON = bool(os.environ.get("GROUNDHOP_ADDON"))
 
 
 def draait_al() -> bool:
@@ -139,8 +142,11 @@ def main() -> int:
                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
         print("  ✓ App-data bijgewerkt")
 
-    threading.Timer(2, webbrowser.open, [ADRES]).start()
-    print("  ✓ Server start — laat dit venster open, sluit het om te stoppen.")
+    if ADDON:
+        print("  ✓ Server start — open http://homeassistant.local:4000 op je telefoon of laptop.")
+    else:
+        threading.Timer(2, webbrowser.open, [ADRES]).start()
+        print("  ✓ Server start — laat dit venster open, sluit het om te stoppen.")
     print()
     wakker_houden()
     try:
