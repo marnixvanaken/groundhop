@@ -102,6 +102,17 @@ def installeren():
         print("  ! Installeren lukte niet (zie hierboven).")
 
 
+def schijfruimte():
+    """Op een volle schijf strandt alles halverwege het opslaan; zeg het meteen."""
+    try:
+        vrij = shutil.disk_usage(MAP).free
+    except OSError:
+        return
+    if vrij < 500 * 1024 ** 2:
+        print(f"  ✗ Nog maar {vrij // 1024 ** 2} MB vrij op de schijf. Zo kan GroundHop"
+              " niets opslaan: maak eerst ruimte vrij.")
+
+
 def wakker_houden():
     """Zolang de server draait, valt Windows niet in slaap: anders slaat hij de
     nachtelijke ronde en het ophalen van de marktwaarde over. Het deksel dicht
@@ -117,6 +128,7 @@ def main() -> int:
     print()
     print("  ⚽ GroundHop")
     print("  ─────────────────────────────")
+    schijfruimte()
 
     if draait_al():
         print("  ✓ Draait al — de app gaat open.")

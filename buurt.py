@@ -20,6 +20,8 @@ Werkwijze
      venue_coords.json   je eigen, met de hand nagelopen lijst
      Wikidata            de club met dit Transfermarkt-nummer → zijn thuisstadion
      OpenStreetMap       de stadionnaam in het land van de competitie
+   Kent Wikidata een club buiten de lijsten niet, dan komt de stadionnaam van
+   zijn clubpagina bij Transfermarkt, en de plek van OpenStreetMap.
    Wat gevonden is staat in data/buurt_stadions.json; zet daar zelf "bron":
    "handmatig" bij een plek die je corrigeert, dan blijft die staan.
 
@@ -38,6 +40,7 @@ Gebruik
 
 from __future__ import annotations
 
+import errno
 import json
 import math
 import re
@@ -117,10 +120,23 @@ def lees_json(pad: Path, anders):
 
 
 def schrijf_json(pad: Path, data, inspringen=None):
+    """Eerst naast het bestand, dan in één keer erover: lukt het schrijven niet
+    (een volle schijf), dan blijft het oude bestand heel."""
     pad.parent.mkdir(parents=True, exist_ok=True)
     tijdelijk = pad.with_name(pad.name + ".nieuw")
-    tijdelijk.write_text(json.dumps(data, ensure_ascii=False, indent=inspringen) + "\n", "utf-8")
-    tijdelijk.replace(pad)
+    try:
+        tijdelijk.write_text(json.dumps(data, ensure_ascii=False, indent=inspringen) + "\n", "utf-8")
+        for poging in range(10):
+            try:
+                tijdelijk.replace(pad)
+                break
+            except PermissionError:     # Windows: de server leest het net
+                if poging == 9:
+                    raise
+                time.sleep(0.5)
+    except OSError:
+        tijdelijk.unlink(missing_ok=True)
+        raise
 
 
 def voortgang(stap: str, klaar: int = 0, totaal: int = 0):
@@ -320,33 +336,62 @@ def wikidata(tm_namen: dict[int, str | None]) -> dict[int, dict]:
     return uit
 
 
-OSM_SOORT = {"stadium", "sports_centre", "pitch", "track"}
+# Een sportpark staat op de kaart vaak als recreatieterrein.
+OSM_SOORT = {"stadium", "sports_centre", "pitch", "track", "recreation_ground"}
+
+
+def zoeknamen(stadion: str) -> list[str]:
+    """Hoe een stadion op de kaart kan heten. Transfermarkt zet er
+    aanhalingstekens en een tweede naam tussen haakjes bij
+    ('Sportpark "De Kalverhoek" (AFAS Trainingscomplex)'); op de kaart staat
+    het zonder, onder de ene of de andere naam."""
+    kaal = re.sub(r'["„“”]', "", stadion)
+    uit = []
+    for naam in [re.sub(r"\([^)]*\)", " ", kaal), *re.findall(r"\(([^)]*)\)", kaal)]:
+        naam = " ".join(naam.split())
+        if len(naam) > 2 and naam not in uit:
+            uit.append(naam)
+    return uit
 
 
 def openstreetmap(stadion: str, land: str | None) -> tuple[float, float] | None:
     """De stadionnaam bij OpenStreetMap, binnen het land van de competitie.
     Een sportterrein gaat voor op een straat of halte met dezelfde naam."""
-    # Aanhalingstekens ('Stadion "De Vliert"') zitten niet in de naam op de kaart.
-    q = {"q": stadion.replace('"', ""), "format": "jsonv2", "limit": 5}
-    if land:
-        q["countrycodes"] = land
-    verzoek = urllib.request.Request(
-        "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode(q),
-        headers={"User-Agent": UA, "Accept-Language": "nl,en"})
+    for naam in zoeknamen(stadion):
+        q = {"q": naam, "format": "jsonv2", "limit": 5}
+        if land:
+            q["countrycodes"] = land
+        verzoek = urllib.request.Request(
+            "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode(q),
+            headers={"User-Agent": UA, "Accept-Language": "nl,en"})
+        try:
+            with urllib.request.urlopen(verzoek, timeout=30) as r:
+                treffers = json.loads(r.read().decode("utf-8"))
+        except Exception as e:
+            print(f"    ! OpenStreetMap: {type(e).__name__}: {e}")
+            return None
+        finally:
+            time.sleep(1.1)             # hun regel: hooguit één vraag per seconde
+        beste = next((t for t in treffers or [] if t.get("type") in OSM_SOORT), None)
+        if beste:
+            return float(beste["lat"]), float(beste["lon"])
+    return None
+
+
+def stadion_van_club(club_id: int) -> str | None:
+    """De stadionnaam op de clubpagina bij Transfermarkt. Voor een club buiten
+    de lijsten, zoals een amateurclub in de beker, die Wikidata niet kent."""
+    from collecties_vul import lees_stadions
+    from transfermarkt_map import wacht
+    from transfermarkt_poc import BASE, fetch, soep
+
     try:
-        with urllib.request.urlopen(verzoek, timeout=30) as r:
-            treffers = json.loads(r.read().decode("utf-8"))
-    except Exception as e:
-        print(f"    ! OpenStreetMap: {type(e).__name__}: {e}")
+        html = fetch(f"{BASE}/x/startseite/verein/{club_id}")
+    except SystemExit:
         return None
     finally:
-        time.sleep(1.1)                 # hun regel: hooguit één vraag per seconde
-    if not treffers:
-        return None
-    beste = next((t for t in treffers if t.get("type") in OSM_SOORT), None)
-    if not beste:
-        return None
-    return float(beste["lat"]), float(beste["lon"])
+        wacht()
+    return lees_stadions(html, soep).get(club_id)
 
 
 def zoek_plekken(nodig: dict[int, dict], cache: dict, vandaag: date) -> None:
@@ -389,10 +434,21 @@ def zoek_plekken(nodig: dict[int, dict], cache: dict, vandaag: date) -> None:
         c.update(lat=round(g["lat"], 5), lon=round(g["lon"], 5), bron=g["bron"])
         if not c.get("stadion") and g.get("stadion"):
             c["stadion"] = g["stadion"]
+    tm_mislukt = 0
     for cid, c in open_.items():
         if c.get("lat") is not None:
             c.pop("geprobeerd", None)
             continue
+        # Geen naam: die staat op de clubpagina. Houdt Transfermarkt ons een
+        # paar keer tegen, dan de volgende keer verder.
+        if not c.get("stadion") and tm_mislukt < 3:
+            c["stadion"] = stadion_van_club(int(cid))
+            tm_mislukt = 0 if c["stadion"] else tm_mislukt + 1
+            v = eigen.get(plat(c.get("stadion")))
+            if v:
+                c.update(lat=v["lat"], lon=v["lon"], bron="venue_coords")
+                c.pop("geprobeerd", None)
+                continue
         punt = openstreetmap(c["stadion"], c.get("land")) if c.get("stadion") else None
         if punt:
             c.update(lat=round(punt[0], 5), lon=round(punt[1], 5), bron="openstreetmap")
@@ -717,6 +773,36 @@ def zelftest() -> int:
         [{"naam": "Stadion Galgenwaard"}, {"naam": "Sportpark Zoudenbalch"}], 'Stadion "Galgenwaard"'),
         {"naam": "Stadion Galgenwaard"})
 
+    toets("aanhalingstekens en haakjes eraf, de naam tussen haakjes als tweede",
+          zoeknamen('Sportpark "De Kalverhoek" (AFAS Trainingscomplex)'),
+          ["Sportpark De Kalverhoek", "AFAS Trainingscomplex"])
+    toets("een gewone naam blijft zoals hij is", zoeknamen("Philips Stadion"), ["Philips Stadion"])
+    toets("een afkorting van twee letters zoekt niet mee", zoeknamen("Sportpark Noord (VV)"),
+          ["Sportpark Noord"])
+
+    # De volgorde: Wikidata, dan de clubpagina voor een naam, dan de kaart.
+    echt = {k: globals()[k] for k in ("wikidata", "stadion_van_club", "openstreetmap")}
+    gevraagd = []
+    globals().update(
+        wikidata=lambda namen: {2: {"stadion": "Stadion Twee", "lat": 52.0, "lon": 5.0,
+                                    "bron": "wikidata"}},
+        stadion_van_club=lambda cid: gevraagd.append(cid) or {1: 'Sportpark "Eén"'}.get(cid),
+        openstreetmap=lambda naam, land: (51.5, 4.5) if naam == 'Sportpark "Eén"' else None)
+    try:
+        c = {"clubs": {"3": {"naam": "Drie", "geprobeerd": "2026-12-01"}}}
+        zoek_plekken({1: {"naam": "Eén", "stadion": None, "land": "nl"},
+                      2: {"naam": "Twee", "stadion": None, "land": "nl"},
+                      3: {"naam": "Drie", "stadion": None, "land": "nl"},
+                      4: {"naam": "Vier", "stadion": None, "land": "be"}}, c, date(2026, 12, 5))
+    finally:
+        globals().update(echt)
+    k = c["clubs"]
+    toets("een naamloze club krijgt de naam van zijn clubpagina en een plek",
+          (k["1"]["stadion"], k["1"]["lat"], k["1"]["bron"]), ('Sportpark "Eén"', 51.5, "openstreetmap"))
+    toets("wat Wikidata vond, vraagt Transfermarkt niet nog eens", gevraagd, [1, 4])
+    toets("wat net geprobeerd is, wacht een maand", "lat" in k["3"] or "stadion" in k["3"], False)
+    toets("niets gevonden: de datum staat erbij", k["4"].get("geprobeerd"), "2026-12-05")
+
     print("\n── afstand ──")
     eindhoven, venlo = (51.4417, 5.4674), (51.3711, 6.1836)
     toets("Philips Stadion – De Koel is ± 50 km", round(afstand_km(eindhoven, venlo)), 50)
@@ -765,7 +851,14 @@ def main() -> int:
         delen = [float(x) for x in args.rond.split(",")]
         toon_rond(delen[0], delen[1], delen[2] if len(delen) > 2 else 50)
         return 0
-    return haal_alles(args.opnieuw, args.dump)
+    try:
+        return haal_alles(args.opnieuw, args.dump)
+    except OSError as e:
+        if e.errno != errno.ENOSPC:
+            raise
+        print("  ✗ De schijf is vol, dus er kon niets worden opgeslagen. Het vorige"
+              " overzicht blijft staan; maak ruimte vrij en probeer het opnieuw.")
+        return 1
 
 
 if __name__ == "__main__":

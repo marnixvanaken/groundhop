@@ -21,6 +21,8 @@ data/tm_schema_cache/
 data/tm_match_handmatig.json
 data/sofascore_archief/
 data/buurt_voortgang.json
+# Een bestand dat net geschreven wordt, voordat het het oude vervangt.
+*.nieuw
 node_modules/
 package-lock.json
 

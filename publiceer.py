@@ -140,6 +140,14 @@ def publiceer(paden: list[str] | None = None) -> dict:
         if not Path(pad).exists():
             continue
         inhoud = Path(pad).read_bytes()
+        # Half geschreven (een volle schijf, een crash): dan liever het vorige
+        # bestand live dan een kapotte site.
+        if pad.endswith(".json"):
+            try:
+                json.loads(inhoud)
+            except ValueError:
+                print(f"  ! {pad} is onleesbaar en gaat niet live")
+                continue
         try:
             op_github = _vraag("GET", f"/repos/{r}/contents/{pad}?ref={TAK}", token).get("sha")
         except Fout:

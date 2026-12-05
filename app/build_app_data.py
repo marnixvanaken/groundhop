@@ -26,6 +26,7 @@ from datetime import date
 import json
 import re
 import shutil
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -619,10 +620,25 @@ def main():
         spelers[p["id"]] = {k: v for k, v in sp.items() if v or k not in WEGLATEN}
 
     def schrijf(naam, var, data):
+        # Eerst ernaast, dan in één keer erover: lukt het schrijven niet (een
+        # volle schijf), dan blijft de vorige versie heel en werkt de app nog.
         pad = DEMO / naam
-        pad.write_text(f"window.{var} = " + json.dumps(data, ensure_ascii=False,
-                                                         separators=(",", ":")) + ";\n",
-                       encoding="utf-8")
+        tijdelijk = pad.with_name(pad.name + ".nieuw")
+        try:
+            tijdelijk.write_text(f"window.{var} = " + json.dumps(data, ensure_ascii=False,
+                                                                 separators=(",", ":")) + ";\n",
+                                 encoding="utf-8")
+            for poging in range(10):
+                try:
+                    tijdelijk.replace(pad)
+                    break
+                except PermissionError:     # Windows: de server leest het net
+                    if poging == 9:
+                        raise
+                    time.sleep(0.5)
+        except OSError:
+            tijdelijk.unlink(missing_ok=True)
+            raise
         print(f"  {pad.relative_to(ROOT)}  {pad.stat().st_size / 1024:.0f} KB")
 
     print(f"bron: {app['source']} — {len(matches)} wedstrijden, {len(venues)} stadions, "
