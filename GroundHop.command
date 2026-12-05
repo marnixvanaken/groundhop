@@ -56,8 +56,9 @@ if ! python3 -c "import curl_cffi, bs4, lxml, rich" 2>/dev/null; then
   python3 -m pip install --user -q -r requirements.txt
 fi
 
-# Clubnummers voor de albums opzoeken (alleen als er een ontbreekt), en wat
-# daardoor veranderde meteen live zetten.
+# De albums bijwerken (een nieuw seizoen op 1 januari en 1 juli, een nieuwe
+# competitie bij drie gezien clubs), en wat daardoor veranderde meteen live
+# zetten.
 python3 collecties_vul.py
 python3 publiceer.py --als-gekoppeld
 

@@ -101,11 +101,14 @@ KETENS = {
     # export — zonder foutmelding, want de laag van de vorige run staat er nog.
     # De stap is incrementeel: alleen wie nog niet in de cache zit wordt
     # opgehaald, dus na een paar nieuwe wedstrijden kost het minuten, geen uren.
+    # collecties_vul.py kijkt daarna of een nieuwe club een album oplevert (de
+    # derde uit een competitie zonder album).
     "transfermarkt": {
         "sync": [["transfermarkt_sync.py"],
                  ["transfermarkt_players.py"],
                  ["transfermarkt_profiles.py"],
                  ["transfermarkt_dashboard.py", "--uitvoer", "data/dashboard_data.json"],
+                 ["collecties_vul.py"],
                  ["app/build_app_data.py"]],
         "export": [["transfermarkt_players.py"],
                    ["transfermarkt_profiles.py"],

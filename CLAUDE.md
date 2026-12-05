@@ -7,3 +7,20 @@ Dat haalt de nieuwste versie op. Sluit eerst een open GroundHop-venster; anders
 opent hij alleen de app en werkt hij niets bij.
 
     C:\Users\marni\groundhop\GroundHop.bat
+
+## Collecties
+
+De albums (clubs en stadions per competitie) volgen altijd het lopende seizoen.
+
+- Op 1 januari en 1 juli haalt `collecties_vul.py` alle lijsten opnieuw op bij
+  Transfermarkt, elk voor zijn eigen seizoen: een competitie van augustus tot mei
+  wisselt op 1 juli (2026/27, dan 2027/28), een in een kalenderjaar (Noorwegen,
+  Brazilië) op 1 januari (2026, dan 2027). Dat gaat elk jaar vanzelf; zet nergens
+  een seizoen met de hand vast.
+- Zag de gebruiker drie clubs die nu in dezelfde competitie spelen, dan krijgt die
+  competitie vanzelf een album, met het vlaggetje van het land. Bekers, Europese
+  toernooien, landenteams en jeugdteams tellen niet mee. Een album blijft staan.
+- De vaste competities en hun terugvallijsten staan in `data/collecties.json`; wat
+  de laptop ophaalt, staat in `data/collecties_seizoen.json`. Vanuit de cloud is
+  Transfermarkt niet bereikbaar: de juiste lijsten komen van de laptop.
+- Test: `python3 test/collecties.test.py`.

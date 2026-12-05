@@ -228,16 +228,24 @@ def albums(d, clubs, coords, venues):
         return None
 
     # De lijst van het lopende seizoen, als je laptop die heeft opgehaald
-    # (collecties_vul.py); anders de terugvallijst uit collecties.json.
+    # (collecties_vul.py); anders de terugvallijst uit collecties.json. Daarna
+    # de competities die er vanzelf bij kwamen omdat je er drie clubs van zag.
     sz_pad = ROOT / "data" / "collecties_seizoen.json"
     seizoen = json.loads(sz_pad.read_text(encoding="utf-8")) if sz_pad.exists() else {}
+    opgehaald = seizoen.get("competities") or {}
+    eigen = {c["id"] for c in ref["competities"]}
+    competities = ref["competities"] + [{"id": k, **v} for k, v in opgehaald.items()
+                                        if isinstance(v, dict) and v.get("auto") and k not in eigen]
 
     uit = []
-    for comp in ref["competities"]:
-        opgehaald = (seizoen.get("competities") or {}).get(comp["id"])
-        if opgehaald:
+    for comp in competities:
+        e = opgehaald.get(comp["id"])
+        if isinstance(e, list):
+            # De oude vorm: één seizoen voor alle lijsten, per competitie de clubs.
             j = seizoen["seizoen"]
-            lijst, label = opgehaald, f"{j}/{(j + 1) % 100:02d}"
+            lijst, label = e, f"{j}/{(j + 1) % 100:02d}"
+        elif e and e.get("clubs"):
+            lijst, label = e["clubs"], e["seizoen"]
         else:
             lijst, label = comp["clubs"], comp["seizoen"]
         groep = f"{comp['naam']} {label}"

@@ -31,3 +31,7 @@ app/speler-data.js
 app/crests/
 app/players/
 app/tournaments/
+
+# Per club de competitie waarin hij nu speelt (collecties_vul.py); alleen
+# voor de laptop, opnieuw bij elke seizoenswissel.
+data/collecties_clubs.json

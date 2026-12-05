@@ -427,7 +427,7 @@ function collecties(){
     .sort((x, y) => (y.gezien / y.totaal - x.gezien / x.totaal) || (x.totaal - x.gezien) - (y.totaal - y.gezien))
     .slice(0, 3);
   if (!open.length) return '';
-  const kort = a => a.soort === 'landen' ? `Spelers uit ${a.titel}` : `${a.groep.replace(/ \d{4}\/\d{2}$/, '')} · ${a.titel}`;
+  const kort = a => a.soort === 'landen' ? `Spelers uit ${a.titel}` : `${a.groep.replace(/ \d{4}(\/\d{2})?$/, '')} · ${a.titel}`;
   return `
   <section class="card">
     <div class="card-head"><h2>Collecties</h2></div>

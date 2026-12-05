@@ -129,8 +129,9 @@ def main() -> int:
 
     installeren()
 
-    # Clubnummers voor de albums opzoeken (alleen als er een ontbreekt), en wat
-    # daardoor veranderde meteen live zetten.
+    # De albums bijwerken (een nieuw seizoen op 1 januari en 1 juli, een nieuwe
+    # competitie bij drie gezien clubs), en wat daardoor veranderde meteen live
+    # zetten.
     subprocess.run([sys.executable, "collecties_vul.py"])
     subprocess.run([sys.executable, "publiceer.py", "--als-gekoppeld"])
 

@@ -123,7 +123,7 @@ const km = (a, b) => {
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 };
 const minuut = (min, add) => add ? `${min}+${add}` : `${min}`;
-const kortAlbum = a => a.soort === 'landen' ? a.titel : `${a.groep.replace(/ \d{4}\/\d{2}$/, '')} · ${a.titel}`;
+const kortAlbum = a => a.soort === 'landen' ? a.titel : `${a.groep.replace(/ \d{4}(\/\d{2})?$/, '')} · ${a.titel}`;
 const H = {
   wedstrijd: id => `wedstrijddetail.html#id=${id}`,
   speler:    id => `speler.html#id=${id}`,
