@@ -199,6 +199,7 @@ const TITELS = {
   'stadiondetail.html': 'Stadion', 'speler.html': 'Speler', 'toevoegen.html': 'Toevoegen',
   'club.html': 'Club', 'competitie.html': 'Competitie',
   'collecties.html': 'Collecties', 'album.html': 'Album', 'nieuwtjes.html': 'Nieuwtjes',
+  'buurt.html': 'In de buurt',
 };
 
 function vorigeScherm(){

@@ -41,10 +41,12 @@ MAP = Path.home() / ".groundhop"
 SLEUTEL = MAP / "github_token"
 # Wat de laptop maakt en de live site of een volgende laptop nodig heeft. De
 # selectie leest de site niet, maar zonder hem kan een verse clone geen
-# wedstrijd meer toevoegen. Alleen wat veranderd is gaat mee, en alles samen in
-# één commit.
+# wedstrijd meer toevoegen. Zo ook de stadions van In de buurt: zonder die
+# lijst zoekt een nieuwe laptop alle plekken opnieuw op. Alleen wat veranderd
+# is gaat mee, en alles samen in één commit.
 BESTANDEN = ["data/dashboard_data.json", "data/collecties_ids.json",
-             "data/collecties_seizoen.json", "data/tm_selectie.json"]
+             "data/collecties_seizoen.json", "data/tm_selectie.json",
+             "data/in_de_buurt.json", "data/buurt_stadions.json"]
 TAK = "main"
 API = "https://api.github.com"
 

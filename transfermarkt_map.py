@@ -324,6 +324,42 @@ def _lijkt_op_tijd(tekst: str) -> bool:
     return len(rechts) == 2 and int(links) <= 23
 
 
+def tijd_uit_rij(rijtekst: str) -> str | None:
+    """De aftraptijd van een speelschemarij, als '18:45'; None als die er niet staat.
+
+    Alleen zinnig bij een wedstrijd zonder uitslag: '1:10' leest ook als tijd.
+    """
+    for kandidaat in re.findall(r"\b\d{1,2}:\d{2}\b", rijtekst or ""):
+        if _lijkt_op_tijd(kandidaat) and int(kandidaat[-2:]) < 60:
+            uur, minuut = kandidaat.split(":")
+            return f"{int(uur):02d}:{minuut}"
+    return None
+
+
+# Een competitie linkt naar /wettbewerb/<code>, een beker naar
+# /pokalwettbewerb/<code>. Daaraan is een beker te herkennen zonder lijst.
+WETTBEWERB_RE = re.compile(r"/(pokal)?wettbewerb/([A-Za-z0-9]+)")
+
+
+def competitie_uit_rij(rij) -> dict | None:
+    """De competitie van een speelschemarij: {'code', 'naam', 'beker'}.
+
+    De rij linkt naar de competitie (het logo) en vaak ook naar de speelronde;
+    beide dragen de code. De naam staat in de title van de link of het logo.
+    Een link met naam gaat voor; zonder naam blijft alleen de code.
+    """
+    zonder_naam = None
+    for a in rij.find_all("a", href=WETTBEWERB_RE):
+        m = WETTBEWERB_RE.search(a["href"])
+        img = a.find("img")
+        naam = (a.get("title") or (img.get("title") or img.get("alt") if img else "") or "").strip()
+        gevonden = {"code": m.group(2).upper(), "naam": naam, "beker": bool(m.group(1))}
+        if naam:
+            return gevonden
+        zonder_naam = zonder_naam or gevonden
+    return zonder_naam
+
+
 def _thuis_of_uit(rij) -> str | None:
     """
     Leest de T/U-kolom: speelde de club thuis of uit?
@@ -428,11 +464,15 @@ def speelschema(club_id: int, saison: int, toon: bool = False) -> list[dict]:
                 clubs.append({"id": cid, "name": naam})
 
         gezien.add(mid)
+        uitslag = uitslag_uit_rij(a.get_text(strip=True), rijtekst)
         wedstrijden.append({
             "match_id": mid, "date": datum,
             "clubs": clubs,
             "kant": _thuis_of_uit(rij),
-            "uitslag": uitslag_uit_rij(a.get_text(strip=True), rijtekst),
+            "uitslag": uitslag,
+            # Voor In de buurt: wanneer hij begint en in welke competitie.
+            "tijd": None if uitslag else tijd_uit_rij(rijtekst),
+            "comp": competitie_uit_rij(rij),
             "rij": _knip(rijtekst, 140),
         })
 
@@ -1000,6 +1040,31 @@ def zelftest() -> int:
         ("een rij zonder cijferpaar geeft niets", "", "nog niet gespeeld", None),
     ]:
         toets(wat, uitslag_uit_rij(link, rij), verwacht)
+
+    print("\n── aftraptijd en competitie uit een speelschemarij ──")
+    for wat, rij, verwacht in [
+        ("de tijd na de datum", "za 6-12-26 18:45 PSV Vitesse -:-", "18:45"),
+        ("een uur met één cijfer krijgt een nul", "zo 7-12-26 2:30 A B", "02:30"),
+        ("geen tijd: None", "za 6-12-26 PSV Vitesse -:-", None),
+        ("een uitslag is geen tijd", "za 6-12-26 5:0", None),
+    ]:
+        toets(wat, tijd_uit_rij(rij), verwacht)
+    rij = soep('<table><tr>'
+               '<td><a href="/eredivisie/spieltag/wettbewerb/NL1/saison_id/2026/spieltag/15">15</a></td>'
+               '<td><a href="/eredivisie/startseite/wettbewerb/NL1/saison_id/2026">'
+               '<img src="nl1.png" title="Eredivisie" alt="Eredivisie"></a></td>'
+               '<td>za 6-12-26</td><td>18:45</td></tr></table>').find("tr")
+    toets("de competitie met naam uit het logo", competitie_uit_rij(rij),
+          {"code": "NL1", "naam": "Eredivisie", "beker": False})
+    rij = soep('<table><tr><td><a title="KNVB Beker" '
+               'href="/knvb-beker/startseite/pokalwettbewerb/NLP/saison_id/2026">x</a></td></tr></table>').find("tr")
+    toets("een beker herken je aan pokalwettbewerb", competitie_uit_rij(rij),
+          {"code": "NLP", "naam": "KNVB Beker", "beker": True})
+    rij = soep('<table><tr><td><a href="/spieltag/wettbewerb/L1/saison_id/2026">3</a></td></tr></table>').find("tr")
+    toets("zonder naam blijft de code", competitie_uit_rij(rij),
+          {"code": "L1", "naam": "", "beker": False})
+    toets("een rij zonder competitielink geeft niets",
+          competitie_uit_rij(soep("<table><tr><td>x</td></tr></table>").find("tr")), None)
 
     print("\n── speelschema-cache ──")
     _zelftest_cache(toets)

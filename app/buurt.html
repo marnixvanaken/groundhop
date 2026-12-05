@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#edeff2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="GroundHop">
+<title>In de buurt — GroundHop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="groundhop.css">
+<script src="overgang.js"></script>
+<style>
+/* Alleen wat dit scherm zelf nodig heeft; de rest staat in groundhop.css.
+
+   Welke wedstrijden er de komende weken bij jou in de buurt gespeeld worden.
+   De laptop haalt de speelschema's op (buurt.py); dit scherm rekent op je
+   telefoon zelf uit wat binnen je straal valt. Je locatie verlaat het
+   apparaat dus niet.
+
+   Bovenaan staat wat je kiest (vanaf waar, hoe ver, welk niveau, welke
+   stadions), eronder de duels per dag. Groen blijft één ding betekenen: van
+   jou. Een stadion waar je al was krijgt een groen vinkje; een nieuw stadion
+   krijgt geen kleur, alleen het woord. */
+.vanaf{display:flex; align-items:center; gap:12px; padding:12px 16px; min-height:52px;}
+.vanaf .pin{width:30px; height:30px; border-radius:8px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--accent-soft); color:var(--accent);}
+.vanaf .pin svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2.2;
+  stroke-linecap:round; stroke-linejoin:round;}
+.vanaf-main{flex:1; min-width:0; position:relative;}
+/* De keuzelijst ligt onzichtbaar over de tekst: zo opent een tik de lijst van
+   het systeem (op een telefoon een draaiwiel), en leest de rij als een rij. */
+.vanaf select{position:absolute; inset:0; width:100%; opacity:0; cursor:pointer; font-size:16px;}
+.vanaf-naam{display:block; font-size:15px; font-weight:500; overflow-wrap:break-word;}
+.vanaf-sub{display:block; font-size:12px; color:var(--content-2); margin-top:1px;}
+.knop-klein{flex:none; min-height:32px; padding:0 12px; border:0; border-radius:16px; cursor:pointer;
+  background:var(--accent-soft); color:var(--accent); font:inherit; font-size:13px; font-weight:600;}
+.knop-klein:disabled{opacity:.5; cursor:default;}
+
+.straal{display:flex; align-items:center; gap:12px; padding:4px 16px 2px;
+  border-top:0.5px solid var(--separator);}
+.straal label{font-size:12px; color:var(--content-2); flex:none;}
+.straal input{flex:1; min-width:0; accent-color:var(--accent); height:36px;}
+.straal output{flex:none; min-width:58px; text-align:right;
+  font-family:var(--display); font-variant-numeric:tabular-nums; font-size:15px; font-weight:700;}
+
+.filters .chips.klein{margin:6px 16px 0;}
+.filters .seg{margin:8px 16px 0;}
+.filters .seg:last-child{margin-bottom:14px;}
+.niveau-uitleg{padding:0 16px; font-size:12px; color:var(--content-2);}
+.niveau-uitleg:not(:empty){padding-top:4px;}
+
+/* De lijst en de herkomst zijn elk één kind van main, met hun kaarten erin.
+   Zelf flex:none, net als elke kaart op de pagina: anders krimpen ze mee met
+   de hoogte van het scrollgebied en knipt overflow:hidden ze weg. */
+.stapel{display:flex; flex-direction:column; gap:16px;}
+.stapel > *{flex:none;}
+.stapel:empty{display:none;}
+
+.uitleg{font-size:13px; color:var(--content-2); padding:0 4px; line-height:1.45;}
+.uitleg b{color:var(--content); font-weight:600;}
+.kop-tel{font-size:12px; color:var(--content-2);}
+
+/* Een duel: als overal, met twee regels eronder (wanneer en wat; waar) en
+   rechts de afstand in plaats van een uitslag. */
+.duel .duel-meta .comp-logo{width:13px; height:13px; vertical-align:-2px; margin-right:3px;}
+.afstand{font-family:var(--display); font-variant-numeric:tabular-nums;
+  font-size:14px; font-weight:600; white-space:nowrap; color:var(--content);}
+.rechts{display:flex; flex-direction:column; align-items:flex-end; gap:3px;}
+.gezien{font-size:12px; font-weight:600; color:var(--accent); white-space:nowrap;}
+.nieuw{font-size:11px; font-weight:600; color:var(--content); white-space:nowrap;
+  background:var(--card-sunken); border-radius:6px; padding:1px 6px;}
+
+.leeg{padding:14px 16px; font-size:13px; color:var(--content-2);}
+.leeg .knop-klein{margin-top:10px;}
+.voortgang{padding:4px 16px 14px;}
+.voortgang .meter{margin:8px 0 6px;}
+.voortgang-tekst{font-size:12px; color:var(--content-2);}
+</style>
+</head>
+<body>
+
+<div class="bar" id="bar"></div>
+
+<main id="app"></main>
+
+<nav class="tabbar" aria-label="Hoofdnavigatie"></nav>
+
+<script src="app-data.js"></script>
+<script src="buurt-data.js"></script>
+<script src="groundhop.js"></script>
+<script>
+const app = document.getElementById('app');
+tabbalk('meer', true);
+document.getElementById('bar').innerHTML = terugknop('Meer', 'meer.html') + '<h1>In de buurt</h1>';
+
+const B = window.BUURT || null;
+const TM_DUEL = id => `https://www.transfermarkt.nl/spielbericht/index/spielbericht/${id}`;
+
+/* ── Wat je koos, bewaard op dit apparaat ─────────────────────────────── */
+const OPSLAG = 'gh-buurt';
+const S = Object.assign({
+  km: 50,
+  niveaus: null,       // null: alle niveaus; anders een lijst sleutels
+  stadion: 'alle',     // alle | nieuw | gezien
+  sorteer: 'datum',    // datum | afstand
+  vanaf: 'gps',        // gps, of v:<stadion uit je verzameling>, of b:<stadion uit het overzicht>
+  plek: null,          // de laatst bepaalde locatie: {lat, lon, tijd}
+}, (() => { try { return JSON.parse(localStorage.getItem(OPSLAG)) || {}; } catch { return {}; } })());
+const bewaar = () => { try { localStorage.setItem(OPSLAG, JSON.stringify(S)); } catch {} };
+
+/* ── Niveaus ─────────────────────────────────────────────────────────────
+   Op nummer in eigen land (1 is de hoogste liga), plus beker en Europa. Van
+   4 af telt alles als 'lager'. */
+const NIVEAUS = [
+  ['1', '1e niveau'], ['2', '2e niveau'], ['3', '3e niveau'], ['4', 'Lager'],
+  ['beker', 'Beker'], ['europa', 'Europees'], ['overig', 'Overig'],
+];
+function niveauVan(m){
+  const n = m.c ? B.competities[m.c]?.niveau : m.n;
+  if (n === 'beker' || n === 'europa') return n;
+  if (typeof n === 'number') return n >= 4 ? '4' : String(n);
+  return 'overig';
+}
+
+/* ── Plekken ───────────────────────────────────────────────────────────── */
+function afstand(a, b){
+  const r = Math.PI / 180;
+  const h = Math.sin((b.lat - a.lat) * r / 2) ** 2
+          + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+const km = n => n < 1 ? '< 1 km' : `${Math.round(n)} km`;
+
+// Je eigen stadions met een plek, vaakst bezocht eerst; het eerste is waar
+// het scherm vanaf rekent zolang je locatie niet bekend is.
+const EIGEN = (window.APP?.venues || []).filter(v => v.lat != null);
+const OVERZICHT = B ? Object.entries(B.stadions).map(([id, s]) => ({id, ...s}))
+  .sort((a, b) => a.naam.localeCompare(b.naam, 'nl')) : [];
+
+const GPS_KAN = 'geolocation' in navigator && window.isSecureContext;
+let locatie = 'rust';   // rust | zoekt | ok | geweigerd | mislukt
+
+function middelpunt(){
+  if (S.vanaf === 'gps' && S.plek) return {...S.plek, naam: 'Je locatie', gps: true};
+  if (S.vanaf.startsWith('v:')){
+    const v = EIGEN.find(x => x.key === S.vanaf.slice(2));
+    if (v) return {lat: v.lat, lon: v.lon, naam: v.name};
+  }
+  if (S.vanaf.startsWith('b:')){
+    const s = B?.stadions[S.vanaf.slice(2)];
+    if (s) return {lat: s.lat, lon: s.lon, naam: s.naam};
+  }
+  const v = EIGEN[0];
+  return v ? {lat: v.lat, lon: v.lon, naam: v.name, standaard: true} : null;
+}
+
+function bepaalLocatie(){
+  if (!GPS_KAN){ locatie = 'mislukt'; tekenVanaf(); return; }
+  locatie = 'zoekt'; tekenVanaf();
+  navigator.geolocation.getCurrentPosition(p => {
+    S.plek = {lat: +p.coords.latitude.toFixed(4), lon: +p.coords.longitude.toFixed(4), tijd: Date.now()};
+    S.vanaf = 'gps'; bewaar();
+    locatie = 'ok'; tekenVanaf(); tekenLijst();
+  }, e => {
+    locatie = e.code === 1 ? 'geweigerd' : 'mislukt';
+    tekenVanaf(); tekenLijst();
+  }, {enableHighAccuracy: false, timeout: 15000, maximumAge: 10 * 60 * 1000});
+}
+
+/* Het dichtstbijzijnde stadion, om te zeggen waar 'je locatie' is zonder
+   een kaartdienst te vragen. */
+function dichtbij(p){
+  let beste = null;
+  for (const s of [...EIGEN.map(v => ({naam: v.name, lat: v.lat, lon: v.lon})), ...OVERZICHT]){
+    const a = afstand(p, s);
+    if (!beste || a < beste.a) beste = {naam: s.naam, a};
+  }
+  return beste;
+}
+
+/* ── Duels ─────────────────────────────────────────────────────────────── */
+const VANDAAG = (() => { const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
+
+function clubVan(id){
+  const eigen = club(id);
+  return eigen.count ? {naam: eigen.name, crest: eigen.crest}
+                     : {naam: B.clubs[id] || '?', crest: tmWapen(id)};
+}
+
+// Alles wat nog komt en een plek heeft, met afstand en niveau erbij.
+function duels(p){
+  return B.wedstrijden.filter(m => m.d >= VANDAAG && B.stadions[m.h]).map(m => {
+    const s = B.stadions[m.h];
+    return {...m, s, niveau: niveauVan(m), km: p ? afstand(p, s) : null};
+  });
+}
+
+function filter(lijst, {straal = true} = {}){
+  return lijst.filter(m =>
+    (!S.niveaus || S.niveaus.includes(m.niveau))
+    && (S.stadion === 'alle' || (S.stadion === 'gezien') === !!m.s.n)
+    && (!straal || m.km == null || m.km <= S.km));
+}
+
+/* ── Tekenen ───────────────────────────────────────────────────────────── */
+const DAGNAAM = iso => {
+  if (iso === VANDAAG) return 'Vandaag';
+  const d = new Date(iso + 'T12:00:00'), morgen = new Date(); morgen.setDate(morgen.getDate() + 1);
+  if (d.toDateString() === morgen.toDateString()) return 'Morgen';
+  return `${DAG[d.getDay()]} ${d.getDate()} ${MND[d.getMonth()]}`;
+};
+const kortDatum = iso => { const d = new Date(iso + 'T12:00:00');
+  return `${DAG[d.getDay()].slice(0, 2)} ${d.getDate()} ${KORT[d.getMonth()]}`; };
+
+function rij(m, metDatum){
+  const h = clubVan(m.h), a = clubVan(m.a);
+  const c = m.c ? B.competities[m.c] : null;
+  const wanneer = [metDatum && kortDatum(m.d), m.t, c && `${compLogo(c.logo, c.donker)}${esc(comp(c.naam))}`]
+    .filter(Boolean).join(' · ');
+  return `
+    <a class="duel" href="${TM_DUEL(m.id)}" target="_blank" rel="noopener"
+       aria-label="${esc(h.naam)} tegen ${esc(a.naam)}, ${DAGNAAM(m.d)}${m.t ? ' ' + m.t : ''}, ${esc(m.s.naam)}${m.km != null ? ', ' + km(m.km) : ''}, ${m.s.n ? `al ${m.s.n} keer geweest` : 'nieuw stadion'}">
+      <span class="duel-crests">${logo(h.crest, h.naam, true)}${logo(a.crest, a.naam, true)}</span>
+      <span class="duel-main">
+        <span class="duel-teams">${esc(h.naam)} – ${esc(a.naam)}</span>
+        ${wanneer ? `<span class="duel-meta">${wanneer}</span>` : ''}
+        <span class="duel-meta">${esc(m.s.naam)}</span>
+      </span>
+      <span class="rechts">
+        <span class="afstand">${m.km == null ? '' : (m.s.zeker ? '' : '± ') + km(m.km)}</span>
+        ${m.s.n ? `<span class="gezien">✓ ${m.s.n}×</span>` : '<span class="nieuw">nieuw</span>'}
+      </span>
+      <span class="chev" aria-hidden="true">›</span>
+    </a>`;
+}
+
+function tekenVanaf(){
+  const el = document.getElementById('vanaf');
+  if (!el) return;
+  const p = middelpunt();
+  let sub;
+  if (S.vanaf === 'gps'){
+    if (locatie === 'zoekt') sub = 'Locatie bepalen…';
+    else if (locatie === 'geweigerd') sub = 'Geen toestemming voor je locatie. Kies hieronder een stadion, of sta het toe in je instellingen.';
+    else if (locatie === 'mislukt' && !S.plek) sub = GPS_KAN ? 'Je locatie lukte niet. Probeer het opnieuw of kies een stadion.'
+      : 'Je locatie kan alleen op de live site of op localhost. Kies een stadion.';
+    else if (S.plek){
+      const d = dichtbij(S.plek);
+      sub = d ? `${km(d.a)} van ${esc(d.naam)}` : 'Bepaald';
+    }
+  } else sub = 'Tik om te wijzigen';
+  const naam = S.vanaf === 'gps' && !S.plek && p ? `${esc(p.naam)}` : esc(p?.naam || 'Kies een plek');
+  const opties = `
+    <option value="gps"${S.vanaf === 'gps' ? ' selected' : ''}>Mijn locatie</option>
+    ${EIGEN.length ? `<optgroup label="Je stadions">${EIGEN.map(v =>
+      `<option value="v:${esc(v.key)}"${S.vanaf === 'v:' + v.key ? ' selected' : ''}>${esc(v.name)}</option>`).join('')}</optgroup>` : ''}
+    ${OVERZICHT.length ? `<optgroup label="Andere stadions">${OVERZICHT.filter(s => !EIGEN.some(v => v.key === s.key)).map(s =>
+      `<option value="b:${s.id}"${S.vanaf === 'b:' + s.id ? ' selected' : ''}>${esc(s.naam)}</option>`).join('')}</optgroup>` : ''}`;
+  const opnieuw = S.vanaf === 'gps' && GPS_KAN && locatie !== 'zoekt'
+    ? `<button class="knop-klein" type="button" id="zoek-plek">${S.plek ? 'Ververs' : 'Zoek'}</button>` : '';
+  el.innerHTML = `
+    <span class="pin" aria-hidden="true"><svg viewBox="0 0 24 24">${S.vanaf === 'gps'
+      ? '<path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.6"/>'
+      : '<path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>'}</svg></span>
+    <span class="vanaf-main">
+      <span class="vanaf-naam">${S.vanaf === 'gps' && S.plek ? 'Je locatie' : naam}</span>
+      <span class="vanaf-sub">${sub || ''}</span>
+      <select id="vanaf-keuze" aria-label="Zoeken vanaf">${opties}</select>
+    </span>
+    ${opnieuw}`;
+}
+
+function bediening(){
+  const alle = B ? duels(null) : [];
+  const aanwezig = new Set(alle.map(m => m.niveau));
+  const niveaus = NIVEAUS.filter(([k]) => aanwezig.has(k));
+  // Eén kaart, zonder kopjes: elke knop zegt zelf wat hij kiest. Zo staat de
+  // eerste wedstrijd nog op het eerste scherm.
+  return `
+    <section class="card filters">
+      <div class="vanaf" id="vanaf"></div>
+      <div class="straal">
+        <label for="km">Binnen</label>
+        <input id="km" type="range" min="5" max="300" step="5" value="${S.km}" aria-describedby="km-tal">
+        <output id="km-tal" for="km">${S.km} km</output>
+      </div>
+      ${niveaus.length > 1 ? `
+      <div class="chips klein" role="group" aria-label="Niveau" id="niveaus">
+        <button type="button" data-niveau="" aria-pressed="${!S.niveaus}">Alle niveaus</button>
+        ${niveaus.map(([k, label]) => `<button type="button" data-niveau="${k}"
+          aria-pressed="${!!S.niveaus?.includes(k)}">${label}</button>`).join('')}
+      </div>
+      <div class="niveau-uitleg" id="niveau-uitleg"></div>` : ''}
+      <div class="seg" role="group" aria-label="Stadion">
+        ${[['alle', 'Alle stadions'], ['nieuw', 'Nieuw voor mij'], ['gezien', 'Al geweest']].map(([k, l]) =>
+          `<button type="button" data-stadion="${k}" aria-pressed="${S.stadion === k}">${l}</button>`).join('')}
+      </div>
+      <div class="seg" role="group" aria-label="Volgorde">
+        ${[['datum', 'Op datum'], ['afstand', 'Op afstand']].map(([k, l]) =>
+          `<button type="button" data-sorteer="${k}" aria-pressed="${S.sorteer === k}">${l}</button>`).join('')}
+      </div>
+    </section>
+
+    <div id="lijst" class="stapel"></div>`;
+}
+
+/* Welke competities onder de gekozen niveaus vallen, zodat 'Lager' of
+   '2e niveau' zegt wat het is. */
+function niveauUitleg(){
+  const el = document.getElementById('niveau-uitleg');
+  if (!el) return;
+  if (!S.niveaus){ el.textContent = ''; return; }
+  const namen = [...new Set(Object.values(B.competities).filter(c => S.niveaus.includes(niveauVan({c: null, n: c.niveau})))
+    .map(c => comp(c.naam)))].sort((a, b) => a.localeCompare(b, 'nl'));
+  el.textContent = namen.join(', ');
+}
+
+function tekenLijst(){
+  const doel = document.getElementById('lijst');
+  if (!doel) return;
+  const p = middelpunt();
+  const alle = duels(p);
+  const lijst = filter(alle);
+  const tot = B.tot ? datum(B.tot).replace(/ \d{4}$/, '') : '';
+  niveauUitleg();
+
+  if (!lijst.length){
+    // Niets binnen de straal: zeg wat het dichtstbij komt, met een knop
+    // die de straal net groot genoeg maakt.
+    const buiten = filter(alle, {straal: false}).filter(m => m.km != null).sort((a, b) => a.km - b.km)[0];
+    const nodig = buiten ? Math.min(300, Math.ceil(buiten.km / 5) * 5) : null;
+    doel.innerHTML = `
+      <section class="card"><div class="leeg">
+        Geen wedstrijden binnen ${S.km} km${S.niveaus || S.stadion !== 'alle' ? ' met deze filters' : ''}.
+        ${buiten ? `De dichtstbijzijnde: ${esc(clubVan(buiten.h).naam)} – ${esc(clubVan(buiten.a).naam)},
+          ${DAGNAAM(buiten.d).toLowerCase()}, op ${km(buiten.km)}.
+          ${nodig > S.km ? `<div><button class="knop-klein" type="button" data-km="${nodig}">Straal naar ${nodig} km</button></div>` : ''}`
+        : alle.length ? '' : 'Er staan geen wedstrijden in het overzicht.'}
+      </div></section>`;
+    return;
+  }
+
+  const nieuw = new Set(lijst.filter(m => !m.s.n).map(m => m.h)).size;
+  const kop = `<p class="uitleg"><b>${lijst.length} ${lijst.length === 1 ? 'wedstrijd' : 'wedstrijden'}</b>
+    binnen ${S.km} km van ${esc(p?.naam === 'Je locatie' ? 'je locatie' : p?.naam || '')}${tot ? `, tot ${tot}` : ''}.
+    ${nieuw ? `In ${nieuw === 1 ? '1 nieuw stadion' : nieuw + ' nieuwe stadions'}.` : ''}</p>`;
+
+  if (S.sorteer === 'afstand'){
+    lijst.sort((a, b) => (a.km ?? 0) - (b.km ?? 0) || a.d.localeCompare(b.d));
+    doel.innerHTML = kop + `<section class="card">${lijst.map(m => rij(m, true)).join('')}</section>`;
+    return;
+  }
+  lijst.sort((a, b) => a.d.localeCompare(b.d) || (a.t || '99').localeCompare(b.t || '99') || (a.km ?? 0) - (b.km ?? 0));
+  const dagen = [];
+  for (const m of lijst){
+    if (dagen.at(-1)?.d !== m.d) dagen.push({d: m.d, duels: []});
+    dagen.at(-1).duels.push(m);
+  }
+  doel.innerHTML = kop + dagen.map(g => `
+    <section class="card">
+      <div class="card-head"><h2>${DAGNAAM(g.d)}</h2>
+        <span class="kop-tel">${g.duels.length === 1 ? '1 wedstrijd' : g.duels.length + ' wedstrijden'}</span></div>
+      <div style="height:4px"></div>
+      ${g.duels.map(m => rij(m, false)).join('')}
+    </section>`).join('');
+}
+
+/* ── De laptop ───────────────────────────────────────────────────────────
+   Met server.py op je laptop kun je het overzicht hier verversen. Op de live
+   site antwoordt /api/buurt niet, en zegt dit stuk alleen hoe oud het is. */
+async function api(pad, opties){
+  try { const r = await fetch(pad, opties); return r.ok ? await r.json() : null; }
+  catch { return null; }
+}
+
+const STAP = {clubs: 'Clubs en stadions ophalen', "speelschema's": "Speelschema's ophalen",
+              plekken: 'Stadions op de kaart zetten', klaar: 'Bijna klaar'};
+
+function herkomst(server){
+  const el = document.getElementById('herkomst');
+  if (!el) return;
+  if (server?.bezig){
+    const v = server.voortgang || {};
+    el.innerHTML = `
+      <section class="card"><div class="card-head"><h2>Overzicht verversen</h2></div>
+        <div class="voortgang">
+          ${v.totaal ? meter(v.klaar, v.totaal) : ''}
+          <div class="voortgang-tekst">${STAP[v.stap] || 'Bezig'}${v.totaal ? `: ${v.klaar} van ${v.totaal}` : ''}.
+            Laat GroundHop open; het scherm ververst zichzelf als het klaar is.</div>
+        </div></section>`;
+    clearTimeout(herkomst.t);
+    herkomst.t = setTimeout(async () => {
+      const s = await api('/api/buurt');
+      if (s && !s.bezig) location.reload(); else herkomst(s);
+    }, 4000);
+    return;
+  }
+  const opgehaald = B?.opgehaald;
+  const oud = opgehaald && (Date.now() - new Date(opgehaald)) / 864e5;
+  const wanneer = opgehaald ? `${datum(opgehaald.slice(0, 10))}, ${opgehaald.slice(11, 16)}` : '';
+  el.innerHTML = `
+    <section class="card"><div class="note" style="border-top:0">
+      ${opgehaald ? `Speelschema's van ${wanneer}${oud > 3 ? ` — ${Math.floor(oud)} dagen oud` : ''}. ` : ''}
+      Je laptop ververst ze elke nacht.${B?.zonder_plek ? ` ${B.zonder_plek} wedstrijden staan er niet bij: van hun stadion is de plek onbekend.` : ''}
+      Afstanden zijn hemelsbreed; ± betekent dat de plek van het stadion niet precies bekend is.
+      Een tik opent de wedstrijd op Transfermarkt.
+      ${server?.fout ? `<br>${esc(server.fout)}` : ''}
+      ${server ? `<div><button class="knop-klein" type="button" id="ververs" style="margin-top:10px">Nu verversen (± 15 min)</button></div>` : ''}
+    </div></section>`;
+}
+
+/* ── Zonder overzicht ─────────────────────────────────────────────────── */
+function zonderOverzicht(server){
+  app.innerHTML = `
+    <section class="card">
+      <div class="card-head"><h2>Nog geen speelschema's</h2></div>
+      <div class="leeg">
+        Je laptop haalt de speelschema's op van de clubs in Nederland, België, Duitsland en
+        Frankrijk, en zet ze live. Dat gebeurt elke nacht en bij het starten van GroundHop.
+        ${server ? '' : 'Start GroundHop op je laptop; daarna staan ze hier.'}
+        ${server && !server.bezig ? `<div><button class="knop-klein" type="button" id="ververs">Nu ophalen (± 15 min)</button></div>` : ''}
+      </div>
+    </section>
+    <div id="herkomst" class="stapel"></div>`;
+  if (server?.bezig) herkomst(server);
+}
+
+/* ── Bediening ─────────────────────────────────────────────────────────── */
+app.addEventListener('input', e => {
+  if (e.target.id !== 'km') return;
+  S.km = Number(e.target.value);
+  document.getElementById('km-tal').textContent = `${S.km} km`;
+  cancelAnimationFrame(tekenLijst.f);
+  tekenLijst.f = requestAnimationFrame(tekenLijst);
+});
+app.addEventListener('change', e => {
+  if (e.target.id === 'km'){ bewaar(); return; }
+  if (e.target.id !== 'vanaf-keuze') return;
+  S.vanaf = e.target.value; bewaar();
+  if (S.vanaf === 'gps') bepaalLocatie();
+  tekenVanaf(); tekenLijst();
+});
+app.addEventListener('click', async e => {
+  const knop = e.target.closest('button');
+  if (!knop) return;
+  if (knop.id === 'zoek-plek'){ bepaalLocatie(); return; }
+  if (knop.id === 'ververs'){
+    knop.disabled = true;
+    await api('/api/buurt/ververs', {method: 'POST'});
+    const stand = await api('/api/buurt');
+    if (B) herkomst(stand); else zonderOverzicht(stand);
+    return;
+  }
+  if (knop.dataset.km){
+    S.km = Number(knop.dataset.km); bewaar();
+    document.getElementById('km').value = S.km;
+    document.getElementById('km-tal').textContent = `${S.km} km`;
+    tekenLijst(); return;
+  }
+  const groep = knop.parentElement;
+  if ('niveau' in knop.dataset){
+    const k = knop.dataset.niveau;
+    // 'Alle' zet alles aan. Vanuit 'Alle' kiest een tik alleen dat niveau;
+    // daarna zet elke tik er een bij of af. Is er niets meer over, dan weer alle.
+    if (!k) S.niveaus = null;
+    else if (!S.niveaus) S.niveaus = [k];
+    else {
+      S.niveaus = S.niveaus.includes(k) ? S.niveaus.filter(x => x !== k) : [...S.niveaus, k];
+      if (!S.niveaus.length) S.niveaus = null;
+    }
+    groep.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed',
+      String(b.dataset.niveau ? !!S.niveaus?.includes(b.dataset.niveau) : !S.niveaus)));
+  } else if (knop.dataset.stadion){
+    S.stadion = knop.dataset.stadion;
+    groep.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === knop)));
+  } else if (knop.dataset.sorteer){
+    S.sorteer = knop.dataset.sorteer;
+    groep.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === knop)));
+  } else return;
+  bewaar(); tekenLijst();
+});
+
+/* ── Start ─────────────────────────────────────────────────────────────── */
+async function start(){
+  if (!window.APP){ app.innerHTML = zonderData('buurt.html'); return; }
+  if (!B){
+    zonderOverzicht(null);
+    zonderOverzicht(await api('/api/buurt'));
+    return;
+  }
+  // Een niveau dat niet meer in het overzicht staat, telt niet meer mee.
+  if (S.niveaus){
+    const er = new Set(duels(null).map(m => m.niveau));
+    S.niveaus = S.niveaus.filter(k => er.has(k));
+    if (!S.niveaus.length) S.niveaus = null;
+  }
+  app.innerHTML = bediening() + '<div id="herkomst" class="stapel"></div>';
+  tekenVanaf();
+  tekenLijst();
+  schuifrij(document.getElementById('niveaus'));
+  herkomst(null);
+  // Vanaf je locatie: de laatst bekende staat er meteen, een verse komt erachteraan.
+  if (S.vanaf === 'gps') bepaalLocatie();
+  const server = await api('/api/buurt');
+  if (server) herkomst(server);
+}
+start();
+</script>
+</body>
+</html>
