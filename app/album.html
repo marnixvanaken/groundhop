@@ -69,6 +69,16 @@ a.tegel:active{background:var(--card-sunken);}
 @keyframes vakje-draai{0%{transform:perspective(500px) rotateY(-180deg); opacity:.35;}
   50%{transform:perspective(500px) rotateY(-90deg) scale(1.15);} 100%{transform:none; opacity:1;}}
 @keyframes glans{to{transform:translateX(120%);}}
+
+/* Op desktop: de stand links, de tegels in de rest van de breedte, zoveel
+   per rij als er passen. */
+@media (min-width:900px) and (min-height:500px){
+  main > .album-tegels{grid-column:2 / -1;}
+  .album-tegels .seg{max-width:420px;}
+  .album-tegels .tegels{grid-template-columns:repeat(auto-fill, minmax(120px, 1fr));}
+  .album-tegels .tegels.landen{grid-template-columns:repeat(auto-fill, minmax(104px, 1fr));}
+  @media (hover:hover){ a.tegel:hover{background:var(--card-sunken);} }
+}
 </style>
 </head>
 <body>
@@ -157,7 +167,7 @@ function render(){
     </div>
   </section>
 
-  <section class="card">
+  <section class="card album-tegels">
     <div class="seg" role="group" aria-label="Toon" style="margin-bottom:4px">
       ${[['alles', 'Alles'], ['gezien', 'Gezien'], ['mist', 'Nog te gaan']].map(([k, l]) =>
         `<button type="button" data-filter="${k}" aria-pressed="${FILTER === k}">${l}</button>`).join('')}

@@ -22,6 +22,8 @@
 //     node test/breedte.test.mjs             een greep: elk scherm, 15 duels, 8 stadions, …
 //     node test/breedte.test.mjs --alles     elk duel, stadion, club en album
 //     node test/breedte.test.mjs --zelftest  ziet hij een fout die er expres in staat?
+//     node test/breedte.test.mjs --desktop   hetzelfde op 1024, 1280, 1440 en 1920 pixels:
+//                                            de zijbalk en de kaarten in kolommen
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -34,7 +36,7 @@ const { chromium } = require('playwright');
 const MAP = fileURLToPath(new URL('..', import.meta.url));
 const ALLES = process.argv.includes('--alles');
 const ZELFTEST = process.argv.includes('--zelftest');
-const BREEDTES = [320, 375, 390, 430];
+const BREEDTES = process.argv.includes('--desktop') ? [1024, 1280, 1440, 1920] : [320, 375, 390, 430];
 
 if (!existsSync(join(MAP, 'app/app-data.js')) || !existsSync(join(MAP, 'app/speler-data.js'))){
   console.log('  ! app/app-data.js ontbreekt; draai eerst python3 app/build_app_data.py');

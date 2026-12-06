@@ -25,6 +25,19 @@ De albums (clubs en stadions per competitie) volgen altijd het lopende seizoen.
   Transfermarkt niet bereikbaar: de juiste lijsten komen van de laptop.
 - Test: `python3 test/collecties.test.py`.
 
+## Desktop
+
+Vanaf 900 pixels breed is GroundHop een schermvullend dashboard: de tabbalk
+wordt een zijbalk (smal tot 1440 pixels, daarboven met namen), en de kaarten
+staan in kolommen. Alles zit in één laag onderin `app/groundhop.css` en in
+`metselwerk()` in `app/groundhop.js`; op een telefoon verandert er niets.
+
+- Elk scherm krijgt vanzelf het metselwerk. Wat de volle breedte moet nemen,
+  krijgt `.breed`; de rijen in een `.rijen` daarbinnen lopen dan in kolommen.
+- Home heeft een eigen raster (`data-indeling="eigen"` op main, CSS in
+  `index.html`): twee, drie of vier kolommen, tot de onderkant van het scherm.
+- Test: `node test/breedte.test.mjs --desktop` (zonder `--desktop`: telefoon).
+
 ## Home Assistant
 
 `homeassistant/groundhop/` is een add-on die GroundHop dag en nacht draait op een

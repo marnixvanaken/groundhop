@@ -246,10 +246,10 @@ function filterlijst(kop, soort, keuzes, actief, titel, hier, tekst, voet, tel =
       </div>
     </section>
     ${S.vraag ? `<div class="kop-tel" style="padding:0 4px">${tel} voor “${esc(S.vraag)}”</div>` : ''}
-    <section class="card">
+    <section class="card breed">
       <div class="card-head"><h2>${esc(titel)}</h2><span class="kop-tel">${tel}</span></div>
       <div style="height:8px"></div>
-      ${hier.length ? hier.map(m => rij(m, tekst(m))).join('')
+      ${hier.length ? `<div class="rijen">${hier.map(m => rij(m, tekst(m))).join('')}</div>`
         : `<div class="leeg">${S.vraag ? `Geen duel gevonden voor “${esc(S.vraag)}” in deze lijst.` : 'Nog geen duel in deze lijst.'}</div>`}
       ${voet}
     </section>`;

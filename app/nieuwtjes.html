@@ -33,6 +33,16 @@
 .uitleg{font-size:13px; color:var(--content-2); padding:0 4px; line-height:1.45;}
 .uitleg a{color:var(--accent);}
 .leeg{padding:16px; font-size:15px; color:var(--content-2);}
+/* Een duel en zijn nieuwtjes horen bij elkaar. Op een telefoon staan ze
+   gewoon in de stapel; op desktop zijn ze samen één steen in het metselwerk,
+   zodat een kop nooit in een andere kolom belandt dan zijn kaart. */
+.dag-groep{display:contents;}
+/* Zelf geen kind van main meer: dus hier wat main > * anders geeft. */
+.dag-groep > *{width:100%; max-width:428px; flex:none;}
+@media (min-width:900px) and (min-height:500px){
+  .dag-groep{display:flex; flex-direction:column; gap:10px;}
+  .dag-groep > *{max-width:none;}
+}
 </style>
 </head>
 <body>
@@ -61,25 +71,25 @@ let R, LOG;
 function volgende(){
   const lijst = R.volgende(4);
   return `
-  <section class="card">
+  <section class="card breed">
     <div class="card-head"><h2>Volgende mijlpalen</h2></div>
     <div style="height:4px"></div>
-    ${lijst.map(x => `
+    <div class="rijen">${lijst.map(x => `
       <a class="volgend" href="${x.href}">
         <div class="volgend-kop"><span>${x.tekst}</span><span>nog <b>${getal(x.nog)}</b></span></div>
         <div class="meter" role="img" aria-label="nog ${x.nog}"><i style="width:${Math.round(x.voortgang * 100)}%"></i></div>
-      </a>`).join('')}
+      </a>`).join('')}</div>
   </section>`;
 }
 
 function groep({m, zinnen}){
   const h = club(m.hid), a = club(m.aid);
-  return `
+  return `<div class="dag-groep">
   <a class="dag" href="${wedstrijdHref(m.id)}">
     <span class="duel-crests">${logo(h.crest, h.name, true)}${logo(a.crest, a.name, true)}</span>
     <span>${datum(m.date)} · ${esc(h.name)} ${m.hs ?? ''}–${m.as ?? ''} ${esc(a.name)}</span>
   </a>
-  <section class="card">${zinnen.map(x => Nieuwtjes.rij(x)).join('')}</section>`;
+  <section class="card">${zinnen.map(x => Nieuwtjes.rij(x)).join('')}</section></div>`;
 }
 
 function render(){

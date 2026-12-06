@@ -26,6 +26,10 @@
 .land{fill:var(--card); stroke:var(--separator); stroke-width:0.4;}
 .stip{fill:var(--accent); stroke:var(--card); stroke-width:1;}
 .kaart-vak{position:relative;}
+/* Op desktop is de kaart het eerste wat je ziet: twee kolommen breed. */
+@media (min-width:900px) and (min-height:500px){
+  main > .card:has(.kaart-vak){grid-column:span 2;}
+}
 .kaart-jaar{position:absolute; left:14px; top:10px; font-family:var(--display); font-size:24px; font-weight:800;
   font-variant-numeric:tabular-nums; color:var(--accent); opacity:0; pointer-events:none; transition:opacity .4s ease;}
 .kaart-jaar.zien{opacity:1;}
