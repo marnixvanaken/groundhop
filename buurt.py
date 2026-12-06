@@ -86,6 +86,10 @@ COMPETITIES = [
 NIVEAU_EXTRA = {"EJPL": 1, "POBE": 1, "PON2": 2, "NLSC": "beker"}
 EUROPA = {"CL", "CLQ", "EL", "ELQ", "UCOL", "UCOQ", "ECLQ", "19YL", "USC"}
 NIVEAU = {code: niveau for code, _, _, niveau in COMPETITIES} | NIVEAU_EXTRA
+# Transfermarkt zet de naam niet altijd in de rij; deze kennen we zelf.
+NAMEN = {code: naam for code, naam, _, _ in COMPETITIES} | {
+    "CL": "Champions League", "EL": "Europa League", "UCOL": "Conference League",
+    "NLP": "KNVB Beker", "DFB": "DFB-Pokal", "FRCF": "Coupe de France"}
 
 MIN_CLUBS, MAX_CLUBS = 12, 24
 WACHT_OPNIEUW = 20        # seconden voor een tweede poging op een speelschema
@@ -193,7 +197,7 @@ def verzamel(schemas: dict[int, list[dict]], clubs: dict[int, dict],
             standaard = (clubs.get(thuis) or eigen).get("niveau")
             code = comp["code"] if comp else None
             if code and code not in comps:
-                comps[code] = {"naam": comp.get("naam") or code,
+                comps[code] = {"naam": comp.get("naam") or NAMEN.get(code) or code,
                                "niveau": niveau_van(comp, standaard)}
             elif code and comp.get("naam") and comps[code]["naam"] == code:
                 comps[code]["naam"] = comp["naam"]
@@ -642,7 +646,7 @@ def toon_club(club_id: int):
     aftraptijd en de competitie vindt."""
     import transfermarkt_map as tmap
     vandaag = date.today().isoformat()
-    rijen = tmap.speelschema(club_id, tmap.huidig_seizoen())
+    rijen = tmap.speelschema(club_id, tmap.huidig_seizoen(), ruw=True)
     komend = [w for w in rijen if w["date"] >= vandaag]
     print(f"\n  {len(rijen)} duels dit seizoen, {len(komend)} nog te spelen\n")
     for w in komend[:20]:
@@ -653,6 +657,10 @@ def toon_club(club_id: int):
               f"{' (beker)' if comp.get('beker') else ''}")
     if komend and not any(w.get("comp") for w in komend):
         print("\n  ! geen competitie gevonden in de rijen; In de buurt valt dan terug op het niveau van de liga")
+    zonder = next((w for w in komend if not w.get("comp") or not w["comp"].get("naam")), None)
+    if zonder:
+        print(f"\n  Een rij zonder (naam van de) competitie, zoals Transfermarkt hem geeft:\n")
+        print("  " + re.sub(r"\s+", " ", zonder.get("html") or "")[:2500])
 
 
 def toon_rond(lat: float, lon: float, km: float):
@@ -731,6 +739,7 @@ def zelftest() -> int:
     toets("zonder competitie: het niveau van de liga van de thuisclub", (duels[1]["c"], duels[1]["n"]),
           (None, 2))
     toets("de eigen naam uit de clublijst", namen[383], "PSV")
+    toets("zonder naam in de rij: de naam die we kennen", comps["NL1"]["naam"], "Eredivisie")
     toets("de tegenstander met de naam uit het schema", namen[9999], "VV Amateur")
 
     print("\n── plekken ──")

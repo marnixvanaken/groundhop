@@ -343,23 +343,42 @@ def tijd_uit_rij(rijtekst: str) -> str | None:
 WETTBEWERB_RE = re.compile(r"/(pokal)?wettbewerb/([A-Za-z0-9]+)")
 
 
+# Het logo van een competitie: .../images/logo/verysmall/nl1.png?lm=...
+LOGO_RE = re.compile(r"/logo/[^/\s]+/([a-z0-9]+)\.png", re.I)
+BEKER_RE = re.compile(r"beker|pokal|coupe|cup|copa|coppa|taça", re.I)
+
+
 def competitie_uit_rij(rij) -> dict | None:
     """De competitie van een speelschemarij: {'code', 'naam', 'beker'}.
 
-    De rij linkt naar de competitie (het logo) en vaak ook naar de speelronde;
-    beide dragen de code. De naam staat in de title van de link of het logo.
-    Een link met naam gaat voor; zonder naam blijft alleen de code.
+    De rij linkt naar de competitie en vaak ook naar de speelronde; beide
+    dragen de code. Het logo draagt de code in zijn bestandsnaam en de naam in
+    zijn title, ook als er geen link omheen staat (zo bij Europese en
+    bekerduels, die geen speelronde hebben). Een link met naam gaat voor;
+    zonder naam blijft alleen de code.
     """
+    logos = {}
+    for img in rij.find_all("img"):
+        m = LOGO_RE.search(img.get("src") or "") or LOGO_RE.search(img.get("data-src") or "")
+        if m:
+            naam = (img.get("title") or img.get("alt") or "").strip()
+            logos.setdefault(m.group(1).upper(), naam)
+
     zonder_naam = None
     for a in rij.find_all("a", href=WETTBEWERB_RE):
         m = WETTBEWERB_RE.search(a["href"])
         img = a.find("img")
-        naam = (a.get("title") or (img.get("title") or img.get("alt") if img else "") or "").strip()
-        gevonden = {"code": m.group(2).upper(), "naam": naam, "beker": bool(m.group(1))}
+        code = m.group(2).upper()
+        naam = (a.get("title") or (img.get("title") or img.get("alt") if img else "")
+                or logos.get(code) or "").strip()
+        gevonden = {"code": code, "naam": naam, "beker": bool(m.group(1))}
         if naam:
             return gevonden
         zonder_naam = zonder_naam or gevonden
-    return zonder_naam
+    if zonder_naam or not logos:
+        return zonder_naam
+    code, naam = next(iter(logos.items()))
+    return {"code": code, "naam": naam, "beker": bool(BEKER_RE.search(naam))}
 
 
 def _thuis_of_uit(rij) -> str | None:
@@ -422,7 +441,7 @@ def speelschema_gecachet(club_id: int, saison: int,
     return [], "leeg"
 
 
-def speelschema(club_id: int, saison: int, toon: bool = False) -> list[dict]:
+def speelschema(club_id: int, saison: int, toon: bool = False, ruw: bool = False) -> list[dict]:
     """
     Haalt het speelschema van een club voor één seizoen op.
 
@@ -476,6 +495,7 @@ def speelschema(club_id: int, saison: int, toon: bool = False) -> list[dict]:
             "tijd": None if uitslag else tijd_uit_rij(rijtekst),
             "comp": competitie_uit_rij(rij),
             "rij": _knip(rijtekst, 140),
+            **({"html": str(rij)} if ruw else {}),
         })
 
     if toon:
@@ -1065,6 +1085,21 @@ def zelftest() -> int:
     rij = soep('<table><tr><td><a href="/spieltag/wettbewerb/L1/saison_id/2026">3</a></td></tr></table>').find("tr")
     toets("zonder naam blijft de code", competitie_uit_rij(rij),
           {"code": "L1", "naam": "", "beker": False})
+    rij = soep('<table><tr><td><img src="https://x/images/logo/verysmall/cl.png?lm=1" '
+               'title="UEFA Champions League"></td><td>Groepsfase</td></tr></table>').find("tr")
+    toets("zonder link: code en naam uit het logo", competitie_uit_rij(rij),
+          {"code": "CL", "naam": "UEFA Champions League", "beker": False})
+    rij = soep('<table><tr><td><img data-src="/images/logo/verysmall/nlp.png" alt="KNVB Beker">'
+               '</td></tr></table>').find("tr")
+    toets("een beker herken je dan aan zijn naam", competitie_uit_rij(rij),
+          {"code": "NLP", "naam": "KNVB Beker", "beker": True})
+    rij = soep('<table><tr><td><img src="/images/logo/verysmall/nl1.png" title="Eredivisie"></td>'
+               '<td><a href="/spieltag/wettbewerb/NL1/saison_id/2026">15</a></td></tr></table>').find("tr")
+    toets("de link zonder naam krijgt die van het logo", competitie_uit_rij(rij),
+          {"code": "NL1", "naam": "Eredivisie", "beker": False})
+    rij = soep('<table><tr><td><img src="/images/wappen/verysmall/383.png" title="PSV"></td>'
+               '</tr></table>').find("tr")
+    toets("een clublogo is geen competitie", competitie_uit_rij(rij), None)
     toets("een rij zonder competitielink geeft niets",
           competitie_uit_rij(soep("<table><tr><td>x</td></tr></table>").find("tr")), None)
 
