@@ -51,6 +51,8 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
+import opslaan
+
 COLLECTIES = Path("data/collecties.json")
 SEIZOEN = Path("data/collecties_seizoen.json")
 IDS = Path("data/collecties_ids.json")
@@ -296,7 +298,7 @@ def zoek_competities(d: dict, ref: dict, sz: dict, vandaag: date, dump: bool) ->
             print(f"    {t['name']}: {gevonden[1] + ' (' + gevonden[0] + ')' if gevonden else '—'}")
             wacht()
     finally:
-        CLUBS.write_text(json.dumps(cache, ensure_ascii=False, indent=1, sort_keys=True) + "\n", "utf-8")
+        opslaan.schrijf(CLUBS, json.dumps(cache, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
     return cache
 
 
@@ -341,11 +343,11 @@ def haal_ids(ref: dict) -> None:
             print(f"    ? {naam}: " + ("twijfel tussen " + ", ".join(k["name"] for k in twijfel[:3])
                                       if twijfel else "niet gevonden"))
         tmap.wacht()
-    IDS.write_text(json.dumps(bekend, ensure_ascii=False, indent=1, sort_keys=True) + "\n", "utf-8")
+    opslaan.schrijf(IDS, json.dumps(bekend, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
 
 
 def bewaar(sz: dict) -> None:
-    SEIZOEN.write_text(json.dumps(sz, ensure_ascii=False, indent=1) + "\n", "utf-8")
+    opslaan.schrijf(SEIZOEN, json.dumps(sz, ensure_ascii=False, indent=1) + "\n")
 
 
 def main():

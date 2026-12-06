@@ -23,6 +23,8 @@ data/sofascore_archief/
 data/buurt_voortgang.json
 # Een bestand dat net geschreven wordt, voordat het het oude vervangt.
 *.nieuw
+# Een half geschreven bestand dat opslaan.py opzij zette.
+*.kapot
 node_modules/
 package-lock.json
 

@@ -120,23 +120,9 @@ def lees_json(pad: Path, anders):
 
 
 def schrijf_json(pad: Path, data, inspringen=None):
-    """Eerst naast het bestand, dan in één keer erover: lukt het schrijven niet
-    (een volle schijf), dan blijft het oude bestand heel."""
-    pad.parent.mkdir(parents=True, exist_ok=True)
-    tijdelijk = pad.with_name(pad.name + ".nieuw")
-    try:
-        tijdelijk.write_text(json.dumps(data, ensure_ascii=False, indent=inspringen) + "\n", "utf-8")
-        for poging in range(10):
-            try:
-                tijdelijk.replace(pad)
-                break
-            except PermissionError:     # Windows: de server leest het net
-                if poging == 9:
-                    raise
-                time.sleep(0.5)
-    except OSError:
-        tijdelijk.unlink(missing_ok=True)
-        raise
+    """Nooit half: lukt het schrijven niet, dan blijft het oude bestand heel."""
+    import opslaan
+    opslaan.schrijf(pad, json.dumps(data, ensure_ascii=False, indent=inspringen) + "\n")
 
 
 def voortgang(stap: str, klaar: int = 0, totaal: int = 0):

@@ -16,6 +16,7 @@ import random
 import subprocess
 import threading
 from pathlib import Path
+import opslaan
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from urllib.parse import urlparse, unquote, parse_qs
 
@@ -463,7 +464,7 @@ class Handler(SimpleHTTPRequestHandler):
         if path == "/api/cookies/save":
             cookies_str = body.get("cookies", "").strip()
             if cookies_str:
-                COOKIES_FILE.write_text(cookies_str, encoding="utf-8")
+                opslaan.schrijf(COOKIES_FILE, cookies_str)
                 print(f"  ✓ Cookies opgeslagen in {COOKIES_FILE}")
                 self.send_json({"ok": True})
             else:
@@ -480,7 +481,7 @@ class Handler(SimpleHTTPRequestHandler):
                     existing.append(match)
                     existing_ids.add(match["id"])
                     added += 1
-            f.write_text(json.dumps(existing, ensure_ascii=False, indent=2), "utf-8")
+            opslaan.schrijf(f, json.dumps(existing, ensure_ascii=False, indent=2))
             print(f"  + {added} wedstrijden opgeslagen (totaal: {len(existing)})")
             # Snelle export op de achtergrond (geen volledige download)
             threading.Thread(target=lambda: draai_keten("export"), daemon=True).start()

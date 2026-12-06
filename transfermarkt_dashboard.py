@@ -31,6 +31,8 @@ from collections import defaultdict
 from datetime import date, datetime
 from pathlib import Path
 
+import opslaan
+
 import transfermarkt_paden as paden
 
 WEDSTRIJDEN = paden.wedstrijden()
@@ -1059,7 +1061,7 @@ def main():
     rapporteer(export, ongewoon)
 
     uit = Path(args.uitvoer) if args.uitvoer else UITVOER
-    uit.write_text(json.dumps(export, ensure_ascii=False), "utf-8")
+    opslaan.schrijf(uit, json.dumps(export, ensure_ascii=False))
     print(f"\n  ✓ {uit} geschreven ({uit.stat().st_size / 1e6:.1f} MB)")
     if uit == OUD:
         print(f"    Dit is het bestand dat het dashboard leest; de vorige stand "

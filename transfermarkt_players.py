@@ -27,6 +27,8 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
+import opslaan
+
 import transfermarkt_paden as paden
 
 WEDSTRIJDEN = paden.wedstrijden()
@@ -450,7 +452,7 @@ def main():
           f"{sum(s['red_cards'] for s in spelers)} rood · "
           f"{totaal_min:,} minuten")
 
-    UITVOER.write_text(json.dumps(spelers, ensure_ascii=False, indent=2), "utf-8")
+    opslaan.schrijf(UITVOER, json.dumps(spelers, ensure_ascii=False, indent=2))
     print(f"  ✓ {UITVOER} geschreven")
     print(f"    Profielgegevens (geboortedatum, positie, marktwaarde) volgen apart.")
 

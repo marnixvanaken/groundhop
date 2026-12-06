@@ -31,6 +31,8 @@ import time
 from datetime import date
 from pathlib import Path
 
+import opslaan
+
 from transfermarkt_poc import BASE, fetch, parse_match
 import transfermarkt_paden as paden
 from transfermarkt_selectie import SELECTIE, lees as lees_selectie, nog_te_spelen
@@ -110,7 +112,7 @@ def haal_wedstrijd(tm_id: int, force: bool = False) -> dict | None:
     if reden:
         print(f"    … {reden} — de volgende sync probeert het opnieuw")
         return None
-    pad.write_text(json.dumps(record, ensure_ascii=False, indent=2), "utf-8")
+    opslaan.schrijf(pad, json.dumps(record, ensure_ascii=False, indent=2))
     return record
 
 
@@ -207,14 +209,27 @@ def main():
         raise SystemExit(f"  Geen {SELECTIE} en geen {MATCH_MAP} — draai eerst\n"
                          f"  transfermarkt_map.py --map en daarna "
                          f"transfermarkt_selectie.py --seed")
-    origineel = json.loads(SELECTED.read_text("utf-8")) if SELECTED.exists() else []
+    try:
+        origineel = json.loads(SELECTED.read_text("utf-8")) if SELECTED.exists() else []
+    except ValueError:
+        # Half geschreven (een volle schijf): alleen de vergelijking mist hem.
+        print(f"  ! {SELECTED} is onleesbaar; de vergelijking slaat hem over")
+        origineel = []
 
     if UITGESTELD.exists():
         uit = json.loads(UITGESTELD.read_text("utf-8"))
         print(f"  {len(uit)} wedstrijden uitgesteld (zie {UITGESTELD})")
 
     CACHE.mkdir(parents=True, exist_ok=True)
-    gecachet = {p.stem for p in CACHE.glob("*.json")}
+    # Een half geschreven wedstrijd telt niet als opgehaald: weg ermee, dan
+    # haalt deze ronde hem opnieuw op.
+    gecachet = set()
+    for p in CACHE.glob("*.json"):
+        if opslaan.leesbaar(p):
+            gecachet.add(p.stem)
+        else:
+            p.unlink()
+            print(f"  ! {p} was half geschreven; wordt opnieuw opgehaald")
     open_ = [(k, v) for k, v in mapping.items()
              if args.force or str(v["tm_match_id"]) not in gecachet]
     te_doen = [(k, v) for k, v in open_ if not nog_te_spelen(v)]
@@ -265,7 +280,7 @@ def main():
         if sofa is not None:
             rec["sofascore_id"] = sofa
         schoon.append(rec)
-    UITVOER.write_text(json.dumps(schoon, ensure_ascii=False, indent=2), "utf-8")
+    opslaan.schrijf(UITVOER, json.dumps(schoon, ensure_ascii=False, indent=2))
     print(f"\n  ✓ {UITVOER} geschreven ({len(schoon)} wedstrijden)")
     if UITVOER != SELECTED:
         print(f"    {SELECTED} is ongewijzigd — vergelijk eerst, vervang daarna.")

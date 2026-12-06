@@ -35,6 +35,8 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
+import opslaan
+
 from transfermarkt_poc import (BASE, CEAPI_MARKTWAARDE, CEAPI_TRANSFERS, Diag,
                               fetch, haal_json, parse_marktwaarde_ceapi, parse_player)
 
@@ -93,7 +95,7 @@ def haal_profiel(pid: int, volledig: bool, force: bool = False) -> dict | None:
 
     record["_volledig"] = volledig
     record["_gemist"] = [r[0] for r in diag.rows if r[1] == "GEMIST"]
-    pad.write_text(json.dumps(record, ensure_ascii=False, indent=2), "utf-8")
+    opslaan.schrijf(pad, json.dumps(record, ensure_ascii=False, indent=2))
     return record
 
 
@@ -144,7 +146,7 @@ def haal_marktwaarde(pid: int) -> dict | None:
             record[k] = v
     record["_mv_opgehaald"] = date.today().isoformat()
     record["_mv_verloop"] = True
-    pad.write_text(json.dumps(record, ensure_ascii=False, indent=2), "utf-8")
+    opslaan.schrijf(pad, json.dumps(record, ensure_ascii=False, indent=2))
     return record
 
 
@@ -684,7 +686,7 @@ def main():
     controleer(met_profiel)
 
     schoon = [{k: v for k, v in s.items() if not k.startswith("_")} for s in samen]
-    UITVOER.write_text(json.dumps(schoon, ensure_ascii=False, indent=2), "utf-8")
+    opslaan.schrijf(UITVOER, json.dumps(schoon, ensure_ascii=False, indent=2))
     print(f"\n  ✓ {UITVOER} geschreven ({len(schoon)} spelers)")
 
 

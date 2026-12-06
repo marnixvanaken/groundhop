@@ -41,6 +41,8 @@ import json
 from datetime import date
 from pathlib import Path
 
+import opslaan
+
 SELECTIE = Path("data/tm_selectie.json")
 MATCH_MAP = Path("data/tm_match_map.json")
 CACHE = Path("data/tm_match_cache")
@@ -54,7 +56,7 @@ def lees(pad: Path = SELECTIE) -> list[dict]:
 def schrijf(selectie: list[dict], pad: Path = SELECTIE):
     pad.parent.mkdir(parents=True, exist_ok=True)
     op_datum = sorted(selectie, key=lambda s: (s.get("date") or "", s["match_id"]))
-    pad.write_text(json.dumps(op_datum, ensure_ascii=False, indent=2), "utf-8")
+    opslaan.schrijf(pad, json.dumps(op_datum, ensure_ascii=False, indent=2))
 
 
 def voeg_toe(selectie: list[dict], match_id: int, label: str = "", datum: str = "",

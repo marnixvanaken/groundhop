@@ -138,6 +138,11 @@ def main() -> int:
     # Verandert dit script zelf mee, dan start het opnieuw: de stappen hieronder
     # zijn al ingelezen, en de nieuwe zouden anders pas bij de volgende start
     # gebeuren.
+    # Wat een volle schijf of een crash half schreef, eerst rechtzetten: anders
+    # struikelt de eerste stap die het leest.
+    import opslaan
+    opslaan.meld(opslaan.herstel())
+
     if "--bijgewerkt" not in sys.argv and bijwerken():
         print("  ↻ het startbestand is bijgewerkt — opnieuw starten")
         return subprocess.run([sys.executable, __file__, "--bijgewerkt"]).returncode

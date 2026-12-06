@@ -48,6 +48,8 @@ import unicodedata
 from datetime import date
 from pathlib import Path
 
+import opslaan
+
 from transfermarkt_poc import (BASE, HEADERS, _IMPERSONATE, _datum_nl, _http,
                                _knip, soep)
 
@@ -413,7 +415,7 @@ def speelschema_gecachet(club_id: int, saison: int,
     ws = speelschema(club_id, saison)
     if ws:
         SCHEMA_CACHE.mkdir(parents=True, exist_ok=True)
-        pad.write_text(json.dumps(ws, ensure_ascii=False), "utf-8")
+        opslaan.schrijf(pad, json.dumps(ws, ensure_ascii=False))
         return ws, "opgehaald"
     if op_schijf:
         return op_schijf, "cache (ophalen mislukte)"
@@ -637,7 +639,7 @@ def los_clubs_op(namen: list[str]) -> dict:
 
     if nieuw:
         CLUB_MAP.parent.mkdir(exist_ok=True)
-        CLUB_MAP.write_text(json.dumps(bekend, ensure_ascii=False, indent=2), "utf-8")
+        opslaan.schrijf(CLUB_MAP, json.dumps(bekend, ensure_ascii=False, indent=2))
         print(f"\n  ✓ {CLUB_MAP} bijgewerkt ({nieuw} verwerkt)")
 
     if open_staand:
@@ -654,7 +656,7 @@ def zet_club(naam: str, club_id: int):
     bekend = json.loads(CLUB_MAP.read_text("utf-8")) if CLUB_MAP.exists() else {}
     bekend[naam] = {"id": club_id, "name": f"(handmatig) {naam}", "slug": "club"}
     CLUB_MAP.parent.mkdir(exist_ok=True)
-    CLUB_MAP.write_text(json.dumps(bekend, ensure_ascii=False, indent=2), "utf-8")
+    opslaan.schrijf(CLUB_MAP, json.dumps(bekend, ensure_ascii=False, indent=2))
     print(f"  ✓ {naam!r} → {club_id} vastgelegd in {CLUB_MAP}")
 
 
@@ -716,7 +718,7 @@ def zet_wedstrijd(sofa_id: int, tm_id: int):
 
     bekend[str(sofa_id)] = {"tm_match_id": tm_id, "label": label}
     HANDMATIG.parent.mkdir(exist_ok=True)
-    HANDMATIG.write_text(json.dumps(bekend, ensure_ascii=False, indent=2), "utf-8")
+    opslaan.schrijf(HANDMATIG, json.dumps(bekend, ensure_ascii=False, indent=2))
     print(f"  ✓ {sofa_id} → Transfermarkt {tm_id} vastgelegd in {HANDMATIG}")
     print(f"    {label or '(wedstrijd niet in de export gevonden — id klopt wel?)'}")
     print(f"    Draai nu: python3 transfermarkt_map.py --map")
@@ -913,7 +915,7 @@ def koppel_alles(ververs: bool = False):
         print(f"     (zonder punthaken — die leest de shell als omleiding)")
 
     MATCH_MAP.parent.mkdir(exist_ok=True)
-    MATCH_MAP.write_text(json.dumps(mapping, ensure_ascii=False, indent=2), "utf-8")
+    opslaan.schrijf(MATCH_MAP, json.dumps(mapping, ensure_ascii=False, indent=2))
     print(f"\n  ✓ {MATCH_MAP} geschreven ({len(mapping)} koppelingen)")
 
     # Alles wat níét meegaat, met reden, zodat er niets stilzwijgend verdwijnt.
@@ -940,7 +942,7 @@ def koppel_alles(ververs: bool = False):
                            "tournament": m.get("tournament", ""),
                            "tm_kandidaat": w["match_id"]})
     uitgesteld.sort(key=lambda x: x["date"])
-    UITGESTELD.write_text(json.dumps(uitgesteld, ensure_ascii=False, indent=2), "utf-8")
+    opslaan.schrijf(UITGESTELD, json.dumps(uitgesteld, ensure_ascii=False, indent=2))
     print(f"  ✓ {UITGESTELD} geschreven ({len(uitgesteld)} niet meegenomen)")
     print(f"\n  {len(mapping)} van {len(matches)} wedstrijden gaan mee "
           f"({100 * len(mapping) // len(matches)}%)")
