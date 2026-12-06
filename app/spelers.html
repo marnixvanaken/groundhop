@@ -251,10 +251,10 @@ function render(){
       <span class="vlag" style="font-size:22px">${vlag(S.land)}</span>
       <span class="lijst-main"><span class="lijst-naam">Spelers uit ${esc(landNaam(S.land))}</span></span>
       <a class="back" href="spelers.html" aria-label="Filter wissen">✕</a></div></section>` : ''}
-  <section class="card">
+  <section class="card breed">
     ${knoppen('tab', TABS_SPELERS, t.id, 'Soort lijst')}
     ${knoppen('lijst', t.lijsten, l.id, 'Sorteer op')}
-    ${toon.length ? toon.map(rij).join('') : `<div class="leeg">${q
+    ${toon.length ? `<div class="rijen">${toon.map(rij).join('')}</div>` : `<div class="leeg">${q
       ? `Geen speler gevonden voor “${esc(S.vraag)}”${ALLE.some(p => p.zoek.includes(q)) ? ' in deze lijst' : ''}.`
       : 'Nog niemand in deze lijst.'}</div>`}
     <div class="note">${lijst.length > TOON

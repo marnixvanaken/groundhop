@@ -151,6 +151,86 @@
   animation:opkomen .5s ease 2s both;}
 @keyframes opkomen{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;}}
 
+/* ── Desktop: het dashboard ──────────────────────────────────────────────
+   Op een breed scherm staat Home niet als stapel maar als dashboard dat het
+   scherm vult: bovenaan je verzameling in één strook, daaronder het laatste
+   duel, de seizoensreeks over twee kolommen, en de lijsten. Elke kaart rekt
+   tot de onderkant van zijn vak; Vaakst gezien en Recent tonen dan meer, in
+   een eigen schuifvak. Is het scherm niet hoog genoeg, dan schuift de pagina
+   gewoon. Twee kolommen tot 1280 pixels, drie tot 1760, daarboven vier. */
+.dash-kop{display:none;}
+@media (min-width:900px) and (min-height:500px){
+  .merk{display:none;}
+  .dash-kop{display:flex; align-items:baseline; gap:12px; padding-left:8px; min-width:0;
+    white-space:nowrap; overflow:hidden;}
+  .dash-datum{font-size:14px; font-weight:500; color:var(--content-2); text-overflow:ellipsis; overflow:hidden;}
+
+  #app{
+    display:grid; align-items:stretch; align-content:stretch; justify-items:stretch;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "kpi     kpi"
+      "laatste reeks"
+      "laatste vaakst"
+      "coll    recent"
+      "records recent";
+    grid-template-rows:min-content;
+  }
+  #app > *{width:auto;}
+  .d-kpi{grid-area:kpi;} .d-laatste{grid-area:laatste;} .d-reeks{grid-area:reeks;}
+  .d-coll{grid-area:coll;} .d-vaakst{grid-area:vaakst;} .d-records{grid-area:records;}
+  .d-recent{grid-area:recent;}
+
+  /* Elke kaart een kolom: de knop onderaan blijft onderaan. overflow:clip
+     in plaats van hidden: een kaart die afknipt maar niet schuift, mag het
+     raster niet kleiner maken dan zijn inhoud. */
+  #app > .card{display:flex; flex-direction:column; overflow:clip;}
+  #app > .card > .meer-knop{margin-top:auto;}
+  /* Een schuifvak telt niet mee voor de hoogte van zijn rij (height:0): het
+     vult wat de andere kaarten in die rij openlaten. */
+  .d-rol{flex:1 1 auto; height:0; min-height:150px; overflow-y:auto; overscroll-behavior:contain;
+    scrollbar-width:thin;}
+  .d-vaakst .d-rol{min-height:200px;}
+  .d-coll .d-rol{flex:none; height:auto; min-height:0; overflow:visible;}
+
+  /* De verzameling in één strook van zes. */
+  .d-kpi .card-head{padding-top:12px;}
+  .d-kpi > div[style]{height:6px!important;}
+  .tallies{display:grid; grid-template-columns:1fr 1fr;}
+  .tallies .tally + .tally{border-top:0.5px solid var(--separator); border-left:0.5px solid var(--separator);}
+  .d-kpi .tally > div{padding:12px 8px 14px;}
+  .d-kpi .tally b{font-size:clamp(26px, 2.3vw, 36px);}
+  .d-kpi .tally > div > span{font-size:13px;}
+
+  /* De seizoensreeks groeit mee met zijn vak. */
+  .d-reeks .chart{flex:1; display:flex; flex-direction:column; min-height:0;}
+  .d-reeks .bars{flex:1; height:auto; min-height:96px;}
+  .d-reeks .bar-axis span{font-size:11px;}
+}
+@media (min-width:1280px) and (min-height:500px){
+  #app{
+    grid-template-columns:minmax(0, 1.1fr) repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "kpi     kpi     kpi"
+      "laatste reeks   reeks"
+      "laatste vaakst  recent"
+      "coll    records recent";
+  }
+}
+@media (min-width:1760px) and (min-height:500px){
+  #app{
+    grid-template-columns:minmax(0, 1.1fr) repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "kpi     kpi     kpi     kpi"
+      "laatste reeks   reeks   recent"
+      "laatste vaakst  coll    recent"
+      "laatste vaakst  records recent";
+  }
+  /* Hier staan Collecties en Records onder elkaar naast Vaakst gezien: drie
+     albums, zodat het geheel op een scherm van 1080 pixels past. */
+  .d-coll .album-rij:nth-child(n+4){display:none;}
+}
+
 /* Daarna komen de kaarten een voor een op. */
 main.binnen > *{animation:opkomen .55s cubic-bezier(.2,.8,.2,1) both;
   animation-delay:calc(var(--i) * 70ms);}
@@ -160,12 +240,13 @@ main.binnen > *{animation:opkomen .55s cubic-bezier(.2,.8,.2,1) both;
 
 <div class="bar">
   <h1 class="merk"><span>Ground</span>Hop</h1>
+  <h1 class="dash-kop">Overzicht <span class="dash-datum" id="vandaag"></span></h1>
   <a class="back bar-actie" href="toevoegen.html" aria-label="Wedstrijd toevoegen">
     <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>
   </a>
 </div>
 
-<main id="app"></main>
+<main id="app" data-indeling="eigen"></main>
 
 <nav class="tabbar" aria-label="Hoofdnavigatie"></nav>
 
@@ -181,10 +262,11 @@ function verzameling(){
   const t = APP.totals;
   const [j, m] = t.first.split('-');
   return `
-  <section class="card">
+  <section class="card d-kpi">
     <div class="card-head"><h2>Jouw verzameling</h2>
       <span class="sinds">sinds ${KORT[+m - 1]} ${j}</span></div>
     <div style="height:10px"></div>
+    <div class="tallies">
     <div class="tally">
       <div><b class="num" data-tel="${t.matches}">${getal(t.matches)}</b><span>duels</span></div>
       <div><b class="num" data-tel="${t.venues}">${getal(t.venues)}</b><span>grounds</span></div>
@@ -194,6 +276,7 @@ function verzameling(){
       <div><b class="num" data-tel="${t.clubs}">${getal(t.clubs)}</b><span>clubs</span></div>
       <div><b class="num" data-tel="${t.countries}">${getal(t.countries)}</b><span>landen</span></div>
       <div><b class="num" data-tel="${Object.keys(SPELERS).length}">${getal(Object.keys(SPELERS).length)}</b><span>spelers</span></div>
+    </div>
     </div>
   </section>`;
 }
@@ -261,7 +344,7 @@ function laatste(){
   ].filter(Boolean);
   const {zinnen} = nieuws().van(m.id);
   return `
-  <section class="card" id="laatste">
+  <section class="card d-laatste" id="laatste">
     <div class="card-head"><h2>Laatste duel</h2><h2 class="wanneer">${wanneer(m.date)}</h2></div>
     <a class="laatste" href="${wedstrijdHref(m.id)}">
       <div class="laatste-crests">${logo(h.crest, h.name)}${logo(a.crest, a.name)}
@@ -416,7 +499,7 @@ function reeks(){
   const r = seizoensreeks(APP.matches.map(m => m.date));
   if (!r) return '';
   return `
-  <section class="card">
+  <section class="card d-reeks">
     <div class="card-head"><h2>Duels per seizoen</h2><h2>${r.rijen.length} seizoenen</h2></div>
     ${r.html}
     ${r.leeg ? `<div class="note">${r.leeg} seizoenen zonder duel, als nul in de reeks.</div>`
@@ -429,21 +512,21 @@ function reeks(){
 function collecties(){
   const open = albums().filter(a => a.gezien < a.totaal)
     .sort((x, y) => (y.gezien / y.totaal - x.gezien / x.totaal) || (x.totaal - x.gezien) - (y.totaal - y.gezien))
-    .slice(0, 3);
+    .slice(0, DESKTOP.matches ? 4 : 3);
   if (!open.length) return '';
   const kort = a => a.soort === 'landen' ? `Spelers uit ${a.titel}` : `${a.groep.replace(/ \d{4}(\/\d{2})?$/, '')} · ${a.titel}`;
   return `
-  <section class="card">
+  <section class="card d-coll">
     <div class="card-head"><h2>Collecties</h2></div>
     <div style="height:6px"></div>
-    ${open.map(a => `
+    <div class="d-rol">${open.map(a => `
       <a class="album-rij" href="${albumHref(a.id)}">
         <div class="album-kop">
           <span class="album-titel">${esc(kort(a))}</span>
           <span class="album-tal">${a.gezien} <span>van ${a.totaal}</span></span>
         </div>
         ${meter(a.gezien, a.totaal)}
-      </a>`).join('')}
+      </a>`).join('')}</div>
     <a class="meer-knop" href="collecties.html">Alle collecties</a>
   </section>`;
 }
@@ -451,24 +534,24 @@ function collecties(){
 /* Vaakst gezien: drie ranglijsten achter één keuzeschakelaar, zodat Home kort
    blijft. Elke rij leidt naar zijn eigen scherm. */
 const TOP = {
-  clubs: () => APP.clubs.slice(0, 5).map(c => ({
+  clubs: n => APP.clubs.slice(0, n).map(c => ({
     name: esc(c.name), count: c.count, beeld: logo(c.crest, c.name, true), href: clubHref(c.id)})),
-  grounds: () => APP.venues.slice(0, 5).map(v => ({
+  grounds: n => APP.venues.slice(0, n).map(v => ({
     name: esc(v.name), count: v.visits, href: stadionHref(v.key)})),
-  spelers: () => Object.entries(SPELERS).sort((a, b) => b[1].seen - a[1].seen).slice(0, 5)
+  spelers: n => Object.entries(SPELERS).sort((a, b) => b[1].seen - a[1].seen).slice(0, n)
     .map(([id, p]) => ({name: esc(p.n), count: p.seen, href: spelerHref(id),
                         beeld: portret(p.img, p.n)})),
 };
 
 function vaakst(keuze){
   return `
-  <section class="card" id="vaakst">
+  <section class="card d-vaakst" id="vaakst">
     <div class="card-head"><h2>Vaakst gezien</h2></div>
     <div class="seg" role="group" aria-label="Kies een lijst">
       ${[['clubs', 'Clubs'], ['grounds', 'Grounds'], ['spelers', 'Spelers']].map(([k, l]) =>
         `<button type="button" data-top="${k}" aria-pressed="${k === keuze}">${l}</button>`).join('')}
     </div>
-    ${ranglijst(TOP[keuze]())}
+    <div class="d-rol">${ranglijst(TOP[keuze](DESKTOP.matches ? 10 : 5))}</div>
   </section>`;
 }
 
@@ -506,7 +589,7 @@ function records(){
     </a>`);
   }
   return rijen.length ? `
-  <section class="card">
+  <section class="card d-records">
     <div class="card-head"><h2>Records</h2></div>
     <div style="height:6px"></div>
     ${rijen.join('')}
@@ -515,22 +598,22 @@ function records(){
 
 function recent(){
   return `
-  <section class="card">
+  <section class="card d-recent">
     <div class="card-head"><h2>Recent</h2></div>
-    <div style="height:8px"></div>
-    ${APP.matches.slice(1, 6).map(duelLink).join('')}
+    <div class="d-rol"><div style="height:8px"></div>
+    ${APP.matches.slice(1, DESKTOP.matches ? 21 : 6).map(duelLink).join('')}</div>
     <a class="meer-knop" href="duels.html">Alle ${APP.totals.matches} duels</a>
   </section>`;
 }
 
 function render(){
-  app.innerHTML = verzameling() + laatste() + collecties() + reeks() + vaakst('clubs') + records() + recent();
-  trekOmTeVerversen();
-  app.addEventListener('click', e => {
-    const b = e.target.closest('[data-top]');
-    if (b) document.getElementById('vaakst').outerHTML = vaakst(b.dataset.top);
-  });
+  const keuze = document.querySelector('#vaakst [aria-pressed="true"]')?.dataset.top || 'clubs';
+  app.innerHTML = verzameling() + laatste() + collecties() + reeks() + vaakst(keuze) + records() + recent();
 }
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-top]');
+  if (b) document.getElementById('vaakst').outerHTML = vaakst(b.dataset.top);
+});
 
 /* ── Intro na een lange afwezigheid ──────────────────────────────────────
    Ben je een uur weg geweest, of is dit je eerste bezoek op dit apparaat,
@@ -613,6 +696,12 @@ function welkom(vorig){
 
 if (window.APP && window.SPELERS){
   render();
+  trekOmTeVerversen();
+  const nu = new Date(), twee = n => String(n).padStart(2, '0');
+  document.getElementById('vandaag').textContent =
+    datum(`${nu.getFullYear()}-${twee(nu.getMonth() + 1)}-${twee(nu.getDate())}`, true);
+  // Van telefoonbreed naar desktop of terug: andere lijsten, opnieuw tekenen.
+  DESKTOP.addEventListener?.('change', render);
   welkom(VORIG_GEBRUIK);
   // Na de intro (als die speelt) de pop-up voor nieuwe duels, of anders de
   // tijdlijn van het laatste duel. Na verversen zonder nieuws: een melding.

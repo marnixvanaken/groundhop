@@ -174,6 +174,18 @@ const TABS = [
   ['meer',    'meer.html',    'Meer',    '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'],
 ];
 
+/* Op een breed scherm is de tabbalk een zijbalk (groundhop.css), en daar is
+   plaats voor meer: het merk bovenaan, de schermen die op een telefoon onder
+   Meer zitten, en Toevoegen als knop onderaan. Op een telefoon blijven die
+   verborgen en is het de gewone tabbalk. */
+const ZIJ = [
+  ['collecties.html', 'Collecties', '<path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"/>'],
+  ['nieuwtjes.html',  'Nieuwtjes',  '<path d="M12 3.2l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.5l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>'],
+  ['buurt.html',      'In de buurt', '<circle cx="12" cy="12" r="8.5"/><path d="m15.6 8.4-2.1 5.1-5.1 2.1 2.1-5.1z"/>'],
+];
+const MERK_SVG = `<svg class="zij-teken" viewBox="0 0 32 32" aria-hidden="true">
+  <rect width="32" height="32" rx="9"/><path d="M16 4v24"/><circle cx="16" cy="16" r="6"/></svg>`;
+
 /* Een detailscherm dat onder meer dan één tab hangt (een club zie je vanaf
    Home, Meer en elke wedstrijd) houdt de tab actief waar je vandaan kwam,
    zoals op iOS. Zonder geheugen valt het terug op de tab die je meegeeft. */
@@ -183,11 +195,27 @@ function tabbalk(actief, vanHerkomst){
     else sessionStorage.setItem('gh-tab', actief);
   } catch {}
   const i = TABS.findIndex(([k]) => k === actief);
-  document.querySelector('.tabbar').innerHTML =
-    (i >= 0 ? `<span class="tab-lens" style="--i:${i}" aria-hidden="true"></span>` : '')
-    + TABS.map(([k, href, label, svg]) =>
-    `<a href="${href}"${k === actief ? ' aria-current="page"' : ''}>
-       <svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg>${label}</a>`).join('');
+  const hier = location.pathname.split('/').pop() || 'index.html';
+  const balk = document.querySelector('.tabbar');
+  // Staat dit scherm zelf in de zijbalk, dan wijst de zijbalk het daar aan
+  // en niet bij Meer.
+  balk.classList.toggle('zij-hier', hier === 'toevoegen.html' || ZIJ.some(([href]) => href === hier));
+  const huidig = href => href === hier ? ' aria-current="page"' : '';
+  balk.innerHTML = `
+    <a class="zij-merk" href="index.html" aria-label="GroundHop">${MERK_SVG}<span><b>Ground</b>Hop</span></a>
+    <div class="tabs">${
+      (i >= 0 ? `<span class="tab-lens" style="--i:${i}" aria-hidden="true"></span>` : '')
+      + TABS.map(([k, href, label, svg]) =>
+      `<a href="${href}"${k === actief ? ' aria-current="page"' : ''}>
+         <svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg>${label}</a>`).join('')}
+    </div>
+    <div class="zij-extra">
+      <span class="zij-kop">Ontdek</span>
+      ${ZIJ.map(([href, label, svg]) => `<a href="${href}"${huidig(href)}>
+         <svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg><span>${label}</span></a>`).join('')}
+    </div>
+    <a class="zij-knop" href="toevoegen.html"${huidig('toevoegen.html')} title="Wedstrijd toevoegen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Wedstrijd toevoegen</span></a>`;
 }
 
 /* De terugknop noemt het scherm waar je vandaan kwam, zoals op iOS. Is dat
@@ -460,6 +488,45 @@ document.addEventListener('click', e => {
     anim.onfinish = klaar; anim.oncancel = klaar;
   });
 }, true);
+
+/* ── Desktop: metselwerk ─────────────────────────────────────────────────
+   Op een breed scherm staan de kaarten in kolommen naast elkaar
+   (groundhop.css, .metsel). Een gewoon raster maakt elke rij zo hoog als zijn
+   hoogste kaart, zodat er onder een korte kaart een gat valt. Hier krijgt
+   elke kaart zoveel rijtjes van 4 pixels als hij hoog is: de volgende kaart in
+   die kolom sluit er dan direct onder aan, als stenen in een muur. Groeit een
+   kaart (een keuze, een plaatje dat laadt), dan schuift de kolom mee.
+
+   Alleen de breedte bepaalt of het raster aan staat; dit script zet de
+   hoogtes altijd. In de stapel van een telefoon doen die niets. Een scherm
+   met een eigen indeling (Home) zet data-indeling="eigen" op main. */
+const DESKTOP = matchMedia('(min-width: 900px) and (min-height: 500px)');
+const METSEL_RIJ = 4;
+
+function metselwerk(vak){
+  if (!vak || vak._metsel || !('ResizeObserver' in window)) return;
+  vak._metsel = true;
+  vak.classList.add('metsel');
+  const zet = (el, hoog) => {
+    const tussen = parseFloat(getComputedStyle(vak).columnGap) || 0;
+    el.style.gridRowEnd = hoog ? `span ${Math.ceil((hoog + tussen) / METSEL_RIJ)}` : 'span 1';
+  };
+  const kijker = new ResizeObserver(items => items.forEach(x =>
+    zet(x.target, x.borderBoxSize?.[0]?.blockSize ?? x.target.offsetHeight)));
+  // Een kaart die breder of smaller wordt (een ander venster, een andere
+  // tussenruimte) meldt zich ook: dan rekent hij opnieuw.
+  new MutationObserver(lijst => lijst.forEach(m => {
+    m.removedNodes.forEach(n => n.nodeType === 1 && kijker.unobserve(n));
+    m.addedNodes.forEach(n => n.nodeType === 1 && kijker.observe(n));
+  })).observe(vak, {childList: true});
+  [...vak.children].forEach(el => kijker.observe(el));
+}
+{
+  const main = document.querySelector('main');
+  const start = m => { if (m && m.dataset.indeling !== 'eigen') metselwerk(m); };
+  if (main) start(main);
+  else document.addEventListener('DOMContentLoaded', () => start(document.querySelector('main')));
+}
 
 /* ── Verversen ───────────────────────────────────────────────────────────
    Op het beginscherm heeft de app geen browser om te verversen. Trek een

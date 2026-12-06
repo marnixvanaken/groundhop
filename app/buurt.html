@@ -81,6 +81,15 @@
 .voortgang{padding:4px 16px 14px;}
 .voortgang .meter{margin:8px 0 6px;}
 .voortgang-tekst{font-size:12px; color:var(--content-2);}
+
+/* Op desktop: links wat je kiest, rechts de wedstrijden, zelf weer in
+   kolommen (metselwerk, groundhop.js). */
+@media (min-width:900px) and (min-height:500px){
+  #app.metsel{grid-template-columns:minmax(300px, 360px) minmax(0, 1fr);}
+  #app.metsel > .filters,#app.metsel > #herkomst{grid-column:1;}
+  #app.metsel > #lijst{grid-column:2; grid-row-start:1;}
+  #lijst.metsel{display:grid; row-gap:0; column-gap:var(--gap);}
+}
 </style>
 </head>
 <body>
@@ -354,7 +363,7 @@ function tekenLijst(){
 
   if (S.sorteer === 'afstand'){
     lijst.sort((a, b) => (a.km ?? 0) - (b.km ?? 0) || a.d.localeCompare(b.d));
-    doel.innerHTML = kop + `<section class="card">${lijst.map(m => rij(m, true)).join('')}</section>`;
+    doel.innerHTML = kop + `<section class="card breed"><div class="rijen">${lijst.map(m => rij(m, true)).join('')}</div></section>`;
     return;
   }
   lijst.sort((a, b) => a.d.localeCompare(b.d) || (a.t || '99').localeCompare(b.t || '99') || (a.km ?? 0) - (b.km ?? 0));
@@ -502,6 +511,7 @@ async function start(){
     if (!S.niveaus.length) S.niveaus = null;
   }
   app.innerHTML = bediening() + '<div id="herkomst" class="stapel"></div>';
+  metselwerk(document.getElementById('lijst'));
   tekenVanaf();
   tekenLijst();
   schuifrij(document.getElementById('niveaus'));
