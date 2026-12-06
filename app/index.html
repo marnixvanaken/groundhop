@@ -55,8 +55,10 @@
 .gp.rechts b{transform:translateX(-40%);}
 .gp .stip{width:10px; height:10px; border-radius:50%; background:var(--content); box-shadow:0 0 0 2px var(--card);}
 .gp.onder .stip{background:var(--card); box-shadow:inset 0 0 0 2px var(--content-2), 0 0 0 2px var(--card);}
-.gp.boven{top:0;} .gp.boven .stip{margin-top:5px;}
-.gp.onder{top:26px;} .gp.onder .stip{margin-bottom:5px;}
+/* De stip ligt altijd op de lijn (midden op 32px), met of zonder naam erbij:
+   boven hangt het punt aan de onderkant van de stip, onder aan de bovenkant. */
+.gp.boven{bottom:29px;} .gp.boven b{margin-bottom:5px;}
+.gp.onder{top:27px;} .gp.onder b{margin-top:5px;}
 .tijd.speelt .loop{animation:loop 2s linear both;}
 .tijd.speelt .gp{animation:goal-op .45s var(--veer) both; animation-delay:var(--t);}
 @keyframes loop{0%{opacity:.5; transform:scaleX(0);} 92%{opacity:.5; transform:scaleX(1);} 100%{opacity:0; transform:scaleX(1);}}
@@ -222,16 +224,18 @@ function goalLijn(m){
   if (!goals.length) return '';
   const h = club(m.hid);
   const eind = Math.max(...goals.map(g => g.min)) > 95 ? 120 : 90;
-  const vorige = {boven: -99, onder: -99};
+  // Per kant: waar het vorige label staat en hoe breed het half is (in % van
+  // de lijn), zodat een minuut niet over een naam ervoor heen valt.
+  const vorige = {boven: {x: -99, half: 0}, onder: {x: -99, half: 0}};
   let thuis = 0, uit = 0;
   const punten = goals.map(g => {
     const kant = g.team === h.name ? 'boven' : 'onder';
     if (kant === 'boven') thuis++; else uit++;
     const x = Math.min(100, (Math.min(g.min, eind) + Math.min(g.add || 0, 5) * 0.2) / eind * 100);
     const min = `${g.min}${g.add ? '+' + g.add : ''}'`;
-    const gat = x - vorige[kant];
-    const label = gat >= 24 ? `${esc(achternaam(g.p))} ${min}` : gat >= 9 ? min : '';
-    if (label) vorige[kant] = x;
+    const gat = x - vorige[kant].x - vorige[kant].half;
+    const label = gat >= 12 ? `${esc(achternaam(g.p))} ${min}` : gat >= 4.5 ? min : '';
+    if (label) vorige[kant] = {x, half: label === min ? 4.5 : 12};
     const plek = x < 10 ? ' links' : x > 90 ? ' rechts' : '';
     const stip = '<span class="stip"></span>', tekst = label ? `<b>${label}</b>` : '';
     return `<div class="gp ${kant}${plek}" style="left:${x.toFixed(1)}%;--t:${(x / 50).toFixed(2)}s"
