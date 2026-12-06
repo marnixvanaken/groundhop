@@ -93,6 +93,22 @@ class Clubpagina(unittest.TestCase):
         self.assertEqual(cv.lees_competitie(clubpagina(("GB2", "Championship")), _poc.soep),
                          ("GB2", "Championship"))
 
+    def test_naam_na_het_logo(self):
+        html = ('<header class="data-header"><a href="/x/startseite/wettbewerb/L3"><img src="l3.png"></a>'
+                '<a href="/x/startseite/wettbewerb/L3"> 3. Liga </a></header>')
+        self.assertEqual(cv.lees_competitie(html, _poc.soep), ("L3", "3. Liga"))
+
+    def test_naam_uit_het_logo(self):
+        html = ('<header class="data-header"><a href="/x/startseite/wettbewerb/GB2">'
+                '<img src="gb2.png" alt="Championship"></a></header>')
+        self.assertEqual(cv.lees_competitie(html, _poc.soep), ("GB2", "Championship"))
+
+    def test_zonder_naam_de_bekende(self):
+        html = '<header class="data-header"><a href="/x/startseite/wettbewerb/L3"><img src="l3.png"></a></header>'
+        self.assertEqual(cv.lees_competitie(html, _poc.soep), ("L3", "3. Liga"))
+        html = '<header class="data-header"><a href="/x/startseite/wettbewerb/XY9"></a></header>'
+        self.assertEqual(cv.lees_competitie(html, _poc.soep), ("XY9", ""))
+
     def test_landenteam_zonder_competitie(self):
         self.assertIsNone(cv.lees_competitie(clubpagina(None), _poc.soep))
 
@@ -202,6 +218,15 @@ class Ronde(unittest.TestCase):
         PAGINAS[f"{_poc.BASE}/x/startseite/verein/1132"] = clubpagina(("GB2", "Championship"))
         comps = self.draai("2026-12-05")
         self.assertIn("gb2", comps)
+
+    def test_album_zonder_naam_krijgt_er_een(self):
+        sz = json.loads(Path("data/collecties_seizoen.json").read_text("utf-8"))
+        sz["competities"]["l3"] = {"naam": "", "land": "de", "tm_code": "L3", "auto": True,
+                                   "seizoen": "2026/27", "saison_id": 2026,
+                                   "opgehaald": "2026-12-05", "clubs": lijst("L3", 20, 2000)}
+        Path("data/collecties_seizoen.json").write_text(json.dumps(sz), "utf-8")
+        comps = self.draai("2026-12-06")
+        self.assertEqual(comps["l3"]["naam"], "3. Liga")
 
     def test_twee_clubs_is_te_weinig(self):
         Path("data/dashboard_data.json").write_text(json.dumps({

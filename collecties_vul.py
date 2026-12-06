@@ -79,6 +79,17 @@ JEUGD_RE = re.compile(r"\b(U ?\d{2}|Onder \d{2})\b")
 COMPETITIE_RE = re.compile(r"[A-Z]{1,4}\d[A-Z]?")
 COMPETITIE_ZONDER_CIJFER = {"NTD", "CSL"}
 
+# Transfermarkt zet de naam niet altijd bij de link in de kop (soms staat er
+# alleen een logo); dan de naam die we zelf kennen.
+COMPETITIENAAM = {
+    "NL1": "Eredivisie", "NL2": "Keuken Kampioen Divisie", "NTD": "Tweede Divisie",
+    "BE1": "Jupiler Pro League", "BE2": "Challenger Pro League",
+    "L1": "Bundesliga", "L2": "2. Bundesliga", "L3": "3. Liga",
+    "GB1": "Premier League", "GB2": "Championship", "ES1": "LaLiga", "ES2": "LaLiga2",
+    "IT1": "Serie A", "IT2": "Serie B", "FR1": "Ligue 1", "FR2": "Ligue 2",
+    "PO1": "Liga Portugal", "TR1": "Süper Lig", "SC1": "Scottish Premiership",
+}
+
 # Het land bij de letters van de code, voor het vlaggetje. Engeland, Schotland,
 # Wales en Noord-Ierland zoals Transfermarkt ze codeert (en, sx, wa, nx). Een
 # code die hier niet staat, krijgt geen vlag; het album komt er wel.
@@ -159,11 +170,22 @@ def lees_competitie(html: str, soep) -> tuple[str, str] | None:
     """(code, naam) van de competitie waarin een club nu speelt: de eerste
     link naar een competitie in de kop van de clubpagina."""
     for kop in soep(html).select('[class*="data-header"]'):
-        a = kop.find("a", href=WETTBEWERB_RE)
-        if a:
-            code = WETTBEWERB_RE.search(a["href"]).group(1)
-            naam = (a.get("title") or a.get_text(" ", strip=True)).strip()
-            return (code, naam) if is_competitie(code) else None
+        links = kop.find_all("a", href=WETTBEWERB_RE)
+        if not links:
+            continue
+        code = WETTBEWERB_RE.search(links[0]["href"]).group(1)
+        if not is_competitie(code):
+            return None
+        # Vaak eerst het logo (zonder tekst), daarna de naam als tekst.
+        for a in links:
+            if WETTBEWERB_RE.search(a["href"]).group(1) != code:
+                continue
+            img = a.find("img")
+            naam = (a.get("title") or a.get_text(" ", strip=True)
+                    or ((img.get("title") or img.get("alt")) if img else "") or "").strip()
+            if naam:
+                return code, naam
+        return code, COMPETITIENAAM.get(code, "")
     return None
 
 
@@ -310,7 +332,8 @@ def nieuwe_albums(cache: dict, ref: dict, sz: dict, vandaag: date, dump: bool) -
         if n < DREMPEL or code in bekend:
             continue
         clubs_hier = [c for c in cache["clubs"].values() if c.get("code") == code]
-        naam = Counter(c["competitie"] for c in clubs_hier).most_common(1)[0][0]
+        naam = (Counter(c["competitie"] for c in clubs_hier if c.get("competitie")).most_common(1)
+                or [(COMPETITIENAAM.get(code, code),)])[0][0]
         jaar, label = seizoen_van(code, vandaag)
         print(f"  nieuw album: {naam} {label} — je zag {', '.join(c['naam'] for c in clubs_hier)}")
         clubs = haal_lijst(code, jaar, dump)
@@ -355,6 +378,11 @@ def main():
     vandaag = date.today()
     dump, opnieuw = "--dump" in sys.argv, "--opnieuw" in sys.argv
     sz = laad_seizoen()
+    # Een album dat zonder naam ontstond (alleen een logo in de kop).
+    for e in sz["competities"].values():
+        if e.get("auto") and not e.get("naam"):
+            e["naam"] = COMPETITIENAAM.get(e.get("tm_code"), e.get("tm_code") or "")
+            bewaar(sz)
     try:
         ververs(ref, sz, vandaag, dump, opnieuw)
         # Nieuwe albums alleen met data van Transfermarkt: de clubnummers van

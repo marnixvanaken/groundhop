@@ -208,6 +208,29 @@ def stadion_zoeker(venues, coords):
     return stadion_van
 
 
+LANDNAAM = {"nl": "Nederland", "be": "België", "de": "Duitsland", "fr": "Frankrijk",
+            "es": "Spanje", "gb": "Engeland", "it": "Italië", "pt": "Portugal"}
+
+
+def plekken_uit_de_buurt(pad):
+    """{platte stadionnaam: plek} uit data/buurt_stadions.json.
+
+    Daar staat een plek voor elk stadion van de competities in In de buurt
+    (meestal van Wikidata). Zo krijgt een nieuw bezocht stadion meteen een
+    plek op de kaart, ook zonder regel in venue_coords.json.
+    """
+    if not pad.exists():
+        return {}
+    uit = {}
+    for c in json.loads(pad.read_text(encoding="utf-8")).get("clubs", {}).values():
+        if c.get("stadion") and c.get("lat") is not None:
+            uit.setdefault(plat(c["stadion"]), {
+                "lat": c["lat"], "lon": c["lon"], "country": LANDNAAM.get(c.get("land"), ""),
+                "status": "zeker" if c.get("bron") in ("wikidata", "handmatig", "venue_coords")
+                else "controleren"})
+    return uit
+
+
 def albums(d, clubs, coords, venues):
     """De verzamelalbums uit data/collecties.json, met wat je al zag.
 
@@ -500,8 +523,10 @@ def main():
         a_["stad"] = a_["stad"] or (m.get("venue") or {}).get("city") or ""
     venues = []
     zonder_coord = []
+    uit_de_buurt = plekken_uit_de_buurt(ROOT / "data" / "buurt_stadions.json")
     for k, a_ in agg.items():
-        c = coords.get(k)
+        c = coords.get(k) or next((uit_de_buurt[plat(n)] for n in sorted({k, *a_["namen"]})
+                                   if plat(n) in uit_de_buurt), None)
         if c is None:
             zonder_coord.append(k)
         venues.append({
