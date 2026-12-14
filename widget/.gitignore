@@ -1,0 +1,7 @@
+# Wat de widgetcontrole aanmaakt: plaatjes, de voorbeeldpagina en het startvoorbeeld.
+*.svg
+kept/
+index.html
+preview.json
+start.js
+.rounds.json

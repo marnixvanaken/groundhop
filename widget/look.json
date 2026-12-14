@@ -1,0 +1,16 @@
+{
+  "level": 3,
+  "use": "personal",
+  "core": "my upcoming matches: home - away, date, kick-off time, competition; days until the next one",
+  "asked": "same style as the GroundHop app: white cards on light gray, dark ink, gray meta text, green accent, Outfit-like numbers, pitch center circle in the app icon",
+  "theme": true,
+  "ownLook": true,
+  "build": "holidays",
+  "things": ["pitch center circle", "match ticket", "scoreboard", "stadium gate sign", "fixture list in a programme", "kick-off clock"],
+  "ideas": [
+    {"name": "Middencirkel", "body": "green halfway line with center circle, like the app icon; the circle holds the days to the next match", "holds": "circle = days left, rows under it = the matches", "detail": "no crests, no grass texture", "own": true, "ground": "#FFFFFF #EDEFF2 #0A7A3D #14171A, dark #1B1F24", "type": "rounded", "rows": "home – away bold 15, date · time · competition gray 13", "fit": 4, "calm": false},
+    {"name": "Kaartje", "body": "a ticket stub with a dashed tear line, date block on the stub", "holds": "stub = date and time of the next match, ticket = teams", "detail": "no seat, no barcode", "own": false, "ground": "#FFFFFF #F4F5F7 #0A7A3D #14171A, dark #1B1F24", "type": "default", "rows": "date block left, teams and meta right", "fit": 3, "calm": false},
+    {"name": "Scorebord", "body": "dark board with team names and big kick-off digits", "holds": "board = next match and its kick-off, lines under = later matches", "detail": "no lights, no LED dots", "own": false, "ground": "#14171A #23282E #45D284 #F2F4F6, dark #0E1013", "type": "rounded", "rows": "time in green digits, teams white", "fit": 3, "calm": false},
+    {"name": "Appkaart", "body": "white GroundHop card: wordmark head, days to the next match in green, plain rows", "holds": "green number = days left, rows = matches", "detail": "no shape, only type and one green", "own": false, "ground": "#FFFFFF #EDEFF2 #0A7A3D #14171A, dark #1B1F24", "type": "default", "rows": "teams 15 medium, date · time · competition 13 gray", "fit": 5, "calm": true}
+  ]
+}

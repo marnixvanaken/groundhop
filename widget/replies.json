@@ -1,0 +1,32 @@
+{
+  "https://raw.githubusercontent.com/marnixvanaken/groundhop/main/data/tm_selectie.json": [
+    {"match_id": 5035861, "label": "Real Madrid - PSV", "date": "2026-11-24", "bron": "handmatig", "toegevoegd": "2026-10-29"},
+    {"match_id": 5035924, "label": "PSV - Atlético Madrid", "date": "2026-12-09", "bron": "handmatig", "toegevoegd": "2026-10-29"},
+    {"match_id": 4973837, "label": "PSV - SC Telstar", "date": "2026-12-13", "bron": "handmatig", "toegevoegd": "2026-10-29"},
+    {"match_id": 4973792, "label": "PSV - PEC Zwolle", "date": "2026-12-20", "bron": "handmatig", "toegevoegd": "2026-10-29"},
+    {"match_id": 4911926, "label": "RSC Anderlecht - Sint-Truidense VV", "date": "2026-12-27", "bron": "handmatig", "toegevoegd": "2026-10-29"},
+    {"match_id": 4973820, "label": "PSV - ADO Den Haag", "date": "2027-01-23", "bron": "handmatig", "toegevoegd": "2026-10-29"},
+    {"match_id": 5035927, "label": "PSV - VfB Stuttgart", "date": "2027-01-27", "bron": "handmatig", "toegevoegd": "2026-10-29"},
+    {"match_id": 4973845, "label": "PSV - FC Twente", "date": "2027-02-13", "bron": "handmatig", "toegevoegd": "2026-10-29"},
+    {"match_id": 4973856, "label": "PSV - SC Cambuur", "date": "2027-02-20", "bron": "handmatig", "toegevoegd": "2026-10-29"},
+    {"match_id": 4973874, "label": "PSV - FC Utrecht", "date": "2027-03-06", "bron": "handmatig", "toegevoegd": "2026-10-29"},
+    {"match_id": 4898152, "label": "PSV - AZ Alkmaar", "date": "2027-04-03", "bron": "handmatig", "toegevoegd": "2026-10-29"},
+    {"match_id": 4898173, "label": "PSV - AFC Ajax", "date": "2027-04-24", "bron": "handmatig", "toegevoegd": "2026-10-29"},
+    {"match_id": 4898190, "label": "PSV - Excelsior Rotterdam", "date": "2027-05-08", "bron": "handmatig", "toegevoegd": "2026-10-29"},
+    {"match_id": 4898201, "label": "PSV - NEC Nijmegen", "date": "2027-05-16", "bron": "handmatig", "toegevoegd": "2026-10-29"}
+  ],
+  "https://raw.githubusercontent.com/marnixvanaken/groundhop/main/data/in_de_buurt.json": {
+    "opgehaald": "2026-12-10T00:19:03", "vanaf": "2026-12-10", "tot": "2027-02-08",
+    "competities": {"NL1": {"naam": "Eredivisie", "niveau": 1}, "BE1": {"naam": "Jupiler Pro League", "niveau": 1}},
+    "clubs": {"383": "PSV", "1269": "PEC Zwolle", "58": "RSC Anderlecht", "475": "Sint-Truidense VV", "1268": "ADO Den Haag", "79": "VfB Stuttgart"},
+    "stadions": {"383": {"naam": "Philips Stadion", "lat": 51.4417, "lon": 5.4674, "zeker": true}, "58": {"naam": "Lotto Park", "lat": 50.83417, "lon": 4.29833, "zeker": true}},
+    "wedstrijden": [
+      {"id": 5037335, "d": "2026-12-10", "t": "18:45", "h": 1090, "a": 122, "c": null, "n": 1},
+      {"id": 4973792, "d": "2026-12-20", "t": "20:00", "h": 383, "a": 1269, "c": "NL1", "n": null},
+      {"id": 4911926, "d": "2026-12-27", "t": "13:30", "h": 58, "a": 475, "c": "BE1", "n": null},
+      {"id": 4973820, "d": "2027-01-23", "t": "21:00", "h": 383, "a": 1268, "c": "NL1", "n": null},
+      {"id": 5035927, "d": "2027-01-27", "t": "21:00", "h": 383, "a": 79, "c": null, "n": 1}
+    ],
+    "zonder_plek": 60
+  }
+}
