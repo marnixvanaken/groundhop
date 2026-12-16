@@ -1949,6 +1949,14 @@
    "lon": 15.27028,
    "bron": "wikidata",
    "stadion": "Arena Petrol"
+  },
+  "12140": {
+   "naam": "Rot-Weiß Darmstadt",
+   "land": "de",
+   "stadion": "Waldsportplatz",
+   "lat": 49.35186,
+   "lon": 8.70503,
+   "bron": "openstreetmap"
   }
  },
  "seizoen": 2026
