@@ -12,9 +12,16 @@ Zonder jouw data zou dat een half opgehaalde versie kunnen zijn.
 
 ## 1. Vooraf
 
-Werk Home Assistant bij naar 2026.12.2 of nieuwer. Staat er bovenaan in
-**Instellingen** een update, installeer die dan eerst. In 2026.12.2 zit een
-belangrijke beveiligingsupdate.
+1. Werk Home Assistant bij naar 2026.12.2 of nieuwer. Staat er bovenaan in
+   **Instellingen** een update, installeer die dan eerst. In 2026.12.2 zit een
+   belangrijke beveiligingsupdate.
+2. Zoek het IP-adres van de Green op: **Instellingen → Systeem → Netwerk**,
+   bijvoorbeeld `192.168.1.20`. De naam `homeassistant.local` werkt niet op elk
+   apparaat; het IP-adres wel. Hieronder staat steeds `192.168.1.20`: vul daar
+   jouw IP-adres in.
+3. Geef de Green in je router een vast IP-adres. Dat heet een DHCP-reservering
+   en staat meestal onder "LAN" of "DHCP". Anders kan het adres na een herstart
+   van de router veranderen, en dan werken je bladwijzers niet meer.
 
 ## 2. Installeren (nog zonder sleutel)
 
@@ -39,8 +46,8 @@ alleen op de laptop. Zonder die data begint de Green opnieuw, en dat kost uren.
    installeren**). Stel in het tabblad **Configuratie** een gebruikersnaam en
    wachtwoord in en start hem.
 2. Sluit GroundHop op de laptop (het zwarte venster).
-3. Open in Verkenner `\\homeassistant.local\app_configs`. Bestaat die niet, open
-   dan `\\homeassistant.local\addon_configs`: zo heette hij eerder. Open daarin
+3. Open in Verkenner `\\192.168.1.20\app_configs`. Bestaat die niet, open dan
+   `\\192.168.1.20\addon_configs`: zo heette hij eerder. Open daarin
    de map die op `_groundhop` eindigt. Die verschijnt pas na de eerste start
    van GroundHop.
 4. Kopieer de hele map `C:\Users\marni\groundhop\data` naar die map.
@@ -67,10 +74,9 @@ Vanaf nu zet hij na het toevoegen en na de nachtronde alles zelf live.
 
 ## De app openen
 
-- **Thuis (wifi), dag en nacht:** `http://homeassistant.local:4000`. Werkt dat
-  niet op je telefoon, gebruik dan het IP-adres van de Green (**Instellingen →
-  Systeem → Netwerk**), bijvoorbeeld `http://192.168.1.20:4000`. Zet de pagina op
-  je beginscherm.
+- **Thuis (wifi), dag en nacht:** `http://192.168.1.20:4000`, met het IP-adres
+  van de Green. Zet de pagina als bladwijzer of op je beginscherm.
+  `http://homeassistant.local:4000` werkt ook, maar niet op elk apparaat.
 - **Onderweg:** de live site werkt altijd, om te bladeren. Wil je onderweg ook
   wedstrijden toevoegen, gebruik dan Tailscale (zie hieronder).
 - Zet poort 4000 nooit open in je router. De server heeft geen wachtwoord.
