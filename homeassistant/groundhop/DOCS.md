@@ -4,34 +4,61 @@ De server van GroundHop draait hier dag en nacht. Om 00:00 doet hij de
 nachtronde: nieuwe wedstrijden, 400 marktwaardes en In de buurt. Daarna zet hij
 alles live. Je laptop hoeft niet meer aan te staan.
 
-## Installeren
+Home Assistant noemt add-ons sinds versie 2026.2 **apps**. GroundHop is zo'n app.
 
-1. Ga naar **Instellingen → Add-ons → Add-on Store → ⋮ (rechtsboven) →
+Doe de stappen hieronder in deze volgorde: eerst installeren, dan je data van de
+laptop, en pas daarna de GitHub-sleutel. Met de sleutel zet de Green alles live.
+Zonder jouw data zou dat een half opgehaalde versie kunnen zijn.
+
+## 1. Vooraf
+
+Werk Home Assistant bij naar 2026.12.2 of nieuwer. Staat er bovenaan in
+**Instellingen** een update, installeer die dan eerst. In 2026.12.2 zit een
+belangrijke beveiligingsupdate.
+
+## 2. Installeren (nog zonder sleutel)
+
+1. Ga naar **Instellingen → Apps → App installeren → ⋮ (rechtsboven) →
    Repositories**. Plak `https://github.com/marnixvanaken/groundhop` en klik
    **Toevoegen**.
 2. Ververs de pagina, kies **GroundHop** en klik **Installeren**. Dat duurt een
    paar minuten.
-3. Plak in het tabblad **Configuratie** bij `github_token` je GitHub-sleutel en
-   sla op. Op de laptop staat die in `C:\Users\marni\.groundhop\github_token`
-   (open dat bestand met Kladblok).
+3. Laat `github_token` in het tabblad **Configuratie** nog leeg.
 4. Klik in het tabblad **Info** op **Starten**. Bij de eerste start haalt hij
    GroundHop op bij GitHub. In **Logboek** zie je wanneer de server draait.
 
-## Je data van de laptop overzetten (eenmalig)
+Zonder jouw data begint hij alles opnieuw op te halen. Dat geeft niet: zonder
+sleutel zet hij niets live, en zo meteen krijgt hij je data.
+
+## 3. Je data van de laptop overzetten (eenmalig)
 
 Wat de laptop al heeft opgehaald (wedstrijden, spelers, marktwaardes) staat
 alleen op de laptop. Zonder die data begint de Green opnieuw, en dat kost uren.
 
-1. Installeer en start de add-on **Samba share** uit de Add-on Store. Stel daar
-   eerst een gebruikersnaam en wachtwoord in.
+1. Installeer de app **Samba share** (**Instellingen → Apps → App
+   installeren**). Stel in het tabblad **Configuratie** een gebruikersnaam en
+   wachtwoord in en start hem.
 2. Sluit GroundHop op de laptop (het zwarte venster).
-3. Open in Verkenner `\\homeassistant.local\addon_configs`. Open de map die op
-   `_groundhop` eindigt. Die verschijnt pas na de eerste start van de add-on.
+3. Open in Verkenner `\\homeassistant.local\app_configs`. Bestaat die niet, open
+   dan `\\homeassistant.local\addon_configs`: zo heette hij eerder. Open daarin
+   de map die op `_groundhop` eindigt. Die verschijnt pas na de eerste start
+   van GroundHop.
 4. Kopieer de hele map `C:\Users\marni\groundhop\data` naar die map.
-5. Herstart de add-on. Hij neemt de data over en hernoemt de map naar
-   `data-overgenomen-…`. Die mag je daarna weggooien.
+5. Klik bij GroundHop in het tabblad **Info** op **Herstarten**. Hij neemt de
+   data over; in **Logboek** staat dan `✓ Data overgenomen`. De map heet daarna
+   `data-overgenomen-…`. Die mag je weggooien.
 
-## Daarna is de laptop geen server meer
+## 4. De GitHub-sleutel invullen
+
+1. Open op de laptop `C:\Users\marni\.groundhop\github_token` met Kladblok en
+   kopieer wat erin staat.
+2. Plak het bij GroundHop in het tabblad **Configuratie** bij `github_token` en
+   sla op.
+3. Klik in het tabblad **Info** op **Herstarten**.
+
+Vanaf nu zet hij na het toevoegen en na de nachtronde alles zelf live.
+
+## 5. Daarna is de laptop geen server meer
 
 - Start `GroundHop.bat` niet meer. Twee servers doen allebei een nachtronde en
   zetten allebei data live. Dan lopen ze uit de pas.
@@ -50,8 +77,8 @@ alleen op de laptop. Zonder die data begint de Green opnieuw, en dat kost uren.
 
 ## Onderweg via Tailscale (optioneel)
 
-1. Installeer de add-on **Tailscale** uit de Add-on Store, start hem en log in
-   via **Web UI openen**.
+1. Installeer de app **Tailscale** (**Instellingen → Apps → App installeren**),
+   start hem en log in via **Web UI openen**.
 2. Installeer de app Tailscale op je telefoon en log in met hetzelfde account.
 3. Zet Tailscale aan op je telefoon en open `http://homeassistant:4000`. Werkt
    die naam niet, gebruik dan het 100.…-adres dat de Tailscale-app bij de Green
@@ -59,8 +86,9 @@ alleen op de laptop. Zonder die data begint de Green opnieuw, en dat kost uren.
 
 ## Goed om te weten
 
-- **Bijwerken:** bij elke herstart van de add-on haalt hij de nieuwste versie
-  van GroundHop op, net als `GroundHop.bat` op de laptop.
+- **Bijwerken:** bij elke herstart van GroundHop haalt hij de nieuwste versie
+  op, net als `GroundHop.bat` op de laptop. Tussendoor werkt hij zichzelf niet
+  bij.
 - In **Meer** werken de knoppen om de sleutel te koppelen, iets nu live te zetten
   of alle marktwaardes op te halen alleen op het apparaat waar de server draait.
   Vanaf je telefoon werken ze dus niet. Dat hoeft ook niet: na het toevoegen en
