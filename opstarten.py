@@ -160,7 +160,10 @@ def main() -> int:
         print("  ✓ App-data bijgewerkt")
 
     if ADDON:
-        print("  ✓ Server start — open http://homeassistant.local:4000 op je telefoon of laptop.")
+        # Het IP-adres van de Green is hier niet te zien: de add-on draait in
+        # een eigen netwerkje binnen Home Assistant.
+        print("  ✓ Server start — open http://<IP-adres van de Green>:4000 op je telefoon of laptop.")
+        print("    Het IP-adres staat in Home Assistant onder Instellingen → Systeem → Netwerk.")
     else:
         threading.Timer(2, webbrowser.open, [ADRES]).start()
         print("  ✓ Server start — laat dit venster open, sluit het om te stoppen.")

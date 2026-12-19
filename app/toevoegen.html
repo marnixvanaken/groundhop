@@ -133,14 +133,14 @@ body.met-cta main{padding-bottom:calc(var(--tab-h) + 80px);}
 <script>
 /* Toevoegen werkt op twee manieren.
 
-   Met server.py (je laptop) is dit het echte paneel: zoeken bij Transfermarkt
-   terwijl je typt, het speelschema per seizoen, en opslaan via
-   /api/tm/toevoegen. De server haalt daarna uitslag, opstelling en goals op en
+   Met server.py (op je Green, of op je laptop) is dit het echte paneel:
+   zoeken bij Transfermarkt terwijl je typt, het speelschema per seizoen, en
+   opslaan via /api/tm/toevoegen. De server haalt daarna uitslag, opstelling en goals op en
    bouwt de app-data opnieuw. Een duel met een vinkje tik je er hier ook weer
    uit (/api/tm/verwijderen), ook een gepland duel dat nog niet gespeeld is.
 
    Zonder server (de live site) kan dat niet: ophalen en opslaan draaien in
-   Python op je laptop. Dan blader je door je eigen verzameling, en zegt het
+   Python op je Green. Dan blader je door je eigen verzameling, en zegt het
    scherm waar toevoegen wél kan. */
 
 const app   = document.getElementById('app');
@@ -262,8 +262,9 @@ function uitleg(){
   const tekst = S.server
     ? `Je dashboard leest nog uit Sofascore. Toevoegen gaat via Transfermarkt; wissel eerst om
        met <code>python3 transfermarkt_vergelijk.py --vervang</code>.`
-    : `Toevoegen gebeurt op je laptop: start <code>python3 server.py</code> en open
-       <b>localhost:4000</b>. Daar zoekt dit scherm bij Transfermarkt en slaat het op.
+    : `Toevoegen gaat via je Green. Open thuis op wifi het IP-adres van de Green met
+       <b>:4000</b> erachter (het adres staat in Home Assistant onder Instellingen → Systeem →
+       Netwerk). Daar zoekt dit scherm bij Transfermarkt en slaat het op.
        Hier blader je door je eigen verzameling.`;
   return `<section class="card"><div class="note" style="border-top:0">${tekst}</div></section>`;
 }
@@ -527,7 +528,7 @@ app.addEventListener('click', e => {
    die keuze staan. */
 cta.addEventListener('click', async () => {
   if (!kanOpslaan()){
-    melding('Opslaan kan alleen op je laptop, met python3 server.py.', true);
+    melding('Opslaan kan alleen via je Green: open thuis zijn IP-adres met :4000 erachter.', true);
     return;
   }
   if (S.bezig || !(S.gekozen.size || S.weg.size)) return;
@@ -541,7 +542,7 @@ cta.addEventListener('click', async () => {
   if (keuze.length){
     const res = await stuur('/api/tm/toevoegen',
       keuze.map(r => ({match_id: r.id, date: r.date || '', label: r.label})));
-    if (!res || res.error) fouten.push(res?.error || 'Opslaan is niet gelukt. Draait server.py nog?');
+    if (!res || res.error) fouten.push(res?.error || 'Opslaan is niet gelukt. Draait GroundHop nog in Home Assistant?');
     else {
       S.gekozen.clear();
       ophalen ||= res.fetching;
@@ -554,7 +555,7 @@ cta.addEventListener('click', async () => {
   }
   if (S.weg.size){
     const res = await stuur('/api/tm/verwijderen', [...S.weg].map(id => ({match_id: id})));
-    if (!res || res.error) fouten.push(res?.error || 'Verwijderen is niet gelukt. Draait server.py nog?');
+    if (!res || res.error) fouten.push(res?.error || 'Verwijderen is niet gelukt. Draait GroundHop nog in Home Assistant?');
     else {
       S.weg.clear();
       ophalen ||= res.fetching;
@@ -579,7 +580,7 @@ async function volgOphalen(){
   if (s?.error) melding(`Ophalen stopte: ${s.error}`, true);
   else if (s?.live?.ok) melding('Klaar, en live gezet. Op Home zie je wat er nieuw is; de site volgt over een minuut.', true);
   else if (s?.live?.gekoppeld) melding(`Klaar, maar live zetten lukte niet: ${s.live.fout}`, true);
-  else melding('Klaar: op Home zie je wat er nieuw is. Koppel GitHub in Meer om het ook live te zetten.', true);
+  else melding('Klaar: op Home zie je wat er nieuw is. Vul de GitHub-sleutel in bij GroundHop in Home Assistant om het ook live te zetten.', true);
 }
 
 async function start(){
