@@ -295,7 +295,9 @@ function render(){
     return;
   }
 
-  if (!lijst.length){
+  // Wat nog komt, staat boven de seizoenen (APP.gepland, groundhop.js).
+  const plan = gepland().filter(g => !q || plat(`${g.h.naam} ${g.a.naam} ${g.st || ''} ${g.comp || ''}`).includes(q));
+  if (!lijst.length && !plan.length){
     app.innerHTML = `${kop}</section><section class="card"><div class="leeg">Geen duel gevonden voor
       “${esc(S.vraag)}”. Zoeken gaat op club, stadion en competitie.</div></section>`;
     return;
@@ -303,12 +305,20 @@ function render(){
   const per = {};
   lijst.forEach(m => (per[m.season] ||= []).push(m));
   const jaren = Object.keys(per).map(Number).sort((a, b) => b - a);
+  const sprongen = [...(plan.length ? [['s-gepland', 'Gepland']] : []),
+                    ...jaren.map(j => [`s${j}`, seizoenLabel(j)])];
   app.innerHTML = `${kop}
-      ${jaren.length > 1 ? `<div class="chips" role="group" aria-label="Spring naar seizoen">
-        ${jaren.map(j => `<button type="button" data-spring="s${j}">${seizoenLabel(j)}</button>`).join('')}
+      ${sprongen.length > 1 ? `<div class="chips" role="group" aria-label="Spring naar seizoen">
+        ${sprongen.map(([id, label]) => `<button type="button" data-spring="${id}">${label}</button>`).join('')}
       </div>` : ''}
     </section>
     ${S.vraag ? `<div class="kop-tel" style="padding:0 4px">${aantal(lijst.length)} voor “${esc(S.vraag)}”</div>` : ''}
+    ${plan.length ? `
+    <section class="card" id="s-gepland">
+      <div class="card-head"><h2>Gepland</h2><span class="kop-tel">${aantal(plan.length)}</span></div>
+      <div style="height:8px"></div>
+      ${plan.map(geplandRij).join('')}
+    </section>` : ''}
     ${jaren.map(j => `
     <section class="card" id="s${j}">
       <div class="card-head"><h2>${seizoenLabel(j)}</h2><span class="kop-tel">${aantal(per[j].length)}</span></div>
@@ -336,7 +346,14 @@ app.addEventListener('click', e => {
 });
 
 if (window.APP){
+  // Van Home, Alle geplande duels: de seizoenen, met Gepland in beeld. De
+  // id is niet gepland, anders springt de browser er ook zelf heen, onder
+  // de balk.
+  const naarGepland = location.hash === '#gepland';
+  if (naarGepland) S.tab = 'seizoenen';
   render();
+  const doel = naarGepland && document.getElementById('s-gepland');
+  if (doel) app.scrollTop = doel.offsetTop - document.querySelector('.bar').offsetHeight - 12;
   koppelZoekveld(v => { S.vraag = v; render(); app.scrollTop = 0; });
   trekOmTeVerversen();
   if (VERVERST) toonMelding('Bijgewerkt');
