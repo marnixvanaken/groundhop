@@ -97,9 +97,13 @@ Vanaf nu zet hij na het toevoegen en na de nachtronde alles zelf live.
 
 ## Goed om te weten
 
-- **Bijwerken:** bij elke herstart van GroundHop haalt hij de nieuwste versie
-  op, net als `GroundHop.bat` op de laptop. Tussendoor werkt hij zichzelf niet
-  bij.
+- **Bijwerken:** GroundHop werkt zichzelf bij. Elk uur kijkt hij of er een
+  nieuwe versie op GitHub staat. Zo ja, dan start hij opnieuw met die versie,
+  zodra hij klaar is met wat hij doet (de nachtronde, ophalen na het
+  toevoegen). De app is dan een minuutje niet bereikbaar. Niet willen wachten:
+  klik in het tabblad **Info** op **Herstarten**. Het vinkje **Automatisch
+  bijwerken** gaat over de app in Home Assistant zelf, niet over GroundHop; dat
+  mag aan of uit staan.
 - In **Meer** zie je of GroundHop gekoppeld is met GitHub en wanneer hij
   laatst live zette. De sleutel vul je hier in, in het tabblad **Configuratie**.
   Iets nu live zetten of alle marktwaardes in één keer ophalen kan vanaf je
