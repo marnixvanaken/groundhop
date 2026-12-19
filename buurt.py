@@ -18,13 +18,20 @@ Werkwijze
    Bekerduels bij een club buiten de lijst (een amateurclub in de KNVB Beker)
    gaan mee als die club een plek op de kaart heeft.
 3. Een coördinaat per stadion, één keer, in deze volgorde:
+     buurt_plekken.json  met de hand opgezocht, per club (zie hieronder)
      venue_coords.json   je eigen, met de hand nagelopen lijst
      Wikidata            de club met dit Transfermarkt-nummer → zijn thuisstadion
      OpenStreetMap       de stadionnaam in het land van de competitie
    Kent Wikidata een club buiten de lijsten niet, dan komt de stadionnaam van
    zijn clubpagina bij Transfermarkt, en de plek van OpenStreetMap.
-   Wat gevonden is staat in data/buurt_stadions.json; zet daar zelf "bron":
-   "handmatig" bij een plek die je corrigeert, dan blijft die staan.
+   Wat gevonden is staat in data/buurt_stadions.json.
+
+   Vindt geen van allen een club, dan hoort hij in data/buurt_plekken.json,
+   op zijn Transfermarkt-nummer: met lat en lon, of met een adres (of een
+   lijst adressen, de eerste die OpenStreetMap kent telt). "zeker": false
+   geeft het duel een ± in de app. Dat bestand schrijft alleen git, nooit de
+   server; buurt_stadions.json zet de server zelf live, en daar zou een
+   wijziging met de hand bij de volgende nacht verdwijnen.
 
 Twijfel wordt niet opgeslagen. Lukt een speelschema niet, dan blijven de duels
 van die club uit de vorige ronde staan. Lukt er geen enkel, dan blijft het hele
@@ -57,6 +64,7 @@ UITVOER = Path("data/in_de_buurt.json")
 STADIONS = Path("data/buurt_stadions.json")
 VOORTGANG = Path("data/buurt_voortgang.json")
 VENUE_COORDS = Path("data/venue_coords.json")
+HANDMATIG = Path("data/buurt_plekken.json")
 DEBUG = Path("data/tm_debug")
 
 # Zo ver vooruit: genoeg om een weekend te plannen, en klein genoeg voor een
@@ -345,28 +353,83 @@ def zoeknamen(stadion: str) -> list[str]:
     return uit
 
 
+def nominatim(tekst: str, land: str | None, aantal: int) -> list[dict] | None:
+    """Een zoekvraag aan OpenStreetMap. None als het niet lukte."""
+    q = {"q": tekst, "format": "jsonv2", "limit": aantal}
+    if land:
+        q["countrycodes"] = land
+    verzoek = urllib.request.Request(
+        "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode(q),
+        headers={"User-Agent": UA, "Accept-Language": "nl,en"})
+    try:
+        with urllib.request.urlopen(verzoek, timeout=30) as r:
+            return json.loads(r.read().decode("utf-8")) or []
+    except Exception as e:
+        print(f"    ! OpenStreetMap: {type(e).__name__}: {e}")
+        return None
+    finally:
+        time.sleep(1.1)             # hun regel: hooguit één vraag per seconde
+
+
 def openstreetmap(stadion: str, land: str | None) -> tuple[float, float] | None:
     """De stadionnaam bij OpenStreetMap, binnen het land van de competitie.
     Een sportterrein gaat voor op een straat of halte met dezelfde naam."""
     for naam in zoeknamen(stadion):
-        q = {"q": naam, "format": "jsonv2", "limit": 5}
-        if land:
-            q["countrycodes"] = land
-        verzoek = urllib.request.Request(
-            "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode(q),
-            headers={"User-Agent": UA, "Accept-Language": "nl,en"})
-        try:
-            with urllib.request.urlopen(verzoek, timeout=30) as r:
-                treffers = json.loads(r.read().decode("utf-8"))
-        except Exception as e:
-            print(f"    ! OpenStreetMap: {type(e).__name__}: {e}")
+        treffers = nominatim(naam, land, 5)
+        if treffers is None:
             return None
-        finally:
-            time.sleep(1.1)             # hun regel: hooguit één vraag per seconde
-        beste = next((t for t in treffers or [] if t.get("type") in OSM_SOORT), None)
+        beste = next((t for t in treffers if t.get("type") in OSM_SOORT), None)
         if beste:
             return float(beste["lat"]), float(beste["lon"])
     return None
+
+
+def adres_punt(adressen: list[str], land: str | None) -> tuple[float, float] | None:
+    """Het eerste adres (of de eerste plaats) dat OpenStreetMap kent. Een adres
+    is geen stadionnaam: elk soort antwoord telt."""
+    for adres in adressen:
+        treffers = nominatim(adres, land, 1)
+        if treffers is None:
+            return None
+        if treffers:
+            return float(treffers[0]["lat"]), float(treffers[0]["lon"])
+    return None
+
+
+def handmatige_plekken() -> dict[str, dict]:
+    """data/buurt_plekken.json: per Transfermarkt-nummer een stadion dat met de
+    hand is opgezocht, voor clubs die Wikidata en OpenStreetMap niet vinden."""
+    return {str(k): v for k, v in lees_json(HANDMATIG, {}).get("clubs", {}).items()
+            if isinstance(v, dict) and not str(k).startswith("_")}
+
+
+def is_handmatig(c: dict) -> bool:
+    return str(c.get("bron") or "").startswith("handmatig")
+
+
+def handmatig_toepassen(c: dict, h: dict, land: str | None) -> None:
+    """Zet de plek uit buurt_plekken.json in de cache. Een adres wordt één keer
+    opgezocht en onthouden; pas als het adres verandert, opnieuw."""
+    if h.get("stadion"):
+        c["stadion"] = h["stadion"]
+    c["bron"] = "handmatig" if h.get("zeker", True) else "handmatig-ongeveer"
+    c.pop("geprobeerd", None)
+    if h.get("lat") is not None and h.get("lon") is not None:
+        c.update(lat=float(h["lat"]), lon=float(h["lon"]))
+        return
+    adressen = h.get("adres") or []
+    adressen = [adressen] if isinstance(adressen, str) else list(adressen)
+    if not adressen:
+        return
+    if c.get("hand_adres") != adressen or not c.get("hand_punt"):
+        punt = adres_punt(adressen, h.get("land") or land)
+        if not punt:
+            for weg in ("lat", "lon"):
+                c.pop(weg, None)
+            print(f"    ? adres niet gevonden: {adressen[0]} ({c.get('naam')})")
+            return
+        c["hand_adres"], c["hand_punt"] = adressen, [round(punt[0], 5), round(punt[1], 5)]
+    c["lat"], c["lon"] = c["hand_punt"]
 
 
 def stadion_van_club(club_id: int) -> str | None:
@@ -392,11 +455,18 @@ def zoek_plekken(nodig: dict[int, dict], cache: dict, vandaag: date) -> None:
     """
     clubs = cache.setdefault("clubs", {})
     eigen = eigen_plekken()
+    hand = handmatige_plekken()
     open_ = {}
     for cid, info in nodig.items():
         c = clubs.setdefault(str(cid), {})
+        if str(cid) in hand:
+            for k in ("naam", "land"):
+                if info.get(k):
+                    c[k] = info[k]
+            handmatig_toepassen(c, hand[str(cid)], info.get("land"))
+            continue
         for k in ("naam", "stadion", "land"):
-            if info.get(k) and c.get("bron") != "handmatig":
+            if info.get(k) and not is_handmatig(c):
                 # Een andere stadionnaam dan vorige keer (verhuisd, of een
                 # nieuwe sponsor): dan ook opnieuw zoeken waar het ligt.
                 if k == "stadion" and c.get("stadion") and c["stadion"] != info[k]:
@@ -508,7 +578,7 @@ def clublijsten(cache: dict, jaar: int, opnieuw: bool, dump: bool) -> dict[int, 
         comps[code] = {"seizoen": jaar, "clubs": [c["tm"] for c in lijst]}
         for c in lijst:
             info = cache.setdefault("clubs", {}).setdefault(str(c["tm"]), {})
-            if info.get("bron") != "handmatig":
+            if not is_handmatig(info):
                 if info.get("stadion") and c.get("stadion") and info["stadion"] != c["stadion"]:
                     for weg in ("lat", "lon", "bron", "geprobeerd"):
                         info.pop(weg, None)
@@ -798,6 +868,49 @@ def zelftest() -> int:
     toets("wat Wikidata vond, vraagt Transfermarkt niet nog eens", gevraagd, [1, 4])
     toets("wat net geprobeerd is, wacht een maand", "lat" in k["3"] or "stadion" in k["3"], False)
     toets("niets gevonden: de datum staat erbij", k["4"].get("geprobeerd"), "2026-12-05")
+
+    print("\n── met de hand opgezocht (buurt_plekken.json) ──")
+    echt = {k: globals()[k] for k in ("handmatige_plekken", "nominatim", "wikidata")}
+    gevraagd = []
+    def nep_nominatim(tekst, land, aantal):
+        gevraagd.append((tekst, land))
+        return [{"lat": "52.1", "lon": "4.9", "type": "house"}] if tekst == "Laan 2, Dorp" else []
+    globals().update(
+        handmatige_plekken=lambda: {
+            "5": {"stadion": "Sportpark Vijf", "lat": 51.0, "lon": 4.0},
+            "6": {"adres": ["Straat 1, Nergens", "Laan 2, Dorp"], "land": "nl", "zeker": False},
+            "7": {"adres": "Onvindbaar"}},
+        nominatim=nep_nominatim,
+        wikidata=lambda namen: {})
+    try:
+        c = {"clubs": {"5": {"naam": "Vijf", "stadion": "Oud", "lat": 1.0, "lon": 1.0,
+                             "bron": "openstreetmap", "geprobeerd": "2026-12-01"}}}
+        nodig = {5: {"naam": "Vijf", "stadion": "Oud", "land": "nl"},
+                 6: {"naam": "Zes", "stadion": None, "land": "nl"},
+                 7: {"naam": "Zeven", "stadion": None, "land": "fr"}}
+        zoek_plekken(nodig, c, date(2026, 12, 5))
+        eerste = list(gevraagd)
+        zoek_plekken(nodig, c, date(2026, 12, 6))
+    finally:
+        globals().update(echt)
+    k = c["clubs"]
+    toets("coördinaten met de hand gaan voor op OpenStreetMap",
+          (k["5"]["stadion"], k["5"]["lat"], k["5"]["bron"], "geprobeerd" in k["5"]),
+          ("Sportpark Vijf", 51.0, "handmatig", False))
+    toets("het eerste adres dat OpenStreetMap kent, telt",
+          (k["6"]["lat"], k["6"]["lon"], k["6"]["bron"]), (52.1, 4.9, "handmatig-ongeveer"))
+    toets("een adres zoekt in het land van de club",
+          eerste[:3], [("Straat 1, Nergens", "nl"), ("Laan 2, Dorp", "nl"), ("Onvindbaar", "fr")])
+    toets("een gevonden adres wordt niet nog eens gevraagd, een onvindbaar wel",
+          gevraagd[len(eerste):], [("Onvindbaar", "fr")])
+    toets("een onvindbaar adres geeft geen plek", "lat" in k["7"], False)
+    data = uitvoer([{"id": 9, "h": 6, "a": 5, "c": "NLP", "d": "2026-12-20"}], {}, {6: "Zes", 5: "Vijf"},
+                   c, date(2026, 12, 5), date(2027, 2, 3))
+    toets("niet zeker: een ± in de app", data["stadions"]["6"]["zeker"], False)
+    toets("een naamloos stadion heet naar de club", data["stadions"]["6"]["naam"], "Stadion van Zes")
+    echte = handmatige_plekken()
+    toets("buurt_plekken.json is leesbaar en elke club heeft een plek of een adres",
+          [cid for cid, h in echte.items() if not (h.get("adres") or (h.get("lat") and h.get("lon")))], [])
 
     print("\n── afstand ──")
     eindhoven, venlo = (51.4417, 5.4674), (51.3711, 6.1836)
