@@ -77,6 +77,8 @@ Vanaf nu zet hij na het toevoegen en na de nachtronde alles zelf live.
 - **Thuis (wifi), dag en nacht:** `http://192.168.1.20:4000`, met het IP-adres
   van de Green. Zet de pagina als bladwijzer of op je beginscherm.
   `http://homeassistant.local:4000` werkt ook, maar niet op elk apparaat.
+  Hier voeg je ook wedstrijden toe: **Meer → Wedstrijd toevoegen**, of de **+**
+  op Home. De Green haalt daarna uitslag en opstelling op en zet alles live.
 - **Onderweg:** de live site werkt altijd, om te bladeren. Wil je onderweg ook
   wedstrijden toevoegen, gebruik dan Tailscale (zie hieronder).
 - Zet poort 4000 nooit open in je router. De server heeft geen wachtwoord.
@@ -95,8 +97,9 @@ Vanaf nu zet hij na het toevoegen en na de nachtronde alles zelf live.
 - **Bijwerken:** bij elke herstart van GroundHop haalt hij de nieuwste versie
   op, net als `GroundHop.bat` op de laptop. Tussendoor werkt hij zichzelf niet
   bij.
-- In **Meer** werken de knoppen om de sleutel te koppelen, iets nu live te zetten
-  of alle marktwaardes op te halen alleen op het apparaat waar de server draait.
-  Vanaf je telefoon werken ze dus niet. Dat hoeft ook niet: na het toevoegen en
-  na de nachtronde zet hij alles zelf live.
+- In **Meer** zie je of GroundHop gekoppeld is met GitHub en wanneer hij
+  laatst live zette. De sleutel vul je hier in, in het tabblad **Configuratie**.
+  Iets nu live zetten of alle marktwaardes in één keer ophalen kan vanaf je
+  telefoon niet. Dat hoeft ook niet: na het toevoegen en na de nachtronde zet hij
+  alles zelf live, en elke nacht haalt hij 400 marktwaardes op.
 - Een back-up van Home Assistant neemt GroundHop mee.

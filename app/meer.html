@@ -27,8 +27,9 @@
   stroke-linecap:round;}
 
 /* ── Live zetten ─────────────────────────────────────────────────────────
-   Alleen zichtbaar als server.py draait. Eén keer een sleutel plakken; daarna
-   gaat alles wat je toevoegt vanzelf naar de live site. */
+   Alleen zichtbaar als server.py draait. Eén keer een sleutel plakken (op de
+   Green: in Home Assistant); daarna gaat alles wat je toevoegt vanzelf naar
+   de live site. */
 .live{padding:4px 16px 14px; font-size:13px; color:var(--content-2);}
 .live ol{margin:6px 0 10px 18px;}
 .live li{margin:3px 0;}
@@ -66,16 +67,29 @@ async function api(pad, opties){
 }
 
 /* De kaart voor live zetten. Zonder server.py (de live site) antwoordt
-   /api/live niet, en dan verschijnt hij ook niet. */
+   /api/live niet, en dan verschijnt hij ook niet. De knoppen werken alleen op
+   het apparaat waar de server draait. Op de Green is dat nooit je telefoon:
+   daar staat de sleutel in Home Assistant, en zie je hier alleen hoe het ervoor
+   staat. */
 function liveKaart(info){
   if (!info) return '';
-  if (!info.lokaal) return `
-    <section class="card"><div class="card-head"><h2>Live zetten</h2></div>
-      <div class="live">Koppelen kan alleen op de laptop waar server.py draait.</div></section>`;
   const laatst = info.laatst;
   const status = !laatst ? '' : laatst.ok
     ? `Laatst live gezet: ${laatst.tijd}${laatst.status === 'al live' ? ' (er was niets nieuws)' : ''}.`
     : laatst.fout ? `Live zetten mislukte: ${esc(laatst.fout)}` : '';
+  if (!info.lokaal){
+    const tekst = !info.addon
+      ? 'Koppelen en live zetten kan alleen op de laptop zelf, waar GroundHop draait.'
+      : info.gekoppeld
+        ? `Gekoppeld met GitHub (${esc(info.repo)}). Na het toevoegen en na de nachtronde
+           zet GroundHop alles vanzelf live; Vercel is een minuut later bijgewerkt.`
+        : `Nog niet gekoppeld met GitHub. Vul de sleutel in bij GroundHop in Home Assistant
+           (tabblad Configuratie) en herstart de app. Daarna zet hij alles vanzelf live.`;
+    return `
+    <section class="card" id="live"><div class="card-head"><h2>Live zetten</h2></div>
+      <div class="live">${tekst}
+        ${info.addon && status ? `<div class="live-status">${status}</div>` : ''}</div></section>`;
+  }
   if (info.gekoppeld) return `
     <section class="card" id="live">
       <div class="card-head"><h2>Live zetten</h2><span class="kop-tel">gekoppeld</span></div>
@@ -119,8 +133,9 @@ async function toonLive(){
   toonMarktwaarde();
 }
 
-/* Marktwaarde in één keer ophalen, in plaats van 400 per nacht. Ook alleen
-   op de laptop: de live site heeft geen /api/marktwaarde. */
+/* Marktwaarde in één keer ophalen, in plaats van 400 per nacht. Alleen op
+   het apparaat waar de server draait (de laptop): de live site heeft geen
+   /api/marktwaarde, en op de Green is het nooit je telefoon. */
 const uren = n => {
   const min = Math.round(n * 5.2 / 60);   // ~4,5 s wachten + ophalen per speler
   return min < 90 ? `± ${Math.max(min, 1)} minuten` : `± ${Math.round(min / 60)} uur`;

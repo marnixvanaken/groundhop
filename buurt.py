@@ -2,7 +2,8 @@
 """
 In de buurt: welke wedstrijden de komende weken gespeeld worden, en waar.
 
-Draait op je laptop (elke nacht, of met de knop op het scherm In de buurt) en
+Draait op de server (de Green of de laptop; elke nacht, of met de knop op het
+scherm In de buurt) en
 schrijft data/in_de_buurt.json. Die gaat live zoals de rest van je data; de app
 rekent daarna op je telefoon zelf uit wat er binnen je straal valt. Zo werkt
 het scherm ook op de live site, waar je locatie wél mag worden opgevraagd (een
