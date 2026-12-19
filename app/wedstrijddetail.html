@@ -414,7 +414,7 @@ app.addEventListener('click', async e => {
   if (WEG !== w) return;          // intussen naar een ander duel gebladerd
   if (!res || res.error){
     w.fase = 'vraag';
-    w.tekst = res?.error || 'Verwijderen is niet gelukt. Draait server.py nog?';
+    w.tekst = res?.error || 'Verwijderen is niet gelukt. Draait GroundHop nog in Home Assistant?';
     toonBeheer(m);
     return;
   }
