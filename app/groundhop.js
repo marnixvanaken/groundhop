@@ -313,8 +313,8 @@ function ranglijst(rijen){
 
 function zonderData(bestand){
   return `<div class="card"><div class="note" style="border-top:0">Geen data gevonden.
-    Draai <code>python3 app/build_app_data.py</code> en open deze pagina via
-    <code>python3 server.py</code> op localhost:4000/app/${bestand}.</div></div>`;
+    GroundHop bouwt die bij het starten (<code>app/build_app_data.py</code>). Herstart
+    GroundHop en open ${bestand} daarna opnieuw.</div></div>`;
 }
 
 /* Diakrieten weg en alleen letters en cijfers, zodat 'munchen' München vindt

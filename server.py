@@ -244,7 +244,7 @@ def haal_buurt() -> bool:
 
 
 def buurt_verouderd(uren: float = 36) -> bool:
-    """Is het overzicht er niet, of ouder dan `uren`? Dan stond de laptop
+    """Is het overzicht er niet, of ouder dan `uren`? Dan stond de server
     vannacht uit, en haalt het starten het alsnog op."""
     import buurt
     opgehaald = buurt.lees_json(buurt.UITVOER, {}).get("opgehaald")
@@ -432,7 +432,7 @@ class Handler(SimpleHTTPRequestHandler):
         # Koppelen en live zetten mag alleen vanaf deze computer zelf: de server
         # luistert op het hele netwerk.
         if path.startswith("/api/live/") and self.client_address[0] not in ("127.0.0.1", "::1"):
-            self.send_json({"error": "Alleen vanaf je eigen laptop."}, 403)
+            self.send_json({"error": "Alleen op het apparaat waar GroundHop draait."}, 403)
             return
 
         if path == "/api/live/koppel":
@@ -725,7 +725,9 @@ class Handler(SimpleHTTPRequestHandler):
             import publiceer
             self.send_json({"gekoppeld": publiceer.gekoppeld(), "repo": publiceer.repo(),
                             "laatst": _sync_status.get("live"),
-                            "lokaal": self.client_address[0] in ("127.0.0.1", "::1")})
+                            "lokaal": self.client_address[0] in ("127.0.0.1", "::1"),
+                            # Op de Green staat de sleutel in Home Assistant.
+                            "addon": bool(os.environ.get("GROUNDHOP_ADDON"))})
 
         elif path == "/api/marktwaarde":
             try:
@@ -813,10 +815,14 @@ class Server(ThreadingHTTPServer):
 if __name__ == "__main__":
     DATA_DIR.mkdir(exist_ok=True)
     server = Server(("", PORT), Handler)
-    print(f"\n  ⚽ Match Tracker Server")
+    print(f"\n  ⚽ GroundHop-server")
     print(f"  ─────────────────────────────────")
-    print(f"  Open: http://localhost:{PORT}")
-    print(f"  Ctrl+C om te stoppen\n")
+    # Op de Green zei opstarten.py al waar je de app opent, en daar is geen
+    # venster om Ctrl+C in te drukken.
+    if not os.environ.get("GROUNDHOP_ADDON"):
+        print(f"  Open: http://localhost:{PORT}")
+        print(f"  Ctrl+C om te stoppen")
+    print()
     # Staat er nog iets in de selectie dat nooit is opgehaald (toegevoegd vlak
     # voor afsluiten, of tijdens een lopende ronde), dan nu alsnog.
     try:
@@ -826,7 +832,7 @@ if __name__ == "__main__":
     if wachtend:
         print(f"  … {wachtend} wedstrijd(en) in je selectie nog niet opgehaald — nu ophalen\n")
         threading.Thread(target=run_sync, daemon=True).start()
-    # Stond de laptop vannacht uit, dan het overzicht van In de buurt alsnog;
+    # Stond de server vannacht uit, dan het overzicht van In de buurt alsnog;
     # een minuut later, zodat het starten zelf er niet op wacht.
     try:
         if buurt_verouderd():

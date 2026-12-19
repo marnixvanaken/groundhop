@@ -18,7 +18,7 @@
 /* Alleen wat dit scherm zelf nodig heeft; de rest staat in groundhop.css.
 
    Welke wedstrijden er de komende weken bij jou in de buurt gespeeld worden.
-   De laptop haalt de speelschema's op (buurt.py); dit scherm rekent op je
+   De server haalt de speelschema's op (buurt.py); dit scherm rekent op je
    telefoon zelf uit wat binnen je straal valt. Je locatie verlaat het
    apparaat dus niet.
 
@@ -259,7 +259,7 @@ function tekenVanaf(){
     if (locatie === 'zoekt') sub = 'Locatie bepalen…';
     else if (locatie === 'geweigerd') sub = 'Geen toestemming voor je locatie. Kies hieronder een stadion, of sta het toe in je instellingen.';
     else if (locatie === 'mislukt' && !S.plek) sub = GPS_KAN ? 'Je locatie lukte niet. Probeer het opnieuw of kies een stadion.'
-      : 'Je locatie kan alleen op de live site of op localhost. Kies een stadion.';
+      : 'Je locatie werkt alleen via https, zoals op de live site. Kies hier een stadion.';
     else if (S.plek){
       const d = dichtbij(S.plek);
       sub = d ? `${km(d.a)} van ${esc(d.naam)}` : 'Bepaald';
@@ -381,9 +381,10 @@ function tekenLijst(){
     </section>`).join('');
 }
 
-/* ── De laptop ───────────────────────────────────────────────────────────
-   Met server.py op je laptop kun je het overzicht hier verversen. Op de live
-   site antwoordt /api/buurt niet, en zegt dit stuk alleen hoe oud het is. */
+/* ── De server ───────────────────────────────────────────────────────────
+   Met server.py (op je Green of je laptop) kun je het overzicht hier
+   verversen. Op de live site antwoordt /api/buurt niet, en zegt dit stuk alleen
+   hoe oud het is. */
 async function api(pad, opties){
   try { const r = await fetch(pad, opties); return r.ok ? await r.json() : null; }
   catch { return null; }
@@ -402,7 +403,7 @@ function herkomst(server){
         <div class="voortgang">
           ${v.totaal ? meter(v.klaar, v.totaal) : ''}
           <div class="voortgang-tekst">${STAP[v.stap] || 'Bezig'}${v.totaal ? `: ${v.klaar} van ${v.totaal}` : ''}.
-            Laat GroundHop open; het scherm ververst zichzelf als het klaar is.</div>
+            Dit scherm ververst zichzelf als het klaar is; sluit je het, dan gaat het ophalen gewoon door.</div>
         </div></section>`;
     clearTimeout(herkomst.t);
     herkomst.t = setTimeout(async () => {
@@ -417,7 +418,7 @@ function herkomst(server){
   el.innerHTML = `
     <section class="card"><div class="note" style="border-top:0">
       ${opgehaald ? `Speelschema's van ${wanneer}${oud > 3 ? ` — ${Math.floor(oud)} dagen oud` : ''}. ` : ''}
-      Je laptop ververst ze elke nacht.${B?.zonder_plek ? ` ${B.zonder_plek} wedstrijden staan er niet bij: van hun stadion is de plek onbekend.` : ''}
+      GroundHop ververst ze elke nacht.${B?.zonder_plek ? ` ${B.zonder_plek} wedstrijden staan er niet bij: van hun stadion is de plek onbekend.` : ''}
       Afstanden zijn hemelsbreed; ± betekent dat de plek van het stadion niet precies bekend is.
       Een tik opent de wedstrijd op Transfermarkt.
       ${server?.fout ? `<br>${esc(server.fout)}` : ''}
@@ -431,9 +432,9 @@ function zonderOverzicht(server){
     <section class="card">
       <div class="card-head"><h2>Nog geen speelschema's</h2></div>
       <div class="leeg">
-        Je laptop haalt de speelschema's op van de clubs in Nederland, België, Duitsland en
+        GroundHop haalt de speelschema's op van de clubs in Nederland, België, Duitsland en
         Frankrijk, en zet ze live. Dat gebeurt elke nacht en bij het starten van GroundHop.
-        ${server ? '' : 'Start GroundHop op je laptop; daarna staan ze hier.'}
+        ${server ? '' : 'Na de volgende nachtronde staan ze hier.'}
         ${server && !server.bezig ? `<div><button class="knop-klein" type="button" id="ververs">Nu ophalen (± 15 min)</button></div>` : ''}
       </div>
     </section>

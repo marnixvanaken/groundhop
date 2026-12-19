@@ -6,7 +6,8 @@ gezien wedstrijden) live: rechtstreeks op GitHub, zonder git.
 Vercel bouwt de site opnieuw bij elke commit op main. Pushen vanaf de laptop
 liep vast op inloggen, en uploaden via de website is een handeling die je
 vergeet. Deze module doet het met de GitHub-API en een sleutel (een
-fine-grained personal access token) die je één keer koppelt in de app.
+fine-grained personal access token) die je één keer koppelt in de app, of op
+de Green invult bij GroundHop in Home Assistant (GROUNDHOP_GITHUB_TOKEN).
 
 De sleutel staat in ~/.groundhop/github_token, buiten de projectmap: server.py
 serveert elk bestand uit die map aan je hele netwerk, en daar hoort een sleutel
@@ -49,6 +50,8 @@ BESTANDEN = ["data/dashboard_data.json", "data/collecties_ids.json",
              "data/in_de_buurt.json", "data/buurt_stadions.json"]
 TAK = "main"
 API = "https://api.github.com"
+# Voor de commit op GitHub: waar de data vandaan kwam.
+WAAR = "Home Assistant" if os.environ.get("GROUNDHOP_ADDON") else "laptop"
 
 
 def repo() -> str:
@@ -95,7 +98,9 @@ def _vraag(methode: str, pad: str, token: str, data: dict | None = None) -> dict
     except urllib.error.HTTPError as e:
         tekst = e.read().decode("utf-8", "replace")[:300]
         if e.code == 401:
-            raise Fout("GitHub kent deze sleutel niet (meer). Koppel opnieuw in Meer.")
+            raise Fout("GitHub kent deze sleutel niet (meer). " + (
+                "Vul een nieuwe in bij GroundHop in Home Assistant (tabblad Configuratie)."
+                if os.environ.get("GROUNDHOP_GITHUB_TOKEN") else "Koppel opnieuw in Meer."))
         if e.code in (403, 404):
             raise Fout("Deze sleutel mag niet schrijven in "
                        f"{repo()}. Geef hem bij 'Contents' het recht 'Read and write'.")
@@ -169,7 +174,7 @@ def publiceer(paden: list[str] | None = None) -> dict:
         boom = _vraag("POST", f"/repos/{r}/git/trees", token,
                       {"base_tree": basis, "tree": boomdelen})["sha"]
         commit = _vraag("POST", f"/repos/{r}/git/commits", token, {
-            "message": f"Data bijgewerkt vanaf laptop ({datetime.now():%d-%m-%Y %H:%M})",
+            "message": f"Data bijgewerkt vanaf {WAAR} ({datetime.now():%d-%m-%Y %H:%M})",
             "tree": boom, "parents": [kop]})["sha"]
         try:
             _vraag("PATCH", f"/repos/{r}/git/refs/heads/{TAK}", token, {"sha": commit})

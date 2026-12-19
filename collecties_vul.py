@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Houdt de albums bij met gegevens van Transfermarkt. Draait op je laptop: bij
+Houdt de albums bij met gegevens van Transfermarkt. Draait op de server (de
+Green of de laptop): bij
 het starten van GroundHop en na elke sync. Doet alleen iets als er iets
 ontbreekt of verouderd is.
 

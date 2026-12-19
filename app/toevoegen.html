@@ -62,7 +62,7 @@
 .bol.leeg{border:1.5px solid var(--content-2); opacity:0.5;}
 .bol.aan{background:var(--content); color:var(--card);}
 .bol.mijn{background:var(--accent-soft); color:var(--accent);}
-/* Op de laptop kun je een duel uit je verzameling ook weer wegtikken. */
+/* Met de server (de Green of de laptop) kun je een duel uit je verzameling ook weer wegtikken. */
 .bol.weg{background:var(--destructive-soft); color:var(--destructive);}
 
 /* ── Demo-schakelaar ───────────────────────────────────────────────────── */
@@ -580,7 +580,7 @@ async function volgOphalen(){
   if (s?.error) melding(`Ophalen stopte: ${s.error}`, true);
   else if (s?.live?.ok) melding('Klaar, en live gezet. Op Home zie je wat er nieuw is; de site volgt over een minuut.', true);
   else if (s?.live?.gekoppeld) melding(`Klaar, maar live zetten lukte niet: ${s.live.fout}`, true);
-  else melding('Klaar: op Home zie je wat er nieuw is. Vul de GitHub-sleutel in bij GroundHop in Home Assistant om het ook live te zetten.', true);
+  else melding('Klaar: op Home zie je wat er nieuw is. Live zetten kan nog niet: er is geen GitHub-sleutel. In Meer staat waar je hem invult.', true);
 }
 
 async function start(){
