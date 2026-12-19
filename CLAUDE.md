@@ -44,7 +44,10 @@ staan in kolommen. Alles zit in één laag onderin `app/groundhop.css` en in
 Home Assistant (de Green van de gebruiker), met de nachtronde van `server.py`. De
 repo is via `repository.yaml` als add-on-repository toe te voegen. Bij elke start
 haalt `run.sh` de nieuwste versie op en start het `opstarten.py`, net als
-`GroundHop.bat`. Draait GroundHop op de Green, dan werkt een herstart van de
-add-on hem bij. De uitleg voor de gebruiker staat in `DOCS.md`.
+`GroundHop.bat`. Draait GroundHop op de Green, dan werkt hij zichzelf bij:
+`zelf_bijwerken` in `server.py` kijkt elk uur of er nieuwe code op main staat
+(data telt niet) en stopt de server dan met code 75 zodra er niets loopt;
+`opstarten.py` begint dan opnieuw. Een herstart van de add-on werkt hem meteen
+bij. De uitleg voor de gebruiker staat in `DOCS.md`.
 
-- Test: `python3 test/homeassistant.test.py`.
+- Test: `python3 test/homeassistant.test.py` en `python3 test/zelf_bijwerken.test.py`.
