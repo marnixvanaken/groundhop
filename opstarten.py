@@ -20,6 +20,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 import urllib.error
 import urllib.request
 import webbrowser
@@ -30,6 +31,11 @@ ADRES = "http://localhost:4000"
 # In de add-on van Home Assistant (homeassistant/groundhop/run.sh) is er geen
 # scherm en geen browser: daar open je de app op je telefoon of laptop.
 ADDON = bool(os.environ.get("GROUNDHOP_ADDON"))
+# Met deze code stopt server.py als er op GitHub een nieuwe versie staat (zie
+# zelf_bijwerken in server.py); dan begint dit script weer van voren af aan.
+HERSTART = 75
+# Wanneer de server laatst opnieuw startte voor een nieuwe versie, en vanaf welke.
+STAND = Path.home() / ".groundhop" / "zelf_bijwerken.json"
 
 
 def draait_al() -> bool:
@@ -45,9 +51,12 @@ def draait_al() -> bool:
         return False
 
 
-def git(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["git", *args], capture_output=True, text=True,
-                          encoding="utf-8", errors="replace")
+def git(*args: str, timeout: float | None = None) -> subprocess.CompletedProcess:
+    # Zonder terminal kan git niet om een wachtwoord vragen; laat hem dan
+    # meteen stoppen in plaats van te wachten.
+    return subprocess.run(["git", *args], capture_output=True, text=True, cwd=MAP,
+                          encoding="utf-8", errors="replace", timeout=timeout,
+                          env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
 
 
 def vingerafdruk() -> str:
@@ -67,11 +76,21 @@ def bijwerken() -> bool:
     # het eerst verschijnt, staat hier nog als nieuw, en dan weigert git pull
     # ("would be overwritten"). Even opzij, en daarna de eigen versie terug:
     # die van deze laptop is de nieuwste.
+    # Op de Green geldt dat voor alle data: alles op GitHub komt van hier. Laat
+    # je die aan git stash over, dan kan hij bij eigen, nog niet live gezette
+    # data conflictregels in de JSON zetten.
     opzij = []
     for f in publiceer.BESTANDEN:
         pad = MAP / f
-        if pad.exists() and git("ls-files", "--error-unmatch", f).returncode != 0:
+        if not pad.exists():
+            continue
+        nieuw = git("ls-files", "--error-unmatch", f).returncode != 0
+        gewijzigd = (ADDON and not nieuw
+                     and git("diff", "--quiet", "HEAD", "--", f).returncode != 0)
+        if nieuw or gewijzigd:
             pad.replace(pad.with_name(pad.name + ".lokaal"))
+            if gewijzigd:
+                git("checkout", "HEAD", "--", f)
             opzij.append(pad)
     try:
         # --autostash zet je eigen, nog niet gepubliceerde data even opzij en
@@ -87,6 +106,55 @@ def bijwerken() -> bool:
         return False
     print("  ✓ Nieuwste versie")
     return vingerafdruk() != voor
+
+
+def nieuwe_code() -> str | None:
+    """Staat er op GitHub een nieuwe versie van de code? Geeft dan die commit,
+    anders None.
+
+    Alleen nieuwe data telt niet: publiceer.py zet die zelf op GitHub, dus die
+    staat hier al. Dit haalt alleen op (git fetch) en verandert niets aan de
+    bestanden; bijwerken() doet dat bij het starten.
+    """
+    import publiceer
+    if not shutil.which("git"):
+        return None
+    try:
+        if git("fetch", "-q", timeout=300).returncode != 0:
+            return None  # geen internet of GitHub hapert: het volgende uur weer
+    except subprocess.TimeoutExpired:
+        return None
+    head = git("rev-parse", "HEAD").stdout.strip()
+    doel = git("rev-parse", "@{u}").stdout.strip()
+    if not head or not doel or head == doel:
+        return None
+    # Kan git pull --ff-only er niet komen, dan helpt opnieuw starten niet.
+    if git("merge-base", "--is-ancestor", head, doel).returncode != 0:
+        return None
+    r = git("diff", "--name-only", head, doel)
+    if r.returncode != 0:
+        return None
+    code = [f for f in r.stdout.splitlines() if f and f not in publiceer.BESTANDEN]
+    return doel if code else None
+
+
+def mag_herstarten(head: str, nu: float | None = None) -> bool:
+    """Niet opnieuw starten als dat vanaf deze versie al eens gebeurde en het
+    bijwerken toen niet lukte: dan zou de server elk uur herstarten. Na een
+    dag mag het weer."""
+    import json
+    try:
+        stand = json.loads(STAND.read_text("utf-8"))
+    except (OSError, ValueError):
+        return True
+    nu = time.time() if nu is None else nu
+    return not (stand.get("van") == head and nu - stand.get("tijd", 0) < 24 * 3600)
+
+
+def noteer_herstart(head: str, doel: str):
+    import json
+    STAND.parent.mkdir(parents=True, exist_ok=True)
+    STAND.write_text(json.dumps({"van": head, "naar": doel, "tijd": time.time()}), "utf-8")
 
 
 def installeren():
@@ -170,9 +238,16 @@ def main() -> int:
     print()
     wakker_houden()
     try:
-        return subprocess.run([sys.executable, "server.py"]).returncode
+        code = subprocess.run([sys.executable, "server.py"]).returncode
     except KeyboardInterrupt:
         return 0
+    if code == HERSTART:
+        # Van voren af aan, met de nieuwe versie van dit script: bijwerken,
+        # installeren, albums, app-data en de server.
+        print("  ↻ Nieuwe versie op GitHub — GroundHop start opnieuw")
+        sys.stdout.flush()
+        os.execv(sys.executable, [sys.executable, str(MAP / "opstarten.py")])
+    return code
 
 
 if __name__ == "__main__":

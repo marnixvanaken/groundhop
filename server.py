@@ -47,10 +47,17 @@ def daily_scheduler():
         wait_secs = (midnight - now).total_seconds()
         time.sleep(wait_secs)
         print("  [scheduler] Dagelijkse sync gestart (00:00)")
-        run_sync()
-        nachtelijke_marktwaarde()
-        haal_buurt()
+        # Tussen de stappen zijn de sloten even vrij; zelf bijwerken moet de
+        # hele ronde afwachten.
+        _nacht["bezig"] = True
+        try:
+            run_sync()
+            nachtelijke_marktwaarde()
+            haal_buurt()
+        finally:
+            _nacht["bezig"] = False
 
+_nacht = {"bezig": False}
 threading.Thread(target=daily_scheduler, daemon=True).start()
 
 def tm_selectie():
@@ -802,7 +809,95 @@ class Handler(SimpleHTTPRequestHandler):
                 self.end_headers()
 
 
+# ── Zelf bijwerken (alleen op de Green) ─────────────────────────────────────
+# Op de laptop haalt GroundHop.bat bij elke start de nieuwste versie op. De
+# Green start bijna nooit opnieuw, dus kijkt de server daar zelf elk uur of er
+# nieuwe code op GitHub staat (nieuwe data telt niet). Zo ja, en loopt er
+# niets, dan stopt hij met code HERSTART en begint opstarten.py van voren af
+# aan: bijwerken, app-data bouwen, server starten.
+_verzoeken = {"bezig": 0}
+_verzoeken_slot = threading.Lock()
+_herstart = threading.Event()
+BIJWERKEN_EERSTE = float(os.environ.get("GROUNDHOP_BIJWERKEN_EERSTE", 15 * 60))
+BIJWERKEN_ELK = float(os.environ.get("GROUNDHOP_BIJWERKEN_ELK", 60 * 60))
+
+
+def rond_middernacht(nu=None) -> bool:
+    """Vlak voor 00:00 niet: de nachtronde zou net tussen kijken en stoppen in
+    kunnen vallen, en dan sloeg hij een nacht over."""
+    import datetime
+    nu = nu or datetime.datetime.now()
+    minuut = nu.hour * 60 + nu.minute
+    return minuut >= 23 * 60 + 50 or minuut < 10
+
+
+def klaar_om_te_stoppen() -> bool:
+    """Loopt er niets: geen nachtronde, geen ophalen na het toevoegen, geen In
+    de buurt, geen marktwaardes en geen verzoek? Dan blijven de sloten vast,
+    zodat er na het kijken niets meer begint. Wat er daarna nog wordt
+    toegevoegd, staat in de selectie en haalt de nieuwe server op."""
+    vast = []
+    for slot in (_sync_slot, _buurt_slot):
+        if not slot.acquire(blocking=False):
+            break
+        vast.append(slot)
+    else:
+        if not (_nacht["bezig"] or _sync_status["running"] or _buurt["bezig"]
+                or _mv_alles["bezig"] or _verzoeken["bezig"] or rond_middernacht()):
+            _herstart.set()
+            return True
+    for slot in vast:
+        slot.release()
+    return False
+
+
+def zelf_bijwerken(server):
+    import opstarten
+    time.sleep(BIJWERKEN_EERSTE)
+    gemeld = None
+    while True:
+        wacht = BIJWERKEN_ELK
+        try:
+            doel = opstarten.nieuwe_code()
+            head = opstarten.git("rev-parse", "HEAD").stdout.strip()
+            # Elke keer dat GroundHop data live zet, staat er een andere commit
+            # op GitHub; meld daarom per soort, niet per commit.
+            if not doel:
+                gemeld = None
+            elif not opstarten.mag_herstarten(head):
+                if gemeld != "mislukt":
+                    print("  ! Er staat een nieuwe versie op GitHub, maar bijwerken lukte"
+                          " daarnet niet. Morgen probeer ik het weer; een herstart van"
+                          " GroundHop kan ook.")
+                    gemeld = "mislukt"
+            else:
+                if klaar_om_te_stoppen():
+                    print("\n  ↻ Nieuwe versie op GitHub — de server stopt en start opnieuw")
+                    # Eerst noteren: na shutdown() is het proces zo weg.
+                    opstarten.noteer_herstart(head, doel)
+                    server.shutdown()
+                    return
+                if gemeld != "bezig":
+                    print("  … Nieuwe versie op GitHub; GroundHop start opnieuw zodra"
+                          " hij klaar is met wat hij nu doet")
+                    gemeld = "bezig"
+                wacht = min(5 * 60, BIJWERKEN_ELK)
+        except Exception as e:
+            print(f"  ! Kijken naar een nieuwe versie lukte niet: {e}")
+        time.sleep(wacht)
+
+
 class Server(ThreadingHTTPServer):
+    def process_request_thread(self, request, client_address):
+        """Telt de lopende verzoeken: zelf bijwerken wacht tot ze klaar zijn."""
+        with _verzoeken_slot:
+            _verzoeken["bezig"] += 1
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            with _verzoeken_slot:
+                _verzoeken["bezig"] -= 1
+
     def handle_error(self, request, client_address):
         """Een browser die de verbinding verbreekt voordat het antwoord er is
         (je wisselt van scherm terwijl live zetten nog loopt) is geen fout van
@@ -842,7 +937,13 @@ if __name__ == "__main__":
             klok.start()
     except Exception:
         pass
+    if os.environ.get("GROUNDHOP_ADDON"):
+        threading.Thread(target=zelf_bijwerken, args=(server,), daemon=True).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         print("\n  Server gestopt.")
+    if _herstart.is_set():
+        server.server_close()
+        import opstarten
+        sys.exit(opstarten.HERSTART)
