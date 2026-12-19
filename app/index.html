@@ -38,6 +38,9 @@
 .laatste-crests .result small{display:block; font-family:var(--ui); font-size:12px; font-weight:500;
   letter-spacing:0; color:var(--content-2); margin-top:3px;}
 .laatste-uitslag{display:inline-block;}
+/* Volgende duel: dezelfde kaart, met het tijdstip waar de uitslag staat. */
+.volgende-leeg{padding:6px 16px 14px; font-size:13px; color:var(--content-2);}
+.volgende-leeg a{color:var(--accent); font-weight:600; text-decoration:none;}
 .laatste .teams{font-size:17px; font-weight:600; line-height:1.25; margin-top:10px;}
 .laatste .duel-meta{margin-top:2px;}
 
@@ -153,8 +156,9 @@
 
 /* ── Desktop: het dashboard ──────────────────────────────────────────────
    Op een breed scherm staat Home niet als stapel maar als dashboard dat het
-   scherm vult: bovenaan je verzameling in één strook, daaronder het laatste
-   duel, de seizoensreeks over twee kolommen, en de lijsten. Elke kaart rekt
+   scherm vult: bovenaan je verzameling in één strook, daaronder links het
+   volgende en het laatste duel, de seizoensreeks over twee kolommen, en de
+   lijsten. Elke kaart rekt
    tot de onderkant van zijn vak; Vaakst gezien en Recent tonen dan meer, in
    een eigen schuifvak. Is het scherm niet hoog genoeg, dan schuift de pagina
    gewoon. Twee kolommen tot 1280 pixels, drie tot 1760, daarboven vier. */
@@ -169,15 +173,17 @@
     display:grid; align-items:stretch; align-content:stretch; justify-items:stretch;
     grid-template-columns:repeat(2, minmax(0, 1fr));
     grid-template-areas:
-      "kpi     kpi"
-      "laatste reeks"
-      "laatste vaakst"
-      "coll    recent"
-      "records recent";
+      "kpi      kpi"
+      "volgende reeks"
+      "laatste  reeks"
+      "laatste  vaakst"
+      "coll     recent"
+      "records  recent";
     grid-template-rows:min-content;
   }
   #app > *{width:auto;}
   .d-kpi{grid-area:kpi;} .d-laatste{grid-area:laatste;} .d-reeks{grid-area:reeks;}
+  .d-volgende{grid-area:volgende;}
   .d-coll{grid-area:coll;} .d-vaakst{grid-area:vaakst;} .d-records{grid-area:records;}
   .d-recent{grid-area:recent;}
 
@@ -211,20 +217,20 @@
   #app{
     grid-template-columns:minmax(0, 1.1fr) repeat(2, minmax(0, 1fr));
     grid-template-areas:
-      "kpi     kpi     kpi"
-      "laatste reeks   reeks"
-      "laatste vaakst  recent"
-      "coll    records recent";
+      "kpi      kpi     kpi"
+      "volgende reeks   reeks"
+      "laatste  vaakst  recent"
+      "coll     records recent";
   }
 }
 @media (min-width:1760px) and (min-height:500px){
   #app{
     grid-template-columns:minmax(0, 1.1fr) repeat(3, minmax(0, 1fr));
     grid-template-areas:
-      "kpi     kpi     kpi     kpi"
-      "laatste reeks   reeks   recent"
-      "laatste vaakst  coll    recent"
-      "laatste vaakst  records recent";
+      "kpi      kpi     kpi     kpi"
+      "volgende reeks   reeks   recent"
+      "laatste  vaakst  coll    recent"
+      "laatste  vaakst  records recent";
   }
   /* Hier staan Collecties en Records onder elkaar naast Vaakst gezien: drie
      albums, zodat het geheel op een scherm van 1080 pixels past. */
@@ -358,6 +364,35 @@ function laatste(){
     ${zinnen.length ? `<div class="nieuw-kop">Nieuw voor jou</div>
       ${zinnen.slice(0, 3).map(x => Nieuwtjes.rij(x)).join('')}` : ''}
     <a class="meer-knop" href="${wedstrijdHref(m.id)}">Alles over dit duel</a>
+  </section>`;
+}
+
+/* Het volgende duel uit je selectie. Zonder plannen: waar dat kan. */
+function volgende(){
+  const lijst = gepland(), g = lijst[0];
+  if (!g) return `
+  <section class="card d-volgende" id="volgende">
+    <div class="card-head"><h2>Volgende duel</h2></div>
+    <div class="volgende-leeg">Nog niets gepland. Plan een duel met <b>Ik ga</b> in
+      <a href="buurt.html">In de buurt</a>, of via <a href="toevoegen.html">Wedstrijd toevoegen</a>.</div>
+  </section>`;
+  const d = new Date(g.date + 'T12:00:00');
+  const drie = [
+    g.st ? `<div><span class="l">Stadion</span><span class="w">${esc(g.st)}</span>
+       ${g.n == null ? '' : `<span class="s">${g.n ? `${g.n + 1}e bezoek` : 'nieuwe ground'}</span>`}</div>` : '',
+    g.comp ? `<div><span class="l">Competitie</span><span class="w">${esc(comp(g.comp))}</span></div>` : '',
+  ].filter(Boolean);
+  return `
+  <section class="card d-volgende" id="volgende">
+    <div class="card-head"><h2>Volgende duel</h2><h2 class="wanneer">${overHoeLang(g.date)}</h2></div>
+    <a class="laatste" href="${tmDuel(g.id)}" target="_blank" rel="noopener">
+      <div class="laatste-crests">${logo(g.h.crest, g.h.naam)}${logo(g.a.crest, g.a.naam)}
+        <span class="result"><span class="laatste-uitslag">${g.t || '–'}</span></span></div>
+      <div class="teams">${esc(g.h.naam)} – ${esc(g.a.naam)}</div>
+      <div class="duel-meta">${DAG[d.getDay()]} ${d.getDate()} ${MND[d.getMonth()]} ${d.getFullYear()}</div>
+    </a>
+    ${drie.length ? `<div class="drietal">${drie.join('')}</div>` : ''}
+    <a class="meer-knop" href="duels.html#gepland">${lijst.length > 1 ? `Alle ${lijst.length} geplande duels` : 'Naar Duels'}</a>
   </section>`;
 }
 
@@ -608,7 +643,7 @@ function recent(){
 
 function render(){
   const keuze = document.querySelector('#vaakst [aria-pressed="true"]')?.dataset.top || 'clubs';
-  app.innerHTML = verzameling() + laatste() + collecties() + reeks() + vaakst(keuze) + records() + recent();
+  app.innerHTML = verzameling() + volgende() + laatste() + collecties() + reeks() + vaakst(keuze) + records() + recent();
 }
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-top]');

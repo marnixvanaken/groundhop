@@ -79,6 +79,9 @@ Vanaf nu zet hij na het toevoegen en na de nachtronde alles zelf live.
   `http://homeassistant.local:4000` werkt ook, maar niet op elk apparaat.
   Hier voeg je ook wedstrijden toe: **Meer → Wedstrijd toevoegen**, of de **+**
   op Home. De Green haalt daarna uitslag en opstelling op en zet alles live.
+  Een duel waar je nog heen gaat, plan je met **Ik ga** in **In de buurt**. Het
+  staat dan op Home (Volgende duel) en bovenaan in Duels, en komt binnen zodra
+  het gespeeld is.
 - **Onderweg:** de live site werkt altijd, om te bladeren. Wil je onderweg ook
   wedstrijden toevoegen, gebruik dan Tailscale (zie hieronder).
 - Zet poort 4000 nooit open in je router. De server heeft geen wachtwoord.

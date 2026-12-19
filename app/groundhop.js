@@ -141,6 +141,47 @@ function alsDuel(m){
 }
 const duelLink = m => duel(alsDuel(m), {attrs: ` href="${wedstrijdHref(m.id)}"`});
 
+/* ── Gepland ──────────────────────────────────────────────────────────────
+   De duels in je selectie die nog gespeeld moeten worden (APP.gepland, van
+   build_app_data.py), het eerste bovenaan. Een duel van gisteren, of een dat
+   al opgehaald is, valt weg: dat staat dan bij je gespeelde duels. Een tik
+   opent het duel op Transfermarkt; hier heeft het nog geen eigen pagina. */
+const tmDuel = id => `https://www.transfermarkt.nl/spielbericht/index/spielbericht/${id}`;
+function isoVandaag(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function gepland(){
+  const vandaag = isoVandaag();
+  return (window.APP?.gepland || []).filter(g => g.date >= vandaag && !wedstrijd(g.id));
+}
+/* 'vandaag', 'morgen', 'over 5 dagen'. */
+function overHoeLang(iso){
+  const dagen = Math.round((new Date(iso + 'T12:00:00') - new Date(isoVandaag() + 'T12:00:00')) / 864e5);
+  return dagen <= 0 ? 'vandaag' : dagen === 1 ? 'morgen' : dagen === 2 ? 'overmorgen' : `over ${dagen} dagen`;
+}
+/* Nog nooit geweest, of al zo vaak: dezelfde woorden als In de buurt. */
+function grondTag(n){
+  if (n == null) return '';
+  return n ? `<span class="tag-gezien">✓ ${n}×</span>` : '<span class="tag-nieuw">nieuw</span>';
+}
+function geplandRij(g){
+  const d = new Date(g.date + 'T12:00:00');
+  const wanneer = [`${DAG[d.getDay()].slice(0, 2)} ${d.getDate()} ${KORT[d.getMonth()]}`, g.t,
+                   g.comp && `${compLogo(g.logo, g.donker)}${esc(comp(g.comp))}`].filter(Boolean).join(' · ');
+  return `
+    <a class="duel" href="${tmDuel(g.id)}" target="_blank" rel="noopener">
+      <span class="duel-crests">${logo(g.h.crest, g.h.naam, true)}${logo(g.a.crest, g.a.naam, true)}</span>
+      <span class="duel-main">
+        <span class="duel-teams">${esc(g.h.naam)} – ${esc(g.a.naam)}</span>
+        <span class="duel-meta">${wanneer}</span>
+        ${g.st ? `<span class="duel-meta">${esc(g.st)}</span>` : ''}
+      </span>
+      <span class="gepland-rechts">${grondTag(g.n)}</span>
+      <span class="chev" aria-hidden="true">›</span>
+    </a>`;
+}
+
 /* Een chiprij die niet op één regel past, schuift. Na opnieuw tekenen staat
    hij weer waar hij stond (vorige), met de gekozen chip in beeld; een
    vervaagde rand wijst aan aan welke kant er nog meer staat. */

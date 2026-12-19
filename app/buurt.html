@@ -77,6 +77,24 @@
   background:var(--card-sunken); border-radius:6px; padding:1px 6px;}
 
 .leeg{padding:14px 16px; font-size:13px; color:var(--content-2);}
+
+/* Ik ga: thuis, met de server, zet een tik het duel in je selectie. De rij
+   blijft een link naar Transfermarkt: een lege link over de hele rij, met de
+   knop erboven onder de tekst. Een knop in een link mag niet, en naast de
+   rij is op een smalle telefoon geen plek. */
+.met-plan{position:relative;}
+.met-plan .rij-link{position:absolute; inset:0;}
+/* De link ligt boven de tekst; oplichten doet de rij eronder. */
+.met-plan:has(.rij-link:active){background:var(--card-sunken);}
+.ik-ga{position:relative; display:inline-flex; align-items:center; margin-top:6px;
+  min-height:30px; padding:0 12px; border:0; border-radius:15px;
+  cursor:pointer; white-space:nowrap; font:inherit; font-size:13px; font-weight:600;
+  background:var(--accent-soft); color:var(--accent);}
+.ik-ga.aan{background:var(--accent); color:var(--card);}
+.ik-ga.weg{background:var(--destructive-soft); color:var(--destructive);}
+.ik-ga:disabled{opacity:.5; cursor:default;}
+.tag-gepland{font-size:11px; font-weight:600; white-space:nowrap; border-radius:6px; padding:1px 6px;
+  background:var(--accent); color:var(--card);}
 .leeg .knop-klein{margin-top:10px;}
 .voortgang{padding:4px 16px 14px;}
 .voortgang .meter{margin:8px 0 6px;}
@@ -84,6 +102,7 @@
 
 /* Op desktop: links wat je kiest, rechts de wedstrijden, zelf weer in
    kolommen (metselwerk, groundhop.js). */
+@media (hover:hover){ .met-plan:has(.rij-link:hover){background:var(--card-sunken);} }
 @media (min-width:900px) and (min-height:500px){
   #app.metsel{grid-template-columns:minmax(300px, 360px) minmax(0, 1fr);}
   #app.metsel > .filters,#app.metsel > #herkomst{grid-column:1;}
@@ -110,6 +129,10 @@ document.getElementById('bar').innerHTML = terugknop('Meer', 'meer.html') + '<h1
 
 const B = window.BUURT || null;
 const TM_DUEL = id => `https://www.transfermarkt.nl/spielbericht/index/spielbericht/${id}`;
+/* Wat je al plande. Met de server de selectie zelf (PLAN), en dan kun je hier
+   plannen; zonder server (de live site) alleen wat in de app-data staat. */
+let PLAN = null;
+const GEPLAND = new Set(gepland().map(g => String(g.id)));
 
 /* ── Wat je koos, bewaard op dit apparaat ─────────────────────────────── */
 const OPSLAG = 'gh-buurt';
@@ -229,25 +252,71 @@ const kortDatum = iso => { const d = new Date(iso + 'T12:00:00');
   return `${DAG[d.getDay()].slice(0, 2)} ${d.getDate()} ${KORT[d.getMonth()]}`; };
 
 function rij(m, metDatum){
+  const id = String(m.id), al = PLAN ? PLAN.has(id) : GEPLAND.has(id);
   const h = clubVan(m.h), a = clubVan(m.a);
   const c = m.c ? B.competities[m.c] : null;
   const wanneer = [metDatum && kortDatum(m.d), m.t, c && `${compLogo(c.logo, c.donker)}${esc(comp(c.naam))}`]
     .filter(Boolean).join(' · ');
+  const label = `${esc(h.naam)} tegen ${esc(a.naam)}, ${DAGNAAM(m.d)}${m.t ? ' ' + m.t : ''}, ${esc(m.s.naam)}${m.km != null ? ', ' + km(m.km) : ''}, ${m.s.n ? `al ${m.s.n} keer geweest` : 'nieuw stadion'}${al ? ', gepland' : ''}`;
+  const tm = `href="${TM_DUEL(m.id)}" target="_blank" rel="noopener" aria-label="${label}"`;
+  // Met de server een rij met een lege link eroverheen en de knop onder de
+  // tekst; zonder server de rij zelf als link, met een label als je gaat.
+  const knop = PLAN ? `
+        <button type="button" class="ik-ga${al ? ' aan' : ''}" data-ga="${id}" aria-pressed="${al}"
+          aria-label="${al ? 'Gepland; tik om weg te halen' : `Ik ga naar ${esc(h.naam)} – ${esc(a.naam)}`}">${al ? '✓ Gepland' : 'Ik ga'}</button>` : '';
   return `
-    <a class="duel" href="${TM_DUEL(m.id)}" target="_blank" rel="noopener"
-       aria-label="${esc(h.naam)} tegen ${esc(a.naam)}, ${DAGNAAM(m.d)}${m.t ? ' ' + m.t : ''}, ${esc(m.s.naam)}${m.km != null ? ', ' + km(m.km) : ''}, ${m.s.n ? `al ${m.s.n} keer geweest` : 'nieuw stadion'}">
+    ${PLAN ? `<div class="duel met-plan"><a class="rij-link" ${tm}></a>` : `<a class="duel" ${tm}>`}
       <span class="duel-crests">${logo(h.crest, h.naam, true)}${logo(a.crest, a.naam, true)}</span>
       <span class="duel-main">
         <span class="duel-teams">${esc(h.naam)} – ${esc(a.naam)}</span>
         ${wanneer ? `<span class="duel-meta">${wanneer}</span>` : ''}
-        <span class="duel-meta">${esc(m.s.naam)}</span>
+        <span class="duel-meta">${esc(m.s.naam)}</span>${knop}
       </span>
       <span class="rechts">
         <span class="afstand">${m.km == null ? '' : (m.s.zeker ? '' : '± ') + km(m.km)}</span>
         ${m.s.n ? `<span class="gezien">✓ ${m.s.n}×</span>` : '<span class="nieuw">nieuw</span>'}
+        ${al && !PLAN ? '<span class="tag-gepland">gepland</span>' : ''}
       </span>
       <span class="chev" aria-hidden="true">›</span>
-    </a>`;
+    ${PLAN ? '</div>' : '</a>'}`;
+}
+
+/* Plannen en weer weghalen, via dezelfde selectie als Wedstrijd toevoegen.
+   Weghalen vraagt een tweede tik. */
+function zetKnop(knop){
+  const aan = PLAN.has(knop.dataset.ga);
+  knop.classList.remove('weg');
+  knop.classList.toggle('aan', aan);
+  knop.setAttribute('aria-pressed', String(aan));
+  knop.textContent = aan ? '✓ Gepland' : 'Ik ga';
+}
+async function planDuel(knop){
+  const id = knop.dataset.ga, m = B.wedstrijden.find(x => String(x.id) === id);
+  if (!m || !PLAN) return;
+  const stuur = (pad, lijst) => api(pad, {method: 'POST', headers: {'Content-Type': 'application/json'},
+                                         body: JSON.stringify(lijst)});
+  clearTimeout(knop._klok);
+  if (PLAN.has(id) && !knop.classList.contains('weg')){
+    knop.classList.add('weg');
+    knop.textContent = 'Weghalen?';
+    knop._klok = setTimeout(() => zetKnop(knop), 4000);
+    return;
+  }
+  const h = clubVan(m.h), a = clubVan(m.a);
+  knop.disabled = true;
+  if (PLAN.has(id)){
+    const r = await stuur('/api/tm/verwijderen', [{match_id: m.id}]);
+    if (r && !r.error){ PLAN.delete(id); toonMelding(`Niet meer gepland: ${esc(h.naam)} – ${esc(a.naam)}.`); }
+    else toonMelding(esc(r?.error || 'Weghalen lukte niet. Draait GroundHop nog in Home Assistant?'), 4000);
+  } else {
+    const r = await stuur('/api/tm/toevoegen', [{match_id: m.id, date: m.d, label: `${h.naam} - ${a.naam}`}]);
+    if (r && !r.error){
+      PLAN.add(id);
+      toonMelding(`Gepland: ${esc(h.naam)} – ${esc(a.naam)}. Over een minuut ook op Home.`, 4000);
+    } else toonMelding(esc(r?.error || 'Plannen lukte niet. Draait GroundHop nog in Home Assistant?'), 4000);
+  }
+  knop.disabled = false;
+  zetKnop(knop);
 }
 
 function tekenVanaf(){
@@ -460,6 +529,7 @@ app.addEventListener('change', e => {
 app.addEventListener('click', async e => {
   const knop = e.target.closest('button');
   if (!knop) return;
+  if (knop.dataset.ga){ planDuel(knop); return; }
   if (knop.id === 'zoek-plek'){ bepaalLocatie(); return; }
   if (knop.id === 'ververs'){
     knop.disabled = true;
@@ -521,6 +591,11 @@ async function start(){
   if (S.vanaf === 'gps') bepaalLocatie();
   const server = await api('/api/buurt');
   if (server) herkomst(server);
+  // Plannen kan waar de server Transfermarkt als bron heeft: thuis, via de Green.
+  if (server && (await api('/api/bron'))?.bron === 'transfermarkt'){
+    const sel = await api('/api/tm/selectie');
+    if (sel?.ids){ PLAN = new Set(sel.ids.map(String)); tekenLijst(); }
+  }
 }
 start();
 </script>

@@ -22,7 +22,7 @@ Gebruik:  python3 app/build_app_data.py
 
 import collections
 from collections import defaultdict
-from datetime import date
+from datetime import date, timedelta
 import json
 import re
 import shutil
@@ -34,6 +34,8 @@ DEMO = Path(__file__).resolve().parent
 SOURCE = ROOT / "data" / "dashboard_data.json"
 
 LOGO_URL = {}
+# Het clublogo op Transfermarkt, voor een club die je nog nooit zag.
+TM_WAPEN = "https://img.a.transfermarkt.technology/wappen/normquad/{}.png"
 
 
 def extensie(pad):
@@ -355,6 +357,68 @@ def buurt(d, venues, stadion_sleutel, stadion_van):
     return b
 
 
+def gepland(d, clubs, venues, buurt_data, stadion_sleutel):
+    """De duels in je selectie die nog gespeeld moeten worden, voor Home en Duels.
+
+    De selectie kent alleen het nummer, de datum en een naam ('PSV - Ajax').
+    In de buurt kent van de meeste ook het tijdstip, de clubs, de competitie en
+    het stadion; anders komt het stadion uit je eigen duels (waar de thuisclub
+    het vaakst speelde). Wat al gespeeld en opgehaald is, staat bij de
+    wedstrijden en niet hier. De app laat een duel van gisteren zelf weg; hier
+    blijven er een paar dagen bij, omdat de site niet elke dag opnieuw gebouwd
+    wordt.
+    """
+    pad = ROOT / "data" / "tm_selectie.json"
+    try:
+        selectie = json.loads(pad.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    b = buurt_data or {}
+    gespeeld = {str(m["id"]) for m in d["matches"]}
+    vanaf = (date.today() - timedelta(days=3)).isoformat()
+    in_buurt = {str(w["id"]): w for w in b.get("wedstrijden", [])}
+    op_naam = {plat(c["name"]): c for c in clubs.values()}
+    venue = {v["key"]: v for v in venues}
+    thuis = defaultdict(collections.Counter)
+    for m in d["matches"]:
+        naam = (m.get("venue") or {}).get("name")
+        if naam:
+            thuis[m["home_team"]["id"]][stadion_sleutel(naam)] += 1
+
+    def kant(cid, naam):
+        if cid is None:
+            cid = (op_naam.get(plat(naam)) or {}).get("id")
+        eigen = clubs.get(cid) or {}
+        return {"id": cid,
+                "naam": eigen.get("name") or b.get("clubs", {}).get(str(cid)) or naam or "?",
+                "crest": eigen.get("crest") or (TM_WAPEN.format(cid) if cid else None)}
+
+    uit = []
+    for s in selectie if isinstance(selectie, list) else []:
+        if not isinstance(s, dict) or not s.get("match_id") or not s.get("date"):
+            continue
+        if s["date"] < vanaf or str(s["match_id"]) in gespeeld:
+            continue
+        w = in_buurt.get(str(s["match_id"])) or {}
+        thuisnaam, _, uitnaam = (s.get("label") or "").partition(" - ")
+        h, a = kant(w.get("h"), thuisnaam.strip()), kant(w.get("a"), uitnaam.strip())
+        g = {"id": s["match_id"], "date": s["date"], "t": w.get("t"), "h": h, "a": a}
+        c = (b.get("competities") or {}).get(w.get("c")) if w.get("c") else None
+        if c:
+            g.update(comp=c["naam"], logo=c.get("logo"), donker=c.get("donker"))
+        # Het stadion, en hoe vaak je er was (0: een nieuwe ground).
+        st = (b.get("stadions") or {}).get(str(w["h"])) if w else None
+        key = (st or {}).get("key") or (thuis[h["id"]].most_common(1)[0][0]
+                                         if not st and thuis.get(h["id"]) else None)
+        if key in venue:
+            g.update(st=venue[key]["name"], key=key, n=venue[key]["visits"])
+        elif st:
+            g.update(st=st["naam"], n=0)
+        uit.append(g)
+    uit.sort(key=lambda g: (g["date"], g["t"] or ""))
+    return uit
+
+
 def main():
     d = json.loads(SOURCE.read_text(encoding="utf-8"))
     BRON["naam"] = d.get("source", "sofascore")
@@ -668,9 +732,10 @@ def main():
 
     print(f"bron: {app['source']} — {len(matches)} wedstrijden, {len(venues)} stadions, "
           f"{len(clubs)} clubs, {len(spelers)} spelers")
+    in_de_buurt = buurt(d, venues, stadion_sleutel, stadion_van)
+    app["gepland"] = gepland(d, clubs, venues, in_de_buurt, stadion_sleutel)
     schrijf("app-data.js", "APP", app)
     schrijf("speler-data.js", "SPELERS", spelers)
-    in_de_buurt = buurt(d, venues, stadion_sleutel, stadion_van)
     # Ook zonder data een bestand, zodat het scherm geen ontbrekend script laadt.
     schrijf("buurt-data.js", "BUURT", in_de_buurt)
 
@@ -687,6 +752,8 @@ def main():
         print(f"  album {a['groep']} · {a['titel']}: {a['gezien']} van {a['totaal']}")
     for namen_ in samengevoegd.values():
         print(f"  één competitie: {' + '.join(namen_)}")
+    if app["gepland"]:
+        print(f"  gepland: {len(app['gepland'])} duels, het eerste op {app['gepland'][0]['date']}")
     if in_de_buurt:
         st = in_de_buurt["stadions"].values()
         print(f"  in de buurt: {len(in_de_buurt['wedstrijden'])} duels in {len(st)} stadions, "
