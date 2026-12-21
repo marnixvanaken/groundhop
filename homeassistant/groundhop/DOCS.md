@@ -106,7 +106,11 @@ Vanaf nu zet hij na het toevoegen en na de nachtronde alles zelf live.
   mag aan of uit staan.
 - In **Meer** zie je of GroundHop gekoppeld is met GitHub en wanneer hij
   laatst live zette. De sleutel vul je hier in, in het tabblad **Configuratie**.
-  Iets nu live zetten of alle marktwaardes in één keer ophalen kan vanaf je
-  telefoon niet. Dat hoeft ook niet: na het toevoegen en na de nachtronde zet hij
-  alles zelf live, en elke nacht haalt hij 400 marktwaardes op.
+  Iets nu live zetten kan vanaf je telefoon niet. Dat hoeft ook niet: na het
+  toevoegen en na de nachtronde zet hij alles zelf live.
+- Elke nacht haalt GroundHop 400 marktwaardes op (met de hoogste ooit), vaakst
+  geziene spelers eerst. Niet willen wachten: in **Meer** staat de kaart
+  **Marktwaarde** met de knop **Nu alles ophalen**. Die werkt ook vanaf je
+  telefoon; de Green haalt door als je het scherm sluit, en na elke 300 spelers
+  staat het live.
 - Een back-up van Home Assistant neemt GroundHop mee.

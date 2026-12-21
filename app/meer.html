@@ -133,20 +133,22 @@ async function toonLive(){
   toonMarktwaarde();
 }
 
-/* Marktwaarde in één keer ophalen, in plaats van 400 per nacht. Alleen op
-   het apparaat waar de server draait (de laptop): de live site heeft geen
-   /api/marktwaarde, en op de Green is het nooit je telefoon. */
+/* Marktwaarde in één keer ophalen, in plaats van 400 per nacht. Op de laptop
+   alleen op de laptop zelf; op de Green ook vanaf je telefoon, want daar zit
+   niemand achter de Green. De live site heeft geen /api/marktwaarde. */
 const uren = n => {
   const min = Math.round(n * 5.2 / 60);   // ~4,5 s wachten + ophalen per speler
   return min < 90 ? `± ${Math.max(min, 1)} minuten` : `± ${Math.round(min / 60)} uur`;
 };
 
 function marktwaardeKaart(m){
-  if (!m || !m.lokaal || m.bron !== 'transfermarkt' || !m.totaal) return '';
+  if (!m || !(m.lokaal || m.addon) || m.bron !== 'transfermarkt' || !m.totaal) return '';
   const binnen = m.totaal - m.te_doen;
   const tekst = m.bezig
     ? `Bezig: bij ${binnen} van ${m.totaal} spelers binnen, nog ${uren(m.te_doen)}.
-       Na elke ${m.per_ronde} gaat het live. Laat GroundHop open en de laptop open.`
+       Na elke ${m.per_ronde} gaat het live. ${m.addon
+         ? 'De Green haalt door; je kunt dit scherm gewoon sluiten.'
+         : 'Laat GroundHop open en de laptop open.'}`
     : m.te_doen === 0
       ? `Bij alle ${m.totaal} spelers binnen${m.klaar ? ` (klaar ${m.klaar})` : ''}. Elke nacht ververst GroundHop de oudste.`
       : `Het marktwaardeverloop (nu, hoogste en toen) is bekend bij ${binnen} van ${m.totaal} spelers.
