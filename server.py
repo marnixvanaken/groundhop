@@ -352,6 +352,8 @@ def zet_live():
 
 PORT = 4000
 DATA_DIR = Path("data")
+# Draait hij als add-on op Home Assistant (de Green)? Dat zet run.sh.
+ADDON = bool(os.environ.get("GROUNDHOP_ADDON"))
 COOKIES_FILE = Path("sofascore_cookies.txt")
 BASE_SF = "https://www.sofascore.com/api/v1"
 
@@ -425,6 +427,10 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def lokaal(self) -> bool:
+        """Komt het verzoek van het apparaat waar de server draait?"""
+        return self.client_address[0] in ("127.0.0.1", "::1")
+
     def do_OPTIONS(self):
         self.send_response(200)
         self.send_cors()
@@ -437,8 +443,10 @@ class Handler(SimpleHTTPRequestHandler):
         path = urlparse(self.path).path
 
         # Koppelen en live zetten mag alleen vanaf deze computer zelf: de server
-        # luistert op het hele netwerk.
-        if path.startswith("/api/live/") and self.client_address[0] not in ("127.0.0.1", "::1"):
+        # luistert op het hele netwerk. Alleen de marktwaardes ophalen mag op de
+        # Green ook van je telefoon of laptop: daar zit niemand achter de Green.
+        if path.startswith("/api/live/") and not self.lokaal() \
+                and not (path == "/api/live/marktwaarde" and ADDON):
             self.send_json({"error": "Alleen op het apparaat waar GroundHop draait."}, 403)
             return
 
@@ -732,9 +740,9 @@ class Handler(SimpleHTTPRequestHandler):
             import publiceer
             self.send_json({"gekoppeld": publiceer.gekoppeld(), "repo": publiceer.repo(),
                             "laatst": _sync_status.get("live"),
-                            "lokaal": self.client_address[0] in ("127.0.0.1", "::1"),
+                            "lokaal": self.lokaal(),
                             # Op de Green staat de sleutel in Home Assistant.
-                            "addon": bool(os.environ.get("GROUNDHOP_ADDON"))})
+                            "addon": ADDON})
 
         elif path == "/api/marktwaarde":
             try:
@@ -743,7 +751,7 @@ class Handler(SimpleHTTPRequestHandler):
                 stand = {"totaal": 0, "te_doen": 0, "error": str(e)}
             self.send_json({**stand, **_mv_alles, "per_ronde": MV_PER_RONDE,
                             "bron": huidige_bron(),
-                            "lokaal": self.client_address[0] in ("127.0.0.1", "::1")})
+                            "lokaal": self.lokaal(), "addon": ADDON})
 
         elif path == "/api/buurt":
             # Voor het scherm In de buurt: loopt het ophalen, en hoe ver is het.
