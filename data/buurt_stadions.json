@@ -2103,6 +2103,78 @@
    "land": "de",
    "stadion": "Elsdorfer Stadion",
    "geprobeerd": "2026-12-19"
+  },
+  "14201": {
+   "naam": "US Marseille Endoume",
+   "land": "fr",
+   "stadion": "Stade Roger Lebert",
+   "lat": 43.24238,
+   "lon": 5.39006,
+   "bron": "openstreetmap"
+  },
+  "1160": {
+   "naam": "Nîmes Olympique",
+   "land": "fr",
+   "lat": 43.81602,
+   "lon": 4.35928,
+   "bron": "wikidata",
+   "stadion": "Stade des Costières"
+  },
+  "17665": {
+   "naam": "Les Genêts d'Anglet",
+   "land": "fr",
+   "stadion": "Stade Saint-Jean",
+   "lat": 48.31529,
+   "lon": 0.82607,
+   "bron": "openstreetmap"
+  },
+  "2967": {
+   "naam": "Racing Besançon",
+   "land": "fr",
+   "lat": 47.24391,
+   "lon": 6.0031,
+   "bron": "wikidata",
+   "stadion": "Léo Lagrange stadium"
+  },
+  "21688": {
+   "naam": "US Concarneau",
+   "land": "fr",
+   "lat": 47.88917,
+   "lon": -3.91363,
+   "bron": "wikidata",
+   "stadion": "Stade Guy-Piriou"
+  },
+  "35012": {
+   "naam": "FC Chambly Oise",
+   "land": "fr",
+   "lat": 49.1776,
+   "lon": 2.23243,
+   "bron": "wikidata",
+   "stadion": "Stade des Marais"
+  },
+  "30245": {
+   "naam": "Saint-Pryvé Saint-Hilaire FC",
+   "land": "fr",
+   "stadion": "Stade du Grand Clos",
+   "lat": 49.49176,
+   "lon": -1.37884,
+   "bron": "openstreetmap"
+  },
+  "40972": {
+   "naam": "CO Les Ulis Football",
+   "land": "fr",
+   "stadion": "Stade Jean-Marc Salinier",
+   "lat": 48.68096,
+   "lon": 2.17512,
+   "bron": "openstreetmap"
+  },
+  "37023": {
+   "naam": "ES Thaon",
+   "land": "fr",
+   "stadion": "Stade Robert Sayer",
+   "lat": 48.24535,
+   "lon": 6.4294,
+   "bron": "openstreetmap"
   }
  },
  "seizoen": 2026
