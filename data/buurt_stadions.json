@@ -394,10 +394,20 @@
    "bron": "venue_coords"
   },
   "11368": {
-   "stadion": "Sportpark \"De Kalverhoek\" (AFAS Trainingscomplex)",
+   "stadion": "AFAS Trainingscomplex",
    "naam": "Jong AZ",
    "land": "nl",
-   "geprobeerd": "2026-12-06"
+   "bron": "handmatig",
+   "hand_adres": [
+    "Zuiderweg 72A, Wijdewormer",
+    "Zuiderweg 72, Wijdewormer"
+   ],
+   "hand_punt": [
+    52.47207,
+    4.84954
+   ],
+   "lat": 52.47207,
+   "lon": 4.84954
   },
   "132": {
    "stadion": "Rat Verlegh Stadion",
@@ -544,10 +554,20 @@
    "bron": "openstreetmap"
   },
   "3943": {
-   "stadion": "Sportpark \"Denoek\"",
+   "stadion": "Sportpark Denoek",
    "naam": "HSV Hoek",
    "land": "nl",
-   "geprobeerd": "2026-12-06"
+   "bron": "handmatig",
+   "hand_adres": [
+    "Lovenpolderstraat 2a, Hoek",
+    "Lovenpolderstraat, Hoek"
+   ],
+   "hand_punt": [
+    51.31458,
+    3.78812
+   ],
+   "lat": 51.31458,
+   "lon": 3.78812
   },
   "7116": {
    "stadion": "Sportpark \"De Westmaat\"",
@@ -590,16 +610,36 @@
    "bron": "openstreetmap"
   },
   "13642": {
-   "stadion": "Sportpark \"De Bongerd\"",
+   "stadion": "Sportpark De Bongerd",
    "naam": "BVV Barendrecht",
    "land": "nl",
-   "geprobeerd": "2026-12-06"
+   "bron": "handmatig",
+   "hand_adres": [
+    "Dierensteinweg 6, Barendrecht",
+    "Dierensteinweg, Barendrecht"
+   ],
+   "hand_punt": [
+    51.86091,
+    4.54218
+   ],
+   "lat": 51.86091,
+   "lon": 4.54218
   },
   "19964": {
-   "stadion": "Sportpark \"Panhuis\" (GVVV)",
+   "stadion": "Sportpark Panhuis",
    "naam": "GVVV Veenendaal",
    "land": "nl",
-   "geprobeerd": "2026-12-06"
+   "bron": "handmatig",
+   "hand_adres": [
+    "Verlengde Sportlaan 2, Veenendaal",
+    "Verlengde Sportlaan, Veenendaal"
+   ],
+   "hand_punt": [
+    52.02886,
+    5.53984
+   ],
+   "lat": 52.02886,
+   "lon": 5.53984
   },
   "11312": {
    "stadion": "Sportpark \"De Boshoek\"",
@@ -610,16 +650,35 @@
    "bron": "openstreetmap"
   },
   "28378": {
-   "stadion": "Sportpark \"Spanjaardslaan\"",
+   "stadion": "Sportpark Spanjaardslaan",
    "naam": "Koninklijke HFC Haarlem",
    "land": "nl",
-   "geprobeerd": "2026-12-06"
+   "bron": "handmatig-ongeveer",
+   "hand_adres": [
+    "Spanjaardslaan, Haarlem"
+   ],
+   "hand_punt": [
+    52.36465,
+    4.62282
+   ],
+   "lat": 52.36465,
+   "lon": 4.62282
   },
   "10716": {
-   "stadion": "Sportpark \"Wesselopark\"",
+   "stadion": "Sportpark Wesselopark",
    "naam": "VV Kloetinge",
    "land": "nl",
-   "geprobeerd": "2026-12-06"
+   "bron": "handmatig-ongeveer",
+   "hand_adres": [
+    "Wesselopark, Kloetinge",
+    "Kloetinge"
+   ],
+   "hand_punt": [
+    51.50153,
+    3.91947
+   ],
+   "lat": 51.50153,
+   "lon": 3.91947
   },
   "7110": {
    "stadion": "Sportpark Nieuw Zuid",
@@ -638,10 +697,20 @@
    "bron": "openstreetmap"
   },
   "7393": {
-   "stadion": "Sportpark \"Tijenraan\"",
+   "stadion": "Sportpark Tijenraan",
    "naam": "RKSV ROHDA Raalte",
    "land": "nl",
-   "geprobeerd": "2026-12-06"
+   "bron": "handmatig",
+   "hand_adres": [
+    "Zwolsestraat 76, Raalte",
+    "Tijenraan, Raalte"
+   ],
+   "hand_punt": [
+    52.39573,
+    6.2691
+   ],
+   "lat": 52.39573,
+   "lon": 6.2691
   },
   "10803": {
    "stadion": "Sportpark \"De Westmaat\"",
@@ -820,10 +889,12 @@
    "bron": "wikidata"
   },
   "43560": {
-   "stadion": "The NEST",
+   "stadion": "The NEST (Schiervelde Stadion, Roeselare)",
    "naam": "Club NXT",
    "land": "be",
-   "geprobeerd": "2026-12-06"
+   "bron": "handmatig",
+   "lat": 50.95209,
+   "lon": 3.10535
   },
   "1245": {
    "stadion": "Kehrweg-Stadion",
@@ -837,13 +908,17 @@
    "stadion": "Backline Arena",
    "naam": "Jong KAA Gent",
    "land": "be",
-   "geprobeerd": "2026-12-06"
+   "bron": "handmatig-ongeveer",
+   "lat": 51.01608,
+   "lon": 3.73379
   },
   "46736": {
-   "stadion": "Leunenstadion",
+   "stadion": "Leunenstadion (Geel)",
    "naam": "Jong Genk",
    "land": "be",
-   "geprobeerd": "2026-12-06"
+   "bron": "handmatig",
+   "lat": 51.1703,
+   "lon": 4.9683
   },
   "41274": {
    "stadion": "Olympisch Stadion",
@@ -854,16 +929,36 @@
    "bron": "wikidata"
   },
   "30857": {
-   "stadion": "Dakota Arena",
+   "stadion": "Dakota Arena (Deinze)",
    "naam": "RSCA Futures",
    "land": "be",
-   "geprobeerd": "2026-12-06"
+   "bron": "handmatig",
+   "hand_adres": [
+    "Stadionlaan 5, Deinze",
+    "Stadionlaan, Deinze"
+   ],
+   "hand_punt": [
+    50.98343,
+    3.51994
+   ],
+   "lat": 50.98343,
+   "lon": 3.51994
   },
   "2974": {
    "stadion": "Stade Robert Urbain",
    "naam": "Francs Borains",
    "land": "be",
-   "geprobeerd": "2026-12-06"
+   "bron": "handmatig",
+   "hand_adres": [
+    "Rue Saint-Antoine 6, Boussu",
+    "Rue Saint-Antoine, Boussu"
+   ],
+   "hand_punt": [
+    50.41289,
+    3.77926
+   ],
+   "lat": 50.41289,
+   "lon": 3.77926
   },
   "7773": {
    "stadion": "Daknamstadion",
@@ -874,10 +969,12 @@
    "bron": "openstreetmap"
   },
   "28107": {
-   "stadion": "AsterX Group-f Arena",
+   "stadion": "AsterX Group-f Arena (Lier)",
    "naam": "K Lierse SK",
    "land": "be",
-   "geprobeerd": "2026-12-06"
+   "bron": "handmatig",
+   "lat": 51.14417,
+   "lon": 4.57361
   },
   "3225": {
    "stadion": "Patrostadion",
@@ -904,10 +1001,12 @@
    "bron": "openstreetmap"
   },
   "2715": {
-   "stadion": "Stade du Paray",
+   "stadion": "Stade du Pairay",
    "naam": "RFC Seraing",
    "land": "be",
-   "geprobeerd": "2026-12-06"
+   "bron": "handmatig",
+   "lat": 50.60056,
+   "lon": 5.50361
   },
   "1199": {
    "stadion": "Stade Yvan Georges",
@@ -1822,12 +1921,30 @@
   "41298": {
    "naam": "US Castanéenne",
    "land": "fr",
-   "geprobeerd": "2026-12-06"
+   "bron": "handmatig-ongeveer",
+   "hand_adres": [
+    "Castanet-Tolosan"
+   ],
+   "hand_punt": [
+    43.51721,
+    1.49808
+   ],
+   "lat": 43.51721,
+   "lon": 1.49808
   },
   "31012": {
    "naam": "Sablé-sur-Sarthe FC",
    "land": "fr",
-   "geprobeerd": "2026-12-06"
+   "bron": "handmatig-ongeveer",
+   "hand_adres": [
+    "Sablé-sur-Sarthe"
+   ],
+   "hand_punt": [
+    47.84007,
+    -0.3352
+   ],
+   "lat": 47.84007,
+   "lon": -0.3352
   },
   "1423": {
    "naam": "Valenciennes FC",
@@ -1840,7 +1957,16 @@
   "81451": {
    "naam": "Riviera FC",
    "land": "fr",
-   "geprobeerd": "2026-12-06"
+   "bron": "handmatig-ongeveer",
+   "hand_adres": [
+    "Villefranche-sur-Mer"
+   ],
+   "hand_punt": [
+    43.70423,
+    7.30997
+   ],
+   "lat": 43.70423,
+   "lon": 7.30997
   },
   "24873": {
    "naam": "US Reipertswiller",
@@ -1957,6 +2083,26 @@
    "lat": 49.35186,
    "lon": 8.70503,
    "bron": "openstreetmap"
+  },
+  "59189": {
+   "naam": "FC Dynamo Erkelenz",
+   "land": "de",
+   "stadion": "Willy-Stein-Stadion",
+   "lat": 51.07962,
+   "lon": 6.30964,
+   "bron": "openstreetmap"
+  },
+  "38140": {
+   "naam": "VfL Vichttal",
+   "land": "de",
+   "stadion": "Sportpark Dörenberg - EVW-Arena",
+   "geprobeerd": "2026-12-19"
+  },
+  "53540": {
+   "naam": "SC 08 Elsdorf",
+   "land": "de",
+   "stadion": "Elsdorfer Stadion",
+   "geprobeerd": "2026-12-19"
   }
  },
  "seizoen": 2026
