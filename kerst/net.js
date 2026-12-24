@@ -33,19 +33,19 @@ window.Net = (() => {
       c.on('connect', () => { c.subscribe(inn); status(); });
       c.on('close', status);
       c.on('error', () => {});
-      c.on('message', (_, ruw) => ontvang(ruw.toString()));
+      c.on('message', (_, ruw) => ontvang(ruw.toString(), true));
       return c;
     });
-    async function ontvang(tekst) {
+    async function ontvang(tekst, gewoon) {
         try {
           const b = vanB64(tekst);
           if (b.length < 20) return;
           const klaar = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, sleutel, b.slice(12));
           const m = JSON.parse(dec.decode(klaar));
+          if (gewoon) gehoord = Date.now();
           if (gezien.has(m.i)) return;
           gezien.add(m.i);
           if (gezien.size > 3000) gezien.delete(gezien.values().next().value);
-          gehoord = Date.now();
           bijBericht(m.d);
         } catch (e) { /* bericht van iemand anders of beschadigd: overslaan */ }
     }
