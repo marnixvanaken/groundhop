@@ -33,21 +33,37 @@ window.Net = (() => {
       c.on('connect', () => { c.subscribe(inn); status(); });
       c.on('close', status);
       c.on('error', () => {});
-      c.on('message', async (_, ruw) => {
+      c.on('message', (_, ruw) => ontvang(ruw.toString()));
+      return c;
+    });
+    async function ontvang(tekst) {
         try {
-          const b = vanB64(ruw.toString());
+          const b = vanB64(tekst);
           if (b.length < 20) return;
           const klaar = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, sleutel, b.slice(12));
           const m = JSON.parse(dec.decode(klaar));
           if (gezien.has(m.i)) return;
           gezien.add(m.i);
           if (gezien.size > 3000) gezien.delete(gezien.values().next().value);
+          gehoord = Date.now();
           bijBericht(m.d);
         } catch (e) { /* bericht van iemand anders of beschadigd: overslaan */ }
-      });
-      return c;
-    });
-    function status() { bijStatus(clients.filter(c => c.connected).length, clients.length); }
+    }
+    // Reservelijn via de eigen website. De tv houdt die altijd open; een telefoon
+    // gebruikt hem alleen als de gewone lijnen niets opleveren.
+    let gehoord = Date.now(), httpOk = 0, laatsteStand = null, bezig = false;
+    const reserve = () => rol === 'tv' || !clients.some(c => c.connected) || Date.now() - gehoord > 6000;
+    async function http(bericht) {
+      try {
+        const r = await fetch('/api/kerst', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rol === 'tv' ? { k: kamer, tv: 1, t: laatsteStand || undefined } : { k: kamer, s: bericht }) });
+        if (!r.ok) return;
+        const was = Date.now() - httpOk < 5000; httpOk = Date.now(); if (!was) status();
+        for (const m of (await r.json()).m) ontvang(m);
+      } catch (e) { /* geen internet: volgende keer beter */ }
+    }
+    setInterval(async () => { if (bezig || !reserve()) return; bezig = true; await http(); bezig = false; }, 900);
+    setInterval(status, 4000);
+    function status() { bijStatus(clients.filter(c => c.connected).length + (Date.now() - httpOk < 5000 ? 1 : 0), clients.length + 1); }
     return {
       async stuur(d, bewaar) {
         const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -55,6 +71,7 @@ window.Net = (() => {
         const b = new Uint8Array(12 + ct.length); b.set(iv); b.set(ct, 12);
         const s = naarB64(b);
         for (const c of clients) if (c.connected) c.publish(uit, s, { qos: 0, retain: !!bewaar });
+        if (rol === 'tv') laatsteStand = s; else if (reserve()) http(s);
       },
       wis() { for (const c of clients) if (c.connected) c.publish(uit, '', { retain: true }); },
       wakker() { for (const c of clients) if (!c.connected) c.reconnect(); },
