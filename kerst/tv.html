@@ -93,9 +93,9 @@ button:focus-visible{outline:.15rem solid var(--goud);outline-offset:.15rem}
 .woordrij.los span{background:var(--rood);border:0;animation:deint 2.600s ease-in-out infinite}
 @keyframes deint{50%{transform:translateY(-.5rem) rotate(3deg)}}
 .stapel{display:grid;gap:1.500rem;justify-items:center}
-.stel2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem .9rem;width:100%}
-.stel2>div{background:var(--den2);border-radius:.8rem;padding:.450rem .900rem;font-size:1.020rem;font-weight:700;display:grid;grid-template-columns:1fr auto;gap:.1rem .8rem;align-items:center;line-height:1.2;min-height:3.200rem}
-.stel2 small{font-size:.86rem;font-weight:500;opacity:.9;grid-column:1}
+.stel2{display:grid;grid-template-columns:1fr 1fr;gap:.350rem .9rem;width:100%}
+.stel2>div{background:var(--den2);border-radius:.8rem;padding:.280rem .900rem;font-size:.970rem;font-weight:700;display:grid;grid-template-columns:1fr auto;gap:.050rem .8rem;align-items:center;line-height:1.18;min-height:3rem}
+.stel2 small{font-size:.82rem;font-weight:500;opacity:.9;grid-column:1}
 .stel2 b{grid-row:1/3;grid-column:2;font-family:var(--kop);font-weight:400;font-size:1.150rem;border-radius:.5rem;padding:.2rem .6rem}
 .stel2 .w b{background:var(--goed);color:#173300}.stel2 .n b{background:var(--rood);color:#fff}
 .schaal{position:relative;width:52rem;height:18rem}
@@ -106,7 +106,7 @@ button:focus-visible{outline:.15rem solid var(--goud);outline-offset:.15rem}
 .schaal .echt::before{content:"";position:absolute;left:50%;bottom:2.500rem;width:.35rem;height:10.500rem;margin-left:-.17rem;background:var(--goud);border-radius:1rem}
 .schaal .eind{position:absolute;bottom:.4rem;font-weight:700;opacity:.8}
 .reus{font-family:var(--kop);font-size:7rem;color:var(--goud);line-height:1}
-.weetje{text-align:center;font-size:1.250rem;font-weight:700;background:var(--room);color:var(--inkt);border-radius:1rem;padding:.6rem 1.300rem;align-self:center;margin-bottom:.7rem;max-width:52rem}
+.weetje{text-align:center;font-size:1.250rem;font-weight:700;background:var(--room);color:var(--inkt);border-radius:1rem;padding:.6rem 1.300rem;align-self:center;margin-bottom:.7rem;max-width:52rem;text-wrap:balance}
 .hints2{display:grid;gap:.6rem;width:48rem}
 .hints2 div{font-size:1.500rem;font-weight:700;background:var(--den2);border-radius:.9rem;padding:.55rem 1.200rem;min-height:3rem}
 .hints2 div.in{animation:schuif .5s;background:var(--room);color:var(--inkt)}
@@ -132,8 +132,18 @@ button:focus-visible{outline:.15rem solid var(--goud);outline-offset:.15rem}
 .podium strong{display:block;font-family:var(--kop);font-weight:400;font-size:1.700rem;overflow:hidden;text-overflow:ellipsis}
 .podium .blok{background:var(--rood);border-radius:1rem 1rem 0 0;font-family:var(--kop);font-size:3.200rem;padding-top:.5rem;color:#fff;margin-top:.4rem}
 .podium .blok small{display:block;font-size:1.100rem}
-.prijs{background:var(--den2);border-radius:1rem;padding:.7rem 1.100rem;font-size:1.050rem;line-height:1.3;margin-bottom:.6rem}.prijs b{display:block;color:var(--goud)}
-.rest{font-size:.95rem;font-weight:700;columns:2;line-height:1.7}
+.prijs{background:var(--den2);border-radius:.9rem;padding:.400rem 1rem;font-size:.980rem;line-height:1.25;margin-bottom:.450rem}.prijs b{display:block;color:var(--goud)}
+.rest{font-size:.850rem;font-weight:700;columns:2;line-height:1.5}
+.strip div{position:relative}.strip .heet{overflow:visible;opacity:1}.strip .heet .bal{filter:none;position:relative}
+.vlam{position:absolute;left:50%;top:-.750rem;width:2.900rem;height:3.200rem;margin-left:-1.450rem;animation:vlam .5s ease-in-out infinite alternate;transform-origin:50% 90%}@keyframes vlam{from{transform:scale(1,.94) rotate(-3deg)}to{transform:scale(.95,1.08) rotate(3deg)}}
+.stand .n em{font-style:normal;font-size:.72em;background:#ff8a4c;color:#381400;border-radius:9em;padding:.05em .6em;margin-left:.5em}
+.slak{text-align:center;font-size:1.150rem;font-weight:700;margin-bottom:.7rem}.slak b{color:var(--goud)}
+.stel2.neutraal .w b{background:var(--goud);color:#2c1c00}.stel2.neutraal .n b{background:var(--ijs);color:#0b2c31}
+.bordje{background:#1356a5;border:.45rem solid #fff;outline:.25rem solid #1356a5;border-radius:1.200rem;font-family:var(--kop);font-size:4.200rem;padding:1.600rem 4rem;color:#fff}
+.lcd2{background:#a9c23f;color:#1f2b06;border:.5rem solid #2b3a36;border-radius:1rem;font-family:var(--kop);font-size:3rem;padding:1.400rem 2.200rem;word-spacing:.2em}
+.ecg{width:46rem;height:14rem;background:#06231a;border-radius:1.200rem;border:.4rem solid #cfe0d8}.ecg path{fill:none;stroke:#6ef08a;stroke-width:5;stroke-linejoin:round;stroke-dasharray:240 760;animation:ecg 1.600s linear infinite}@keyframes ecg{from{stroke-dashoffset:1000}to{stroke-dashoffset:0}}
+.groot2{font-size:1.600rem;font-weight:700;text-align:center;max-width:40rem;line-height:1.3}
+.emos{display:grid;grid-template-columns:1fr 1fr;gap:.6rem 1rem;width:54rem}.emos div{background:var(--den2);border-radius:.9rem;padding:.45rem 1.100rem;display:grid;grid-template-columns:8rem 1fr auto;align-items:center;font-size:1.250rem;font-weight:700}.emos span{font-size:1.900rem}.emos b{font-family:var(--kop);font-weight:400;color:var(--goud);font-size:1.100rem}
 #knoppen{position:fixed;right:.8rem;bottom:.6rem;display:flex;gap:.4rem;z-index:5;opacity:0;transition:opacity .25s;pointer-events:none}
 .muis #knoppen{opacity:1}
 #knoppen button{pointer-events:auto}#knoppen.stil [data-c=pauze],#knoppen.stil [data-c=nieuw],#knoppen.stil [data-c=door]{display:none}
@@ -179,6 +189,7 @@ const Geluid = (() => {
     bal() { doos(72 + Math.floor(Math.random() * 3) * 4, nu(), .22); },
     gong() { const t = nu(); [196, 293, 392].forEach(f => toon(f, t, 1.4, .2, 'triangle')); },
     whoesj() { const t = nu(); [60, 64, 67, 72].forEach((m, i) => doos(m, t + i * .07, .2)); },
+    piep(n, ms) { const t = nu(); for (let i = 0; i < n; i++) toon(988, t + .67 + i * ms / 1000, .13, .22); },
     goed() { const t = nu(); [67, 72, 76, 79].forEach((m, i) => doos(m, t + i * .09, .28)); },
     fanfare() { const t = nu(); [[60, 0], [64, .16], [67, .32], [72, .48], [67, .72], [72, .88]].forEach(([m, d]) => { toon(440 * 2 ** ((m - 69) / 12), t + d, .5, .16, 'sawtooth'); doos(m + 12, t + d, .25); }); },
     stop() { muziek.forEach(o => { try { o.stop(); } catch (e) {} }); muziek = []; },
@@ -199,6 +210,8 @@ function lobbymuziek() {
 
 // ---------- Spel
 const LENGTES = { 1: 'Kort', 2: 'Normaal', 3: 'Lang' };
+const VLAM = '<svg class="vlam" viewBox="0 0 40 50" aria-hidden="true"><path d="M21 0c3 10 17 16 17 31a18 18 0 0 1-36 0c0-9 6-12 8-20 3 3 5 6 6 10 4-6 6-13 5-21z" fill="#ff7a3d"/><path d="M20 20c3 7 10 9 10 18a10 10 0 0 1-20 0c0-7 7-9 10-18z" fill="#f7bb3a"/></svg>';
+const isGetal = q => q.type === 'getal' || q.type === 'kraan';
 const telt = l => VRAGEN.filter(q => q.lengte <= l).length;
 function nieuw() {
   const A = 'BCDFGHJKLMNPRSTVWZ', r = crypto.getRandomValues(new Uint8Array(4));
@@ -225,15 +238,18 @@ function volgorde(qs) {
   return uit.concat(qs.filter(q => q.inzet));
 }
 function maakLijst() {
-  G.lijst = volgorde(VRAGEN.filter(q => q.lengte <= G.lengte)).map(q => {
+  G.lijst = volgorde(VRAGEN.filter(q => q.lengte <= G.lengte)).map(maakVraag);
+}
+function maakVraag(q) {
     const o = { id: q.id }, reeks = n => [...Array(n).keys()];
     if (q.opties) o.perm = hussel(reeks(q.opties.length));
     if (q.paren) { o.perm = hussel(reeks(q.paren.length)); o.links = hussel(reeks(q.paren.length)); while (o.perm.every((x, i) => x === o.links[i])) o.perm = hussel(o.perm); }
     if (q.items) do o.perm = hussel(reeks(q.items.length)); while (o.perm.every((x, i) => x === i));
     if (q.woord) do o.letters = hussel([...q.woord]); while (o.letters.join('') === q.woord || o.letters[0] === q.woord[0]);
     if (q.type === 'plaatje') { const r = zaadjes(2026); do o.perm = hussel(reeks(12), r); while (o.perm.some((x, i) => x === i)); }
+    if (q.stellingen) o.stel = hussel(reeks(q.stellingen.length));
+    if (q.reeks) o.reeks = q.reeks.map(x => hussel(reeks(x[1].length)));
     return o;
-  });
 }
 // Wat de telefoons mogen weten zolang de vraag loopt
 function openbaar() {
@@ -243,10 +259,14 @@ function openbaar() {
   if (q.hints) v.hints = q.hints.slice(0, hintNr());
   if (q.paren) { v.links = o.links.map(i => q.paren[i][0]); v.rechts = o.perm.map(i => q.paren[i][1]); v.groot = q.groot; }
   if (q.items) { v.items = o.perm.map(i => q.items[i][0]); v.van = q.van; v.tot = q.tot; }
-  if (q.type === 'getal') Object.assign(v, { min: q.min, max: q.max, stap: q.stap, eenheid: q.eenheid });
+  if (isGetal(q)) Object.assign(v, { min: q.min, max: q.max, stap: q.stap, eenheid: q.eenheid });
   if (q.kaart) v.kaart = q.kaart;
   if (q.woord) { v.letters = o.letters; v.w = [...q.woord].map(c => String.fromCharCode(c.charCodeAt(0) + 1)).join(''); v.hulp = hulpletters(); }
-  if (q.stellingen) v.stellingen = q.stellingen.map(s => s[0]);
+  if (q.stellingen) Object.assign(v, { stellingen: o.stel.map(i => q.stellingen[i][0]), knoppen: q.knoppen, stijl: q.stijl, neutraal: q.neutraal });
+  if (q.reeks) v.reeks = q.reeks.map((x, i) => [x[0], o.reeks[i].map(j => x[1][j])]);
+  if (q.tekst) v.tekst = q.tekst;
+  if (q.bpm) v.bpm = q.bpm;
+  if (q.slagen) v.slagen = q.slagen;
   if (q.n) v.n = q.n;
   if (q.type === 'plaatje') v.perm = o.perm;
   if (q.code) { v.symbolen = q.symbolen; v.c = q.code.map((x, i) => (x + i * 3) % 6); }
@@ -257,7 +277,12 @@ const hintNr = () => Math.min(5, 1 + Math.floor((1 - resterend() / G.duur) * 5.6
 function hulpletters() { const q = huidig(), w = 1 - resterend() / G.duur, u = {}; if (w > .3) u[0] = q.woord[0]; if (w > .5) u[q.woord.length - 1] = q.woord.at(-1); if (w > .68) { const m = q.woord.length >> 1; u[m] = q.woord[m]; } return u; }
 
 function goedeAntwoord(q) {
-  if (q.type === 'getal') return `${nl(q.antwoord, q.stap < 1 ? 1 : 0)} ${q.eenheid}`;
+  if (q.tekst) return q.tekst;
+  if (q.bpm) return `${q.bpm} slagen per minuut`;
+  if (q.slagen) return 'Te vroeg, te laat of precies goed';
+  if (q.type === 'trek') return 'Van teen tot knie';
+  if (q.reeks) return q.reeks.map(x => `${x[0]} ${x[1][0]}`).join('\n');
+  if (isGetal(q)) return `${nl(q.antwoord, q.stap < 1 ? 1 : 0)} ${q.eenheid}`;
   if (q.opties) return q.opties[0];
   if (q.woord) return q.woord;
   if (q.kaart) return q.naam;
@@ -278,10 +303,15 @@ function kijkNa(q, o, a) {
     const g = r.filter((x, i) => x === i).length;
     return { f: Math.max(0, c / (n * (n - 1) / 2)), e: `${g} van de ${n} op de goede plek` };
   }
-  if (q.type === 'getal') { const d = Math.abs(a - q.antwoord), k = q.stap < 1 ? 1 : 0; return { f: d <= q.stap ? 1 : Math.max(0, 1 - d / q.marge), e: d < q.stap / 2 ? 'Precies goed!' : `Je zat er ${nl(d, k)} ${q.eenheid} naast` }; }
+  if (q.tekst) return { f: a >= q.tekst.length ? 1 : a / q.tekst.length * .6, e: a >= q.tekst.length ? '' : `${a} van de ${q.tekst.length} tekens` };
+  if (q.slagen) return { f: a / 100, e: `${a}% raak` };
+  if (q.bpm) return { f: Math.max(0, Math.min(1, 1 - (a[0] / 1000 - .025) / .2)), e: `Jij tikte ${a[1]} per minuut, het hart ${q.bpm}` };
+  if (q.type === 'trek') return { f: a >= 100 ? 1 : a / 100 * .5, e: a >= 100 ? '' : `Tot ${a}% gekomen` };
+  if (q.reeks) { const g = a.filter((x, i) => o.reeks[i][x] === 0).length; return { f: Math.max(0, (g - (a.length - g) / 3) / q.reeks.length), e: `${g} van de ${q.reeks.length} goed` }; }
+  if (isGetal(q)) { const d = Math.abs(a - q.antwoord), k = q.stap < 1 ? 1 : 0; return { f: d <= q.stap ? 1 : Math.max(0, 1 - d / q.marge), e: d < q.stap / 2 ? 'Precies goed!' : `Je zat er ${nl(d, k)} ${q.eenheid} naast` }; }
   if (q.kaart) { const g = Kaart.naarGeo(KAARTEN[q.kaart], a[0], a[1]), km = Kaart.km(g, q.plek); return { f: km < q.schaal * .12 ? 1 : Math.exp(-((km / q.schaal) ** 1.2)), e: `${nl(km)} km ernaast`, km }; }
   if (q.woord) return { f: a === q.woord ? 1 : 0 };
-  if (q.stellingen) { const g = a.filter((x, i) => x === q.stellingen[i][1]).length, x = a.length - g; return { f: Math.max(0, (g - x) / q.stellingen.length), e: `${g} van de ${q.stellingen.length} goed` }; }
+  if (q.stellingen) { const g = a.filter((x, i) => x === q.stellingen[o.stel[i]][1]).length, x = a.length - g; return { f: Math.max(0, (g - x) / q.stellingen.length), e: `${g} van de ${q.stellingen.length} goed` }; }
   if (q.type === 'ballen') return { f: a >= q.n ? 1 : a / q.n * .5, e: a >= q.n ? '' : `Tot bal ${a} gekomen` };
   if (q.type === 'plaatje') return { f: a >= 12 ? 1 : a / 12 * .5, e: a >= 12 ? '' : `${a} van de 12 vakjes goed` };
   if (q.code) return a[0] ? { f: 1, e: `In ${a[1]} ${a[1] === 1 ? 'poging' : 'pogingen'}` } : { f: a[1] / 4 * .3, e: 'Kluis bleef dicht' };
@@ -291,9 +321,9 @@ function kijkNa(q, o, a) {
 function rangen() { spelers().sort((a, b) => b[1].s - a[1].s || a[1].n.localeCompare(b[1].n)).forEach(([, p], i) => { p.r = i + 1; }); }
 
 function publiek() {
-  const q = huidig(), s = { sessie: G.sessie, v: ++G.v, fase: G.fase === 'sluit' ? 'vraag' : G.fase, n: G.n, tot: G.lijst.length, duur: G.duur, over: resterend(), pauze: G.pauze, baas: G.baas, weg: G.weg, sp: {} };
-  for (const [id, p] of spelers()) s.sp[id] = { n: p.n, k: p.k, s: p.s, r: p.r, q: p.q, d: G.fase === 'onthul' ? p.d : null, j: p.j };
-  if (G.fase === 'intro') s.intro = { cat: q.cat, soort: SOORT[q.type], uitleg: UITLEG[q.type], inzet: q.inzet };
+  const q = huidig(), s = { app: 3, sessie: G.sessie, v: ++G.v, fase: G.fase === 'sluit' ? 'vraag' : G.fase, n: G.n, tot: G.lijst.length, duur: G.duur, over: resterend(), pauze: G.pauze, baas: G.baas, weg: G.weg, sp: {} };
+  for (const [id, p] of spelers()) s.sp[id] = { n: p.n, k: p.k, s: p.s, r: p.r, q: p.q, d: G.fase === 'onthul' ? p.d : null, j: p.j, c: p.c };
+  if (G.fase === 'intro') s.intro = { cat: q.cat, soort: q.soort || SOORT[q.type], uitleg: q.uitleg || UITLEG[q.type], inzet: q.inzet };
   if (s.fase === 'vraag') s.vraag = openbaar();
   if (G.fase === 'onthul') s.onthul = { id: q.id, tekst: goedeAntwoord(q), weetje: q.weetje };
   return s;
@@ -305,9 +335,9 @@ function naar(fase) {
   const q = huidig();
   if (fase === 'intro') { loopt(q.inzet ? 5000 : 8000); Geluid.whoesj(); }
   if (fase === 'inzet') { loopt(15000); Geluid.whoesj(); }
-  if (fase === 'vraag') { loopt(q.tijd * 1000); vorigeTik = 99; hintGezien = 0; if (q.type === 'melodie') speel(); }
+  if (fase === 'vraag') { loopt(q.tijd * 1000); vorigeTik = 99; hintGezien = 0; if (q.type === 'melodie') speel(); if (q.bpm) Geluid.piep(7, 60000 / q.bpm); }
   if (fase === 'sluit') { G.duur = G.duur; eind = 0; sluitOm = Date.now() + 1700; Geluid.gong(); }
-  if (fase === 'onthul') { reken(); loopt({ snel: 22000, koppel: 15000, kaart: 14000 }[q.type] || 13000); setTimeout(() => Geluid.goed(), 250); if (q.type === 'melodie') setTimeout(() => G.fase === 'onthul' && Geluid.lied(q.lied, 105), 1100); }
+  if (fase === 'onthul') { reken(); loopt({ snel: 20000, reeks: 17000, koppel: 15000, kaart: 14000 }[q.type] || 13000); setTimeout(() => Geluid.goed(), 250); if (q.type === 'melodie') setTimeout(() => G.fase === 'onthul' && Geluid.lied(q.lied, 105), 1100); }
   if (fase === 'stand') loopt(9000);
   if (fase === 'einde') { G.duur = G.over = 0; setTimeout(() => Geluid.fanfare(), 2600); }
   teken(); zend();
@@ -318,15 +348,19 @@ function reken() {
   const q = huidig(), o = G.lijst[G.n], a = G.antw[q.id] || {};
   for (const [id, p] of spelers()) {
     p.vorig = p.r; const x = a[id];
-    if (!x) { p.d = null; if (q.inzet) { const i = Math.round(p.s * (G.inzet[id] || 0) / 100); p.s -= i; if (i) p.d = { p: -i, b: 0, f: 0 }; } continue; }
-    const { f, e, km } = kijkNa(q, o, x.a), snel = Math.max(0, 1 - x.ms / (q.tijd * 1000 / snelTest));
+    if (!x) { p.d = null; if (!q.inzet) p.c = 0; if (q.inzet) { const i = Math.round(p.s * (G.inzet[id] || 0) / 100); p.s -= i; if (i) p.d = { p: -i, b: 0, f: 0 }; } continue; }
+    let na = { f: 0 }; try { na = kijkNa(q, o, x.a); } catch (e) { /* onleesbaar antwoord telt als fout */ }
+    const { f, e, km } = na, tempo = Math.max(0, 1 - x.ms / (q.tijd * 1000 / snelTest)), snel = q.vast ? f : tempo;
+    // Drie keer snel en goed achter elkaar: combo, met elke keer een hogere bonus
+    if (!q.inzet) { p.c = f >= .8 && snel >= .4 ? (p.c || 0) + 1 : 0; p.m = Math.max(p.m || 0, p.c); }
+    const cb = !q.inzet && p.c >= 3 ? Math.min(300, 50 * (p.c - 1)) : 0;
     let bonus = Math.round(400 * snel * f), pt = Math.round(600 * f) + bonus;
     const j = p.j === G.n;
     if (q.inzet) { const i = Math.round(p.s * (G.inzet[id] || 0) / 100); pt = f ? pt + i : -i; }
-    else if (j) pt *= 2;
-    p.d = { p: pt, b: bonus, f: +f.toFixed(3), j: j && !q.inzet ? 1 : 0, e, km };
+    else pt = (j ? pt * 2 : pt) + cb;
+    p.d = { p: pt, b: bonus, f: +f.toFixed(3), j: j && !q.inzet ? 1 : 0, e, km, c: q.inzet ? 0 : p.c, cb };
     p.s = Math.max(0, p.s + pt);
-    (G.hist[id] = G.hist[id] || []).push({ t: q.type, f, snel });
+    (G.hist[id] = G.hist[id] || []).push({ n: G.n, t: q.type, f, snel, ms: q.vast ? null : x.ms * snelTest });
   }
   rangen();
 }
@@ -400,7 +434,7 @@ function bericht(m) {
 // ---------- Beeld
 const koptekst = (q, klok) => `<div class="kop"><div style="flex:1"><div class="cat">${esc(q.cat)} · vraag ${G.n + 1} van ${G.lijst.length}</div><h2>${esc(q.titel)}</h2>${q.sub ? `<p class="sub">${esc(q.sub)}</p>` : ''}</div>${klok ? '<div id="tijd"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" stroke="#0a3024"/><circle id="boog" cx="50" cy="50" r="44" stroke="#f7bb3a" stroke-linecap="round" stroke-dasharray="276.500"/></svg><b></b></div>' : ''}</div>`;
 function klokje(s, r) { const t = $('#tijd'); if (!t) return; t.lastChild.textContent = s; $('#boog').style.strokeDashoffset = 276.5 * (1 - r); t.classList.toggle('laat', s <= 5); }
-function strip() { const s = $('.strip'); if (!s) return; s.innerHTML = spelers().map(([, p]) => `<div class="${p.q === huidig().id ? 'ja' : ''}">${bal(p.k)}${esc(p.n)}</div>`).join(''); }
+function strip() { const s = $('.strip'); if (!s) return; s.innerHTML = spelers().map(([, p]) => `<div class="${p.q === huidig().id ? 'ja' : ''}${p.c >= 3 ? ' heet' : ''}">${p.c >= 3 ? VLAM : ''}${bal(p.k)}${esc(p.n)}</div>`).join(''); }
 const boom = `<svg viewBox="0 0 600 700" aria-hidden="true"><path d="M262 640h76v50h-76z" fill="#6b3a1e"/><path d="M300 60l104 150h-46l122 170h-60l170 262H10l170-262h-60l122-170h-46z" fill="#1c7a4c"/><path d="M300 60l104 150h-46l122 170h-60l170 262H300z" fill="#196c43"/><path d="M214 236q92 44 168-10M150 408q150 64 310-16M70 596q230 74 470-20" fill="none" stroke="#f7bb3a" stroke-width="5" stroke-dasharray="1 17" stroke-linecap="round"/><path d="M300 4l17 36 39 5-29 27 8 39-35-19-35 19 8-39-29-27 39-5z" fill="#f7bb3a"/></svg>`;
 const PLEK = []; [[1, 17], [2, 29], [3, 42], [4, 55], [4, 68], [5, 80]].forEach(([c, y]) => { for (let i = 0; i < c; i++) PLEK.push([50 + (i - (c - 1) / 2) * 19.5, y]); });
 const PLEKVOLG = [0, 3, 1, 2, 5, 4, 7, 8, 6, 9, 11, 12, 10, 13, 16, 15, 17, 14, 18];
@@ -423,6 +457,14 @@ const telGoed = (q, fn) => { const l = Object.values(G.antw[q.id] || {}); return
 const snelst = (q, n = 5) => Object.entries(G.antw[q.id] || {}).filter(([id]) => G.sp[id] && G.sp[id].d && G.sp[id].d.f >= .999).sort((a, b) => a[1].ms - b[1].ms).slice(0, n);
 const toplijst = (q, n = 5, leeg = 'Niemand had hem helemaal goed') => { const l = snelst(q, n); return l.length ? `<div class="lijst" style="width:30rem">${l.map(([id, x], i) => `<div style="animation-delay:${i * .12}s"><b>${i + 1}</b>${bal(G.sp[id].k)}${esc(G.sp[id].n)}<em>${nl(x.ms / 1000, 1)} s</em></div>`).join('')}</div>` : `<h2 style="font-size:2rem">${leeg}</h2>`; };
 
+// Lijstje met de besten, voor spellen zonder goed of fout
+const besten = (q, tekst, n = 5) => { const l = Object.entries(G.antw[q.id] || {}).filter(([id, x]) => G.sp[id] && G.sp[id].d && x.a !== null).sort((a, b) => G.sp[b[0]].d.f - G.sp[a[0]].d.f || a[1].ms - b[1].ms).slice(0, n); return l.length ? `<div class="lijst" style="width:32rem">${l.map(([id, x], i) => `<div style="animation-delay:${i * .12}s"><b>${i + 1}</b>${bal(G.sp[id].k)}${esc(G.sp[id].n)}<em>${tekst(x.a)}</em></div>`).join('')}</div>` : '<h2 style="font-size:2rem">Niemand deed mee</h2>'; };
+// De traagste van de laatste drie vragen
+const GRAP = ['Haast is toch slecht voor de spijsvertering.', 'Er is ook niemand die je opjaagt.', 'De verbinding met de bank is wel stabiel.', 'Goed ding wil lange weile.', 'Wij wachten wel. Doen we al de hele avond.', 'Zelfs de kerststol was sneller op.'];
+function slak() {
+  const l = spelers().map(([id, p]) => { const h = (G.hist[id] || []).filter(x => x.n > G.n - 3 && x.ms); return [p.n, h.length ? h.reduce((a, x) => a + x.ms, 0) / h.length : 0]; }).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  return l.length > 1 ? `<p class="slak">De Gouden Slak: <b>${esc(l[0][0])}</b>, gemiddeld ${nl(l[0][1] / 1000)} tellen. ${GRAP[Math.floor(G.n / 3) % GRAP.length]}</p>` : '';
+}
 function tussentijds() {
   const q = huidig(), l = $('.lijf'); if (!l || G.fase !== 'vraag') return;
   if (q.hints) { const n = hintNr(), d = l.querySelector('.hints2'); while (d.children.length < n) { [...d.children].forEach(c => c.classList.remove('in')); const x = document.createElement('div'); x.className = 'in'; x.textContent = q.hints[d.children.length]; d.append(x); } }
@@ -437,7 +479,13 @@ const VRAAG = {
   getal: q => `<div class="stapel"><div class="reus">? ${esc(q.eenheid)}</div><p style="font-size:1.500rem;font-weight:700">Ergens tussen ${nl(q.min)} en ${nl(q.max)} ${esc(q.eenheid)}</p></div>`,
   kaart: q => `<div class="tv-kaart">${Kaart.svg(q.kaart)}</div>`,
   woord: (q, v) => `<div class="stapel"><div class="woordrij los">${v.letters.map((l, i) => `<span style="animation-delay:${-i * .35}s">${l}</span>`).join('')}</div><div class="woordrij" id="gaten">${v.letters.map(() => '<span></span>').join('')}</div></div>`,
-  snel: () => telefoon('Tien stellingen op je telefoon. Ga!'),
+  snel: q => q.stijl === 'bord' ? `<div class="stapel"><div class="bordje">Krabbeldam?</div><p class="groot2">Tien plaatsnamen op je telefoon. Welke bestaan echt?</p></div>` : telefoon(q.tv || (q.stijl === 'wet' ? 'Tien wetten op je telefoon. De helft hebben we zelf bedacht.' : 'Tien stellingen op je telefoon. Ga!')),
+  sms: q => `<div class="stapel"><div class="lcd2">${esc(q.tekst)}</div><p class="groot2">Jongeren: elke knop heeft drie of vier letters. Vraag een volwassene om hulp.</p></div>`,
+  timing: () => telefoon('Acht ballen, steeds een andere snelheid. Ogen op de cirkel!'),
+  ritme: () => `<div class="stapel"><svg class="ecg" viewBox="0 0 600 180"><path pathLength="1000" d="M0 100h70l12-16 12 16h20l10 14 16-94 18 134 12-54h30l16-22 16 22h70h50l12-16 12 16h20l10 14 16-94 18 134 12-54h30l16-22 16 22h70"/></svg><p class="groot2">Onthoud het ritme. Straks valt de monitor stil en ben jij het hart.</p></div>`,
+  kraan: () => telefoon('Vul het bad. De kraan loopt steeds harder!'),
+  trek: () => telefoon('Omhoog vegen, zo snel je kunt. Loslaten is zakken.'),
+  reeks: () => telefoon('Acht liedjes in emoji. Zingen mag, voorzeggen niet.'),
   ballen: () => telefoon('Zoek 1, dan 2, dan 3… Wie heeft de boom als eerste af?'),
   plaatje: () => `<div class="naast"><img class="poster" src="${PLAATJE}" alt="De kerstkaart zoals hij moet worden"><p style="font-size:1.700rem;font-weight:700;max-width:18rem">Zo moet hij worden. Tik twee vakjes aan om ze te wisselen.</p></div>`,
   kluis: q => `<div class="stapel"><div class="kluisrij"><span>?</span><span>?</span><span>?</span><span>?</span></div><p style="font-size:1.300rem;font-weight:700">Kies uit ${q.symbolen.join(' ')}</p></div>`,
@@ -460,7 +508,13 @@ const ONTHUL = {
     return `<div class="naast"><div class="tv-kaart">${Kaart.svg(q.kaart, pins + `<path transform="translate(${x} ${y}) scale(1.25)" d="M0-17l5 11 12 1.500-9 8 2.500 12L0 9.500-10.500 15.500l2.500-12-9-8 12-1.500z" fill="#d7263d" stroke="#fff" stroke-width="2"/>`)}</div>${top.length ? `<div class="lijst">${top.map(([id], i) => `<div><b>${i + 1}</b>${bal(G.sp[id].k)}${esc(G.sp[id].n)}<em>${nl(G.sp[id].d.km)} km</em></div>`).join('')}</div>` : ''}</div>`;
   },
   woord: q => `<div class="stapel"><div class="woordrij">${[...q.woord].map((l, i) => `<span class="a" style="animation-delay:${i * .07}s">${l}</span>`).join('')}</div>${toplijst(q, 3, 'Niemand kreeg hem af')}</div>`,
-  snel: q => `<div class="stel2">${q.stellingen.map(([t, w, u], i) => `<div class="${w ? 'w' : 'n'}"><span>${esc(t)}</span><b>${w ? 'Waar' : 'Niet waar'}</b><small>${u ? esc(u) + ' · ' : ''}${telGoed(q, a => a[i] === w)} goed</small></div>`).join('')}</div>`,
+  sms: q => `<div class="naast"><div class="lcd2" style="font-size:2.200rem;padding:1.200rem 1.400rem">MERRY<br>CHRISTMAS</div>${toplijst(q, 5, 'Niemand kreeg hem verstuurd')}</div>`,
+  timing: q => besten(q, a => `${a}% raak`),
+  ritme: q => besten(q, a => `${a[1]} per minuut`),
+  kraan: q => ONTHUL.getal(q),
+  trek: q => toplijst(q, 5, 'Alle kousen hangen nog op de enkels'),
+  reeks: (q, o) => `<div class="emos">${q.reeks.map((x, i) => `<div><span>${x[0]}</span>${esc(x[1][0])}<b>${telGoed(q, a => o.reeks[i][a[i]] === 0)}</b></div>`).join('')}</div>`,
+  snel: (q, o) => `<div class="stel2 ${q.neutraal ? 'neutraal' : ''}">${q.stellingen.map(([t, w, u], i) => `<div class="${w ? 'w' : 'n'}"><span>${esc(t)}</span><b>${esc((q.knoppen || ['Niet waar', 'Waar'])[w])}</b><small>${u ? esc(u) + ' · ' : ''}${telGoed(q, a => a[o.stel.indexOf(i)] === w)} goed</small></div>`).join('')}</div>`,
   ballen: q => toplijst(q, 5, 'Niemand kreeg de boom af'),
   plaatje: q => `<div class="naast"><img class="poster" src="${PLAATJE}" alt="">${toplijst(q, 5, 'Niemand kreeg hem heel')}</div>`,
   kluis: q => `<div class="naast"><div class="kluisrij" style="gap:.6rem">${q.code.map(i => `<span style="width:5rem;height:5rem">${q.symbolen[i]}</span>`).join('')}</div>${toplijst(q, 5, 'De kluis bleef dicht')}</div>`,
@@ -471,9 +525,10 @@ function prijzen() {
   const gem = l => l.length ? l.reduce((a, b) => a + b, 0) / l.length : null;
   return [
     ['Snelste vinger', best(h => { const g = h.filter(x => x.f > .9); return g.length > 2 ? gem(g.map(x => x.snel)) : null; })],
-    ['Beste kaartlezer', best(h => gem(h.filter(x => x.t === 'kaart').map(x => x.f)))],
-    ['Puzzelkoning(in)', best(h => { const g = h.filter(x => ['woord', 'plaatje', 'ballen', 'kluis', 'som'].includes(x.t)); return g.length > 1 ? gem(g.map(x => x.f + x.snel)) : null; })],
-    ['Meeste vragen helemaal goed', best(h => h.filter(x => x.f > .999).length)]
+    ['Puzzelkoning(in)', best(h => { const g = h.filter(x => ['woord', 'plaatje', 'ballen', 'kluis', 'som', 'sms', 'trek'].includes(x.t)); return g.length > 1 ? gem(g.map(x => x.f + x.snel)) : null; })],
+    ['Meeste vragen helemaal goed', best(h => h.filter(x => x.f > .999).length)],
+    ['Langste combo', (() => { const l = spelers().map(x => x[1]).sort((a, b) => (b.m || 0) - (a.m || 0))[0]; return l && l.m >= 3 ? `${l.n}, ${l.m} op rij` : null; })()],
+    ['De Gouden Slak', best(h => { const g = h.filter(x => x.ms); return g.length > 2 ? gem(g.map(x => 1 - x.snel)) : null; })]
   ].filter(x => x[1]);
 }
 function teken() {
@@ -493,19 +548,19 @@ function teken() {
     $('#hangers').onclick = e => { const c = e.target.closest('.hang'); if (!c) return; const id = c.dataset.id; if (e.target.tagName === 'U') { delete G.sp[id]; G.weg.push(id); if (G.baas === id) G.baas = null; } else G.baas = G.baas === id ? null : id; lobbySpelers(); zend(); };
     lijnen(); return lobbySpelers();
   }
-  if (f === 'intro') { vak.innerHTML = `<div class="intro"><div class="cat">${esc(q.cat)}</div><h1>${q.inzet ? 'De laatste vraag' : esc(SOORT[q.type])}</h1><p>${q.inzet ? 'Je mag punten inzetten. Kies op je telefoon hoeveel je durft.' : esc(UITLEG[q.type])}</p><div class="jokers"></div></div>`; return jokers(); }
+  if (f === 'intro') { vak.innerHTML = `<div class="intro"><div class="cat">${esc(q.cat)}</div><h1${(q.soort || SOORT[q.type]).length > 17 ? ' style="font-size:5rem"' : ''}>${q.inzet ? 'De laatste vraag' : esc(q.soort || SOORT[q.type])}</h1><p>${q.inzet ? 'Je mag punten inzetten. Kies op je telefoon hoeveel je durft.' : esc(q.uitleg || UITLEG[q.type])}</p><div class="jokers"></div></div>`; return jokers(); }
   if (f === 'inzet') { vak.innerHTML = `<div class="intro"><h1>Alles of niets?</h1><p>Goed antwoord: je inzet komt erbij. Fout: je bent hem kwijt.</p><div class="cat" style="font-size:2.400rem">Het gaat over de Top 2000</div></div>`; return; }
   if (f === 'vraag') { vak.innerHTML = `${koptekst(q, true)}<div class="lijf">${VRAAG[q.type](q, openbaar())}</div><div class="strip"></div>`; strip(); return tussentijds(); }
   if (f === 'onthul') { vak.innerHTML = `${koptekst(q)}<div class="lijf">${ONTHUL[q.type](q, o)}</div><div class="weetje">${esc(q.weetje)}</div>`; return; }
   if (f === 'stand') {
-    const l = spelers().sort((a, b) => a[1].r - b[1].r), h = Math.min(3, 26 / l.length), max = Math.max(1, l[0][1].s);
-    vak.innerHTML = `<h2 style="font-size:2.600rem;text-align:center;margin-bottom:.8rem">Tussenstand</h2><div class="stand" style="font-size:${Math.min(1.05, h / 2.1)}rem">${l.map(([id, p]) => `<div data-r="${p.r}" class="${p.r === 1 ? 'een' : ''}" style="top:${((p.vorig || p.r) - 1) * h}rem"><span class="r">${p.r}</span>${bal(p.k)}<span class="n">${esc(p.n)}</span><span class="b"><i style="width:0"></i></span><span class="p">${nl(p.s)}</span></div>`).join('')}</div>`;
+    const l = spelers().sort((a, b) => a[1].r - b[1].r), h = Math.min(3, 24 / l.length), max = Math.max(1, l[0][1].s);
+    vak.innerHTML = `<h2 style="font-size:2.600rem;text-align:center;margin-bottom:.4rem">Tussenstand</h2>${slak()}<div class="stand" style="font-size:${Math.min(1.05, h / 2.1)}rem">${l.map(([id, p]) => `<div data-r="${p.r}" class="${p.r === 1 ? 'een' : ''}" style="top:${((p.vorig || p.r) - 1) * h}rem"><span class="r">${p.r}</span>${bal(p.k)}<span class="n">${esc(p.n)}${p.c >= 3 ? `<em>×${p.c}</em>` : ''}</span><span class="b"><i style="width:0"></i></span><span class="p">${nl(p.s)}</span></div>`).join('')}</div>`;
     setTimeout(() => document.querySelectorAll('.stand>div').forEach((d, i) => { d.style.top = (d.dataset.r - 1) * h + 'rem'; d.querySelector('i').style.width = l[i][1].s / max * 100 + '%'; }), 350);
     return;
   }
   if (f === 'einde') {
     const l = spelers().sort((a, b) => a[1].r - b[1].r).map(x => x[1]);
-    vak.innerHTML = `<div class="einde"><div class="podium">${[[l[1], 8, 3.6, 1.2], [l[0], 12, 5.6, 2.4], [l[2], 5, 3, 0]].map(([p, h, b, d], i) => p ? `<div style="animation-delay:${d}s">${bal(p.k).replace('class="bal', `style="font-size:${b}rem" class="bal`)}<strong>${esc(p.n)}</strong><div class="blok" style="height:${h}rem${i === 1 ? ';background:var(--goud);color:#2c1c00' : ''}">${p.r}<small>${nl(p.s)}</small></div></div>` : '').join('')}</div><div style="align-self:center">${prijzen().map(([t, n]) => `<div class="prijs"><b>${t}</b>${esc(n)}</div>`).join('')}<div class="rest">${l.slice(3).map(p => `<div>${p.r}. ${esc(p.n)} ${nl(p.s)}</div>`).join('')}</div></div></div>`;
+    vak.innerHTML = `<div class="einde"><div class="podium">${[[l[1], 8, 3.6, 1.2], [l[0], 12, 5.6, 2.4], [l[2], 6.2, 3, 0]].map(([p, h, b, d], i) => p ? `<div style="animation-delay:${d}s">${bal(p.k).replace('class="bal', `style="font-size:${b}rem" class="bal`)}<strong>${esc(p.n)}</strong><div class="blok" style="height:${h}rem${i === 1 ? ';background:var(--goud);color:#2c1c00' : ''}">${p.r}<small>${nl(p.s)}</small></div></div>` : '').join('')}</div><div style="align-self:center">${prijzen().map(([t, n]) => `<div class="prijs"><b>${t}</b>${esc(n)}</div>`).join('')}<div class="rest">${l.slice(3).map(p => `<div>${p.r}. ${esc(p.n)} ${nl(p.s)}</div>`).join('')}</div></div></div>`;
     vlokken = 220;
   }
 }
@@ -541,6 +596,8 @@ addEventListener('keydown', e => {
 });
 async function begin(g, verder) {
   G = g; for (const p of Object.values(G.sp)) p.t = Date.now();
+  // Hervat spel van vóór een update: vragen met een nieuwe spelvorm opnieuw klaarzetten
+  G.lijst = G.lijst.filter(o => Q[o.id]).map(o => { const n = maakVraag(Q[o.id]); return Object.keys(n).every(k => k in o) ? o : n; });
   if (verder && !G.pauze) eind = Date.now() + (g.over || 0);
   if (G.fase === 'sluit') G.fase = 'vraag';
   teken();
