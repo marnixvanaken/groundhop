@@ -161,7 +161,8 @@ const $ = s => document.querySelector(s), vak = $('#vak');
 const Q = Object.fromEntries(VRAGEN.map(q => [q.id, q]));
 const nl = (x, d = 0) => Number(x).toLocaleString('nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d });
 const snelTest = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? +(new URLSearchParams(location.search).get('tempo') || 1) : 1;
-let net = null, G = null, servers = 0;
+let net = null, G = null, servers = 0, aantalLijnen = 0;
+const lijnen = () => { const l = $('#lijnen'); if (l) l.textContent = servers ? `Verbinding: ${servers} van ${aantalLijnen} lijnen.` : ''; };
 
 // ---------- Geluid: alles wordt ter plekke gemaakt, er hoeft niets te laden
 const Geluid = (() => {
@@ -451,7 +452,7 @@ const ONTHUL = {
   ballen: q => toplijst(q, 5, 'Niemand kreeg de boom af'),
   plaatje: q => `<div class="naast"><img class="poster" src="${PLAATJE}" alt="">${toplijst(q, 5, 'Niemand kreeg hem heel')}</div>`,
   kluis: q => `<div class="naast"><div class="kluisrij" style="gap:.6rem">${q.code.map(i => `<span style="width:5rem;height:5rem">${q.symbolen[i]}</span>`).join('')}</div>${toplijst(q, 5, 'De kluis bleef dicht')}</div>`,
-  som: q => `<div class="naast"><div class="reus" style="font-size:4.200rem">${esc(q.oplossing)}</div>${toplijst(q, 4, 'Niemand had hem goed')}</div>`
+  som: q => `<div class="naast"><div class="reus" style="font-size:3.600rem;white-space:nowrap">${esc(q.oplossing)}</div>${toplijst(q, 4, 'Niemand had hem goed')}</div>`
 };
 function prijzen() {
   const best = fn => { const l = spelers().map(([id, p]) => [p, fn(G.hist[id] || [])]).filter(x => x[1] !== null && !isNaN(x[1])).sort((a, b) => b[1] - a[1]); return l.length && l[0][1] > 0 ? l[0][0].n : null; };
@@ -473,12 +474,12 @@ function teken() {
     const url = `${location.origin}/kerst/?k=${G.code}${ws}`, qr = qrcode(0, 'M'); qr.addData(url); qr.make();
     vak.innerHTML = `<div class="lobby"><div class="denb">${boom}<div id="hangers"></div></div><div class="rechts"><h1>Kerstquiz 2026</h1><div class="qr">${qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}<div><p>Scan met je telefoon, of ga naar</p><p><b>${esc(location.host)}/kerst</b></p><p style="margin-top:.6rem">met de code</p><div class="code">${G.code}</div></div></div>
     <div class="opt" id="len">${[1, 2, 3].map(l => `<button data-l="${l}" aria-pressed="${G.lengte === l}">${LENGTES[l]}: ${telt(l)}${l === 1 ? ' vragen' : ''}</button>`).join('')}<button id="auto" style="margin-left:.8rem" aria-pressed="${G.auto}">Loopt vanzelf door</button></div>
-    <div><button class="start" id="start" disabled>Wachten op spelers</button></div><p class="klein">Klik op een bal in de boom: die speler wordt spelleider en kan vanaf de telefoon doorklikken en pauzeren.</p></div></div>`;
+    <div><button class="start" id="start" disabled>Wachten op spelers</button></div><p class="klein">Klik op een bal in de boom: die speler wordt spelleider en kan vanaf de telefoon doorklikken en pauzeren. <span id="lijnen"></span></p></div></div>`;
     $('#len').onclick = e => { const l = e.target.dataset.l; if (l) { G.lengte = +l; document.querySelectorAll('#len [data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l)); bewaar(); } };
     $('#auto').onclick = () => { G.auto = !G.auto; $('#auto').setAttribute('aria-pressed', G.auto); bewaar(); };
     $('#start').onclick = () => { Geluid.wek(); door(); };
     $('#hangers').onclick = e => { const c = e.target.closest('.hang'); if (!c) return; const id = c.dataset.id; if (e.target.tagName === 'U') { delete G.sp[id]; G.weg.push(id); if (G.baas === id) G.baas = null; } else G.baas = G.baas === id ? null : id; lobbySpelers(); zend(); };
-    return lobbySpelers();
+    lijnen(); return lobbySpelers();
   }
   if (f === 'intro') { vak.innerHTML = `<div class="intro"><div class="cat">${esc(q.cat)}</div><h1>${q.inzet ? 'De laatste vraag' : esc(SOORT[q.type])}</h1><p>${q.inzet ? 'Je mag punten inzetten. Kies op je telefoon hoeveel je durft.' : esc(UITLEG[q.type])}</p><div class="jokers"></div></div>`; return jokers(); }
   if (f === 'inzet') { vak.innerHTML = `<div class="intro"><h1>Alles of niets?</h1><p>Goed antwoord: je inzet komt erbij. Fout: je bent hem kwijt.</p><div class="cat" style="font-size:2.400rem">Het gaat over de Top 2000</div></div>`; return; }
@@ -531,7 +532,7 @@ async function begin(g, verder) {
   if (verder && !G.pauze) eind = Date.now() + (g.over || 0);
   if (G.fase === 'sluit') G.fase = 'vraag';
   teken();
-  net = await Net.verbind(G.code, 'tv', bericht, (n, m) => { servers = n; const s = $('#melding'); s.hidden = n > 0; s.textContent = 'Geen internetverbinding, ik blijf proberen'; if (n && net) zend(); });
+  net = await Net.verbind(G.code, 'tv', bericht, (n, m) => { servers = n; aantalLijnen = m; lijnen(); const s = $('#melding'); s.hidden = n > 0; s.textContent = 'Geen internetverbinding, ik blijf proberen'; if (n && net) zend(); });
   zend(); if (/^(localhost|127)/.test(location.hostname)) window.quizTest = { G, door, zet: f => naar(f), open: openbaar };
   try { navigator.wakeLock && navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {}
 }

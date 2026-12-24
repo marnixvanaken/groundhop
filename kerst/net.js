@@ -1,13 +1,14 @@
 // Verbinding tussen tv en telefoons.
 //
-// De tv en elke telefoon praten via openbare MQTT-servers. Ze gebruiken er drie
-// tegelijk: valt er een uit, dan loopt het spel door op de andere. Berichten zijn
+// De tv en elke telefoon praten via openbare MQTT-servers. Ze gebruiken er een
+// paar tegelijk: valt er een uit, dan loopt het spel door op de andere. Berichten zijn
 // versleuteld met de spelcode en dubbele berichten worden genegeerd.
 
 window.Net = (() => {
   const lokaal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const eigen = lokaal && new URLSearchParams(location.search).get('ws');
   const SERVERS = eigen ? eigen.split(',') : [
+    'wss://mqtt.eclipseprojects.io:443/mqtt',
     'wss://broker.hivemq.com:8884/mqtt',
     'wss://broker.emqx.io:8084/mqtt',
     'wss://test.mosquitto.org:8081/mqtt'
