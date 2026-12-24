@@ -202,7 +202,7 @@ const LENGTES = { 1: 'Kort', 2: 'Normaal', 3: 'Lang' };
 const telt = l => VRAGEN.filter(q => q.lengte <= l).length;
 function nieuw() {
   const A = 'BCDFGHJKLMNPRSTVWZ', r = crypto.getRandomValues(new Uint8Array(4));
-  return { sessie: Net.willekeurig(3), code: [...r].map(x => A[x % A.length]).join(''), v: 0, fase: 'lobby', n: 0, sp: {}, lengte: 2, auto: true, lijst: [], antw: {}, inzet: {}, hist: {}, baas: null, weg: [], duur: 0, over: 0, pauze: false, gestart: Date.now() };
+  return { sessie: Net.willekeurig(3), code: [...r].map(x => A[x % A.length]).join(''), v: 0, fase: 'lobby', n: 0, sp: {}, lengte: 3, auto: true, lijst: [], antw: {}, inzet: {}, hist: {}, baas: null, weg: [], duur: 0, over: 0, pauze: false, gestart: Date.now() };
 }
 const bewaar = () => { try { localStorage.setItem('kq26tv', JSON.stringify({ ...G, over: resterend(), op: Date.now() })); } catch (e) {} };
 let eind = 0;
@@ -212,8 +212,20 @@ const spelers = () => Object.entries(G.sp);
 const online = p => Date.now() - p.t < 25000;
 const huidig = () => G.lijst[G.n] && Q[G.lijst[G.n].id];
 
+// Elke keer een andere volgorde. Een vraag wacht op de vragen in zijn na-lijst, en
+// twee keer dezelfde spelvorm of hetzelfde onderwerp na elkaar slaan we liefst over.
+function volgorde(qs) {
+  const rest = hussel(qs.filter(q => !q.inzet)), uit = [];
+  while (rest.length) {
+    const nog = new Set(rest.map(q => q.id)), v = uit[uit.length - 1] || {};
+    const vrij = rest.filter(q => !(q.na || []).some(id => nog.has(id)));
+    const k = vrij.find(q => q.type !== v.type && q.cat !== v.cat) || vrij.find(q => q.type !== v.type) || vrij[0];
+    uit.push(k); rest.splice(rest.indexOf(k), 1);
+  }
+  return uit.concat(qs.filter(q => q.inzet));
+}
 function maakLijst() {
-  G.lijst = VRAGEN.filter(q => q.lengte <= G.lengte).map(q => {
+  G.lijst = volgorde(VRAGEN.filter(q => q.lengte <= G.lengte)).map(q => {
     const o = { id: q.id }, reeks = n => [...Array(n).keys()];
     if (q.opties) o.perm = hussel(reeks(q.opties.length));
     if (q.paren) { o.perm = hussel(reeks(q.paren.length)); o.links = hussel(reeks(q.paren.length)); while (o.perm.every((x, i) => x === o.links[i])) o.perm = hussel(o.perm); }
@@ -328,7 +340,7 @@ function door() {
     const laatste = G.n >= G.lijst.length - 1;
     if (laatste) return naar('einde');
     const volg = Q[G.lijst[G.n + 1].id];
-    if (G.n % 2 === 1 || volg.cat !== q.cat) return naar('stand');
+    if (G.n % 3 === 2 || volg.inzet) return naar('stand');
     G.n++; return naar('intro');
   }
   if (f === 'stand') { G.n++; return naar('intro'); }
@@ -538,7 +550,7 @@ async function begin(g, verder) {
 }
 let oud = null; try { oud = JSON.parse(localStorage.getItem('kq26tv')); } catch (e) {}
 if (oud && oud.fase !== 'lobby' && oud.fase !== 'einde' && Date.now() - oud.op < 6 * 3600e3) {
-  vak.innerHTML = `<div class="intro"><h1 style="font-size:4rem">Er loopt nog een quiz</h1><p>Vraag ${oud.n + 1} van ${oud.lijst.length}, met ${Object.keys(oud.sp).length} spelers.</p><div class="opt" style="justify-content:center"><button class="start" id="ja" style="background:var(--rood);font-size:1.700rem">Verder spelen</button><button class="start" id="nee" style="background:var(--den2);box-shadow:none;font-size:1.700rem">Nieuwe quiz</button></div></div>`;
+  vak.innerHTML = `<div class="intro"><h1 style="font-size:4rem">Er loopt nog een quiz</h1><p>Vraag ${oud.n + 1} van ${oud.lijst.length}, met ${Object.keys(oud.sp).length} ${Object.keys(oud.sp).length === 1 ? 'speler' : 'spelers'}.</p><div class="opt" style="justify-content:center"><button class="start" id="ja" style="background:var(--rood);font-size:1.700rem">Verder spelen</button><button class="start" id="nee" style="background:var(--den2);box-shadow:none;font-size:1.700rem">Nieuwe quiz</button></div></div>`;
   $('#ja').onclick = () => { Geluid.wek(); begin(oud, true); }; $('#nee').onclick = () => { Geluid.wek(); begin(nieuw()); };
 } else begin(oud && oud.fase === 'lobby' && Date.now() - oud.op < 6 * 3600e3 ? oud : nieuw());
 }
