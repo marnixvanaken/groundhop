@@ -1,0 +1,21 @@
+@font-face{font-family:Lilita;src:url(/kerst/lettertype/lilita-one-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+2C60-2C7F;font-display:swap}
+@font-face{font-family:Lilita;src:url(/kerst/lettertype/lilita-one-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2212;font-display:swap}
+@font-face{font-family:Figtree;font-weight:500;src:url(/kerst/lettertype/figtree-latin-500-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Figtree;font-weight:700;src:url(/kerst/lettertype/figtree-latin-700-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Figtree;font-weight:900;src:url(/kerst/lettertype/figtree-latin-900-normal.woff2) format('woff2');font-display:swap}
+:root{color-scheme:dark;--den:#0f4232;--den2:#17573f;--den3:#0a3024;--room:#fff3dc;--inkt:#142a22;--rood:#d7263d;--rood2:#a5162b;--goud:#f7bb3a;--ijs:#8fd6dc;--goed:#8ed34a;--fout:#ff7b6b;--kop:Lilita,'Arial Rounded MT Bold',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--den);color:var(--room);font-family:Figtree,system-ui,sans-serif;font-weight:500}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--kop);font-weight:400;line-height:1.08;text-wrap:balance}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.bal{display:block;width:1em;height:1.08em}
+.kaart{display:block;width:100%;height:auto;border-radius:.6em}
+.kaart .zee{fill:#7cc4d4}
+.kaart .land path,.kaart path.land{fill:#f3e2bd;stroke:#b99a63;stroke-width:.7}
+.kaart path.ned{fill:#ffb85c}
+.kaart .stad circle{fill:#142a22}
+.kaart .stad text{font:700 15px Figtree,sans-serif;fill:#142a22}
+.k0{--k:var(--rood);--ki:#fff}.k1{--k:var(--goud);--ki:#2c1c00}.k2{--k:var(--ijs);--ki:#0b2c31}.k3{--k:#fff3dc;--ki:#142a22}.k4{--k:#f59ac1;--ki:#3f0d25}.k5{--k:#ff8a4c;--ki:#381400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
