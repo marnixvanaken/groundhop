@@ -47,7 +47,7 @@ window.VRAGEN = [
       ['Labrador hangt was op en haalt wereldrecord', 1, 'Met wasknijpers'], ['Golden retriever gekozen tot burgemeester in Drenthe', 0, '{h0} wil wel'], ['Bewoners vinden koe naast de trampoline', 1, 'In Waspik'], ['Frikandel krijgt plek op werelderfgoedlijst', 0, 'Terecht zou het zijn'], ['Loslopende hond legt snelweg een kwartier stil', 1, 'De A28, in juli'],
       ['Kamer stemt voor verplichte siësta in de zomer', 0, 'Helaas'], ['Wasbeer reist per ongeluk mee naar Wit-Rusland', 1, 'Vanuit Amerika'], ['Weerman biedt heel Limburg excuses aan voor de regen', 0], ['Braadworst van 65.000 legoblokjes is grootste ter wereld', 1, 'Twee meter lang'], ['Zwitserland verkoopt een halve berg aan Nederland', 0, 'Te duur']
     ],
-    weetje: 'De labrador is nu ook beschikbaar voor strijkwerk.' },
+    weetje: 'Een hond die de was ophangt. {h0} en {h1} doen alsof ze niets horen.' },
   { id: 'emoji', cat: 'Nieuws 2026', type: 'reeks', tijd: 45, finale: 1,
     soort: 'Emojinieuws', uitleg: 'Acht keer nieuws uit 2026 in emoji. Een fout kost een beetje.',
     titel: 'Welk nieuws uit 2026 is dit?', tv: 'Acht keer nieuws in emoji. {p6} heeft intussen nog soep.',

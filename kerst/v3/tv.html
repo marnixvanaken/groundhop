@@ -370,7 +370,7 @@ function kijkNa(q, o, a) {
 function rangen() { spelers().sort((a, b) => b[1].s - a[1].s || a[1].n.localeCompare(b[1].n)).forEach(([, p], i) => { p.r = i + 1; }); }
 
 function publiek() {
-  const q = huidig(), s = { app: 5, namen: NAMEN, honden: HONDEN, sessie: G.sessie, v: ++G.v, fase: G.fase === 'sluit' ? 'vraag' : G.fase, n: G.n, tot: G.lijst.length, duur: G.duur, over: resterend(), pauze: G.pauze, baas: G.baas, weg: G.weg, sp: {} };
+  const q = huidig(), s = { app: 6, namen: NAMEN, honden: HONDEN, sessie: G.sessie, v: ++G.v, fase: G.fase === 'sluit' ? 'vraag' : G.fase, n: G.n, tot: G.lijst.length, duur: G.duur, over: resterend(), pauze: G.pauze, baas: G.baas, weg: G.weg, sp: {} };
   for (const [id, p] of spelers()) s.sp[id] = { n: p.n, k: p.k, s: p.s, r: p.r, q: p.q, d: G.fase === 'onthul' ? p.d : null, j: p.j, c: p.c };
   if (G.fase === 'intro') s.intro = { cat: q.cat, soort: q.soort || SOORT[q.type], uitleg: q.uitleg || UITLEG[q.type], inzet: q.inzet };
   if (s.fase === 'vraag') s.vraag = openbaar();
