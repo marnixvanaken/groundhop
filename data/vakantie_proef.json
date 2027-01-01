@@ -1,0 +1,255 @@
+{
+ "versie": 1,
+ "gedraaid": "2027-01-01T17:29:16",
+ "bereikbaar": true,
+ "periode": [
+  "2027-02-22",
+  "2027-03-07"
+ ],
+ "competities": [
+  {
+   "naam": "Premier League",
+   "code": "GB1",
+   "saison_id": 2026,
+   "seizoen": "2026/27",
+   "bytes": 985780,
+   "duels": 380,
+   "met_datum": 380,
+   "gespeeld": 180,
+   "komend": 200,
+   "komend_met_tijd": 200,
+   "laatste": "2027-05-30",
+   "clubs": 20,
+   "in_periode": {
+    "2027-02-22": {
+     "duels": 1,
+     "met_tijd": 1,
+     "voorlopig": false
+    },
+    "2027-02-26": {
+     "duels": 1,
+     "met_tijd": 1,
+     "voorlopig": false
+    },
+    "2027-02-27": {
+     "duels": 7,
+     "met_tijd": 7,
+     "voorlopig": false
+    },
+    "2027-02-28": {
+     "duels": 2,
+     "met_tijd": 2,
+     "voorlopig": false
+    },
+    "2027-03-03": {
+     "duels": 10,
+     "met_tijd": 10,
+     "voorlopig": true
+    }
+   },
+   "voorbeelden": [
+    "2027-02-22 21:00 Brighton - Tottenham Hotspur",
+    "2027-02-26 21:00 Fulham - Leeds United",
+    "2027-02-27 13:30 Hull City - Manchester City FC",
+    "2027-02-27 16:00 Coventry City - AFC Bournemouth",
+    "2027-02-27 16:00 Crystal Palace - Sunderland AFC",
+    "2027-02-27 16:00 Everton - Nottingham Forest"
+   ]
+  },
+  {
+   "naam": "LaLiga",
+   "code": "ES1",
+   "saison_id": 2026,
+   "seizoen": "2026/27",
+   "bytes": 1008267,
+   "duels": 380,
+   "met_datum": 380,
+   "gespeeld": 172,
+   "komend": 208,
+   "komend_met_tijd": 30,
+   "laatste": "2027-05-30",
+   "clubs": 20,
+   "in_periode": {
+    "2027-02-28": {
+     "duels": 10,
+     "met_tijd": 0,
+     "voorlopig": true
+    },
+    "2027-03-07": {
+     "duels": 10,
+     "met_tijd": 0,
+     "voorlopig": true
+    }
+   },
+   "voorbeelden": [
+    "2027-02-28 --:-- Athletic Club - FC Barcelona",
+    "2027-02-28 --:-- Real Betis - Villarreal CF",
+    "2027-02-28 --:-- Celta de Vigo - RCD Espanyol",
+    "2027-02-28 --:-- Getafe - Deportivo Alavés",
+    "2027-02-28 --:-- Levante - Deportivo A Coruña",
+    "2027-02-28 --:-- Málaga - Atlético Madrid"
+   ]
+  },
+  {
+   "naam": "Major League Soccer",
+   "code": "MLS1",
+   "saison_id": 2026,
+   "seizoen": "2027",
+   "bytes": 303581,
+   "duels": 51,
+   "met_datum": 51,
+   "gespeeld": 0,
+   "komend": 51,
+   "komend_met_tijd": 50,
+   "laatste": "2027-03-07",
+   "clubs": 30,
+   "in_periode": {
+    "2027-02-22": {
+     "duels": 1,
+     "met_tijd": 1,
+     "voorlopig": false
+    },
+    "2027-02-27": {
+     "duels": 9,
+     "met_tijd": 9,
+     "voorlopig": false
+    },
+    "2027-02-28": {
+     "duels": 5,
+     "met_tijd": 5,
+     "voorlopig": false
+    },
+    "2027-03-04": {
+     "duels": 9,
+     "met_tijd": 9,
+     "voorlopig": false
+    },
+    "2027-03-06": {
+     "duels": 5,
+     "met_tijd": 5,
+     "voorlopig": false
+    },
+    "2027-03-07": {
+     "duels": 9,
+     "met_tijd": 8,
+     "voorlopig": false
+    }
+   },
+   "voorbeelden": [
+    "2027-02-22 01:00 LAFC - San Diego FC",
+    "2027-02-27 19:00 Columbus - Philadelphia Union",
+    "2027-02-27 20:00 New England - D.C. United",
+    "2027-02-27 20:00 RB New York - Nashville SC",
+    "2027-02-27 21:00 Cincinnati - New York City FC",
+    "2027-02-27 21:00 Toronto - CF Montréal"
+   ]
+  },
+  {
+   "naam": "J1 League",
+   "code": "JAP1",
+   "saison_id": 2026,
+   "seizoen": "2026/27",
+   "bytes": 1003333,
+   "duels": 379,
+   "met_datum": 379,
+   "gespeeld": 199,
+   "komend": 180,
+   "komend_met_tijd": 169,
+   "laatste": "2027-06-06",
+   "clubs": 20,
+   "in_periode": {
+    "2027-02-24": {
+     "duels": 3,
+     "met_tijd": 3,
+     "voorlopig": false
+    },
+    "2027-02-27": {
+     "duels": 6,
+     "met_tijd": 6,
+     "voorlopig": false
+    },
+    "2027-02-28": {
+     "duels": 4,
+     "met_tijd": 4,
+     "voorlopig": false
+    },
+    "2027-03-05": {
+     "duels": 3,
+     "met_tijd": 3,
+     "voorlopig": false
+    },
+    "2027-03-06": {
+     "duels": 7,
+     "met_tijd": 6,
+     "voorlopig": false
+    }
+   },
+   "voorbeelden": [
+    "2027-02-24 11:00 Kashiwa Reysol - Kyoto Sanga",
+    "2027-02-24 11:00 Machida Zelvia - Kashima Antlers",
+    "2027-02-24 11:00 Vissel Kobe - Gamba Osaka",
+    "2027-02-27 05:55 Kawasaki Front. - Machida Zelvia",
+    "2027-02-27 06:00 JEF Utd. Chiba - FC Tokyo",
+    "2027-02-27 06:30 Shimizu S-Pulse - Sanfrecce Hiroshima"
+   ]
+  },
+  {
+   "naam": "Thai League",
+   "code": "THA1",
+   "saison_id": 2026,
+   "seizoen": "2026/27",
+   "bytes": 750123,
+   "duels": 240,
+   "met_datum": 240,
+   "gespeeld": 115,
+   "komend": 125,
+   "komend_met_tijd": 125,
+   "laatste": "2027-05-30",
+   "clubs": 16,
+   "in_periode": {
+    "2027-02-27": {
+     "duels": 4,
+     "met_tijd": 4,
+     "voorlopig": false
+    },
+    "2027-02-28": {
+     "duels": 4,
+     "met_tijd": 4,
+     "voorlopig": false
+    },
+    "2027-03-06": {
+     "duels": 4,
+     "met_tijd": 4,
+     "voorlopig": false
+    },
+    "2027-03-07": {
+     "duels": 4,
+     "met_tijd": 4,
+     "voorlopig": false
+    }
+   },
+   "voorbeelden": [
+    "2027-02-27 12:00 Lamphun Warrior - Ayutthaya United",
+    "2027-02-27 12:30 Rasisalai Utd. - Sukhothai FC",
+    "2027-02-27 13:00 Ratchaburi FC - Singha Chiangrai United",
+    "2027-02-27 13:30 BG Pathum Utd. - Sisaket United",
+    "2027-02-28 12:00 Uthai Thani - Rayong FC",
+    "2027-02-28 12:00 Buriram Utd. - Pattani FC"
+   ]
+  },
+  {
+   "naam": "Primera División (Costa Rica)",
+   "code": null,
+   "bytes": 0,
+   "duels": 0,
+   "met_datum": 0,
+   "gespeeld": 0,
+   "komend": 0,
+   "komend_met_tijd": 0,
+   "laatste": null,
+   "clubs": 0,
+   "in_periode": {},
+   "voorbeelden": []
+  }
+ ]
+}
