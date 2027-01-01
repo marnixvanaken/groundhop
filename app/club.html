@@ -20,20 +20,14 @@
    Een club zoals jij hem zag: hoe vaak, waar, tegen wie, en welke spelers en
    goals daarbij hoorden. De uitslagen staan er ook, maar neutraal: winst of
    verlies is geen geschiedenis van jou, dus geen groen. */
-.kop{padding:20px 16px 6px; text-align:center;}
-.kop .crest,.kop .crest-fallback{width:80px; height:80px; margin:0 auto 10px; font-size:22px;}
-.kop img.crest{display:block;}
-.kop h2{font-family:var(--display); font-size:24px; font-weight:700; letter-spacing:-0.02em;
-  line-height:1.15;}
-.kop p{font-size:13px; color:var(--content-2); margin-top:4px;}
-.span{text-align:center; padding:14px 16px; font-size:12px; color:var(--content-2);}
-
-/* Winst, gelijk, verlies: drie getallen in de gewone tekstkleur. */
-.wgv{display:grid; grid-template-columns:repeat(3,1fr); padding:12px 0 4px;}
-.wgv > div{text-align:center; padding:4px 8px; border-right:0.5px solid var(--separator);}
-.wgv > div:last-child{border-right:0;}
+/* Winst, gelijk, verlies: één balk en drie getallen, in de gewone tekstkleur. */
+.wgv-balk{display:flex; gap:3px; height:12px; margin:14px 16px 0;}
+.wgv-balk i{border-radius:3px; background:var(--content);}
+.wgv-balk i:nth-child(2){opacity:.42;} .wgv-balk i:nth-child(3){opacity:.18;}
+.wgv{display:grid; grid-template-columns:repeat(3,1fr); padding:9px 0 6px;}
+.wgv > div{text-align:center; padding:4px 8px;}
 .wgv b{display:block; font-family:var(--display); font-variant-numeric:tabular-nums;
-  font-size:26px; font-weight:700; line-height:1;}
+  font-size:27px; font-weight:700; line-height:1;}
 .wgv span{display:block; margin-top:5px; font-size:12px; color:var(--content-2);}
 
 .speler-rij .avatar,.speler-rij .avatar-fallback{width:34px; height:34px;}
@@ -102,12 +96,9 @@ function render(){
 
   app.innerHTML = `
   <section class="card">
-    <div class="kop">
-      ${logo(c.crest, c.name)}
-      <h2>${esc(c.name)}</h2>
-      <p>${b.thuis}× thuis · ${b.ms.length - b.thuis}× uit</p>
-    </div>
-    <div class="tally" style="margin-top:12px">
+    ${held({kleur: kleurVan(c.id), beeld: logo(c.crest, c.name), titel: esc(c.name),
+      sub: `${b.thuis}× thuis · ${b.ms.length - b.thuis}× uit`})}
+    <div class="tally">
       <div><b class="num">${b.ms.length}×</b><span>gezien</span></div>
       <div><b class="num">${getal(b.goals)}</b><span>goals gezien</span></div>
       <div><b class="num">${b.venues.length}</b><span>${b.venues.length === 1 ? 'ground' : 'grounds'}</span></div>
@@ -119,6 +110,7 @@ function render(){
   ${b.w.bekend ? `
   <section class="card">
     <div class="card-head"><h2>Als jij erbij was</h2></div>
+    <div class="wgv-balk" aria-hidden="true">${[b.w.w, b.w.g, b.w.v].map(n => `<i style="flex:${n} 0 0"></i>`).join('')}</div>
     <div class="wgv">
       <div><b class="num">${b.w.w}</b><span>gewonnen</span></div>
       <div><b class="num">${b.w.g}</b><span>gelijk</span></div>

@@ -3,7 +3,7 @@
 Bouwt de data voor de hele demo uit data/dashboard_data.json.
 
 Twee bestanden:
-- app/app-data.js     alle wedstrijden, stadions, clubs, competities en de kaart
+- app/app-data.js     alle wedstrijden, stadions, clubs en competities
 - app/speler-data.js  alle spelers met per wedstrijd hun minuten en goals
 
 Elk scherm leest hieruit en rekent zelf uit wat het nodig heeft: de tellers op
@@ -109,6 +109,20 @@ NAAM_OP_CODE = {
 # Een competitie die hier niet staat, houdt in beide standen haar eigen logo.
 DONKER_LOGO = {"CL", "CLQ", "EL", "ELQ", "UCOL", "19YL", "UNFI", "U21Q",
                "NL1", "NTD", "NLSC", "FS"}
+
+
+def clubkleuren(clubs, gepland_):
+    """{club-id: [kleur, tekstkleur]} uit data/clubkleuren.json (clubkleuren.py),
+    voor de clubs in je duels en in wat je gepland hebt. Op Transfermarkt-nummer,
+    dus bij een export van Sofascore blijft dit leeg."""
+    if BRON["naam"] == "sofascore":
+        return {}
+    try:
+        kleuren = json.loads((ROOT / "data" / "clubkleuren.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    ids = [*clubs, *(g[kant]["id"] for g in gepland_ for kant in ("h", "a"))]
+    return {str(i): kleuren[str(i)] for i in ids if str(i) in kleuren}
 
 
 def comp_logo(comp_id):
@@ -611,9 +625,6 @@ def main():
     met_namen = [dict(v, namen=agg[v["key"]]["namen"]) for v in venues]
     stadion_van = stadion_zoeker(met_namen, coords)
 
-    omtrek = json.loads((ROOT / "data" / "europe_outline.json").read_text(encoding="utf-8"))
-    west, zuid, oost, noord = omtrek["_uitsnede"]
-
     alle_goals = sum(len(m.get("goals") or []) for m in matches)
     app = {
         "source": d.get("source", "sofascore"),
@@ -622,9 +633,6 @@ def main():
         "clubs": sorted(clubs.values(), key=lambda c: -c["count"]),
         "comps": sorted(comps.values(), key=lambda c: -c["count"]),
         "venues": venues,
-        "outline": {"bbox": omtrek["_uitsnede"], "countries": omtrek["countries"]},
-        "offmap": [v["key"] for v in venues if v["lat"] is not None
-                   and not (west <= v["lon"] <= oost and zuid <= v["lat"] <= noord)],
         "records": d.get("records") or {},
         "albums": albums(d, clubs, coords, met_namen),
         "totals": {
@@ -734,6 +742,7 @@ def main():
           f"{len(clubs)} clubs, {len(spelers)} spelers")
     in_de_buurt = buurt(d, venues, stadion_sleutel, stadion_van)
     app["gepland"] = gepland(d, clubs, venues, in_de_buurt, stadion_sleutel)
+    app["kleuren"] = clubkleuren(clubs, app["gepland"])
     schrijf("app-data.js", "APP", app)
     schrijf("speler-data.js", "SPELERS", spelers)
     # Ook zonder data een bestand, zodat het scherm geen ontbrekend script laadt.

@@ -24,6 +24,7 @@
 //     node test/breedte.test.mjs --zelftest  ziet hij een fout die er expres in staat?
 //     node test/breedte.test.mjs --desktop   hetzelfde op 1024, 1280, 1440 en 1920 pixels:
 //                                            de zijbalk en de kaarten in kolommen
+//     node test/breedte.test.mjs --breedte 390   alleen die breedte
 import { createRequire } from 'node:module';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -36,7 +37,10 @@ const { chromium } = require('playwright');
 const MAP = fileURLToPath(new URL('..', import.meta.url));
 const ALLES = process.argv.includes('--alles');
 const ZELFTEST = process.argv.includes('--zelftest');
-const BREEDTES = process.argv.includes('--desktop') ? [1024, 1280, 1440, 1920] : [320, 375, 390, 430];
+// --breedte 390 doet er één: zo kunnen de breedtes naast elkaar draaien.
+const EEN = process.argv.indexOf('--breedte');
+const BREEDTES = EEN > 0 ? [Number(process.argv[EEN + 1])]
+  : process.argv.includes('--desktop') ? [1024, 1280, 1440, 1920] : [320, 375, 390, 430];
 
 if (!existsSync(join(MAP, 'app/app-data.js')) || !existsSync(join(MAP, 'app/speler-data.js'))){
   console.log('  ! app/app-data.js ontbreekt; draai eerst python3 app/build_app_data.py');
@@ -166,6 +170,8 @@ async function open(p, pad){
   await p.goto('about:blank');
   await p.goto(BASIS + pad, {waitUntil: 'load'});
   await p.waitForTimeout(150);
+  // Wat achter een uitklapper zit (Meer filters in In de buurt) telt ook.
+  await p.evaluate(() => document.querySelectorAll('main details').forEach(d => { d.open = true; }));
 }
 
 if (ZELFTEST){

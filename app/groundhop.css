@@ -5,11 +5,15 @@
    zodat ze controleerbaar blijven en niet stilletjes wegzakken bij een
    volgende aanpassing.
 
-   Twee regels die het hele ontwerp dragen:
+   Drie regels die het hele ontwerp dragen:
    - Glas hoort alleen op de functionele laag: de bovenbalk en de tabbalk.
      De contentlaag is dekkend. (materials.md › Liquid Glass)
    - Groen betekent precies één ding: jouw geschiedenis. Nooit een oordeel
-     over een wedstrijd of een speler. (color.md › Best practices)
+     over een wedstrijd of een speler. (color.md › Best practices) Wat je kunt
+     aantikken of hebt gekozen is daarom zwart-wit (--inkt, --vlak).
+   - Een duel is een veld van bovenaf: links de kleur van de thuisclub, rechts
+     die van de uitclub, met de stand of de aftraptijd in de middencirkel. Een
+     club, een speler en een competitie krijgen dezelfde middenstip (.held).
    ─────────────────────────────────────────────────────────────────────────── */
 :root{
   --surface:        #edeff2;  /* het vlak waar kaarten op liggen          */
@@ -19,8 +23,14 @@
   --content-2:      #5b646e;  /*  6.01:1 op kaart                         */
   --separator:      rgba(0,0,0,0.08);
   --accent:         #0a7a3d;  /*  5.43:1 op kaart — jouw tellers          */
-  --accent-strong:  #11a24f;  /*  3.33:1 met wit — alleen groot en vet    */
+  --accent-strong:  #11a24f;  /*  3.33:1 met wit — alleen in het logo     */
   --accent-soft:    rgba(10,122,61,0.10);
+  --inkt:           var(--content);  /* knoppen, links en wat gekozen is  */
+  --op-inkt:        var(--card);     /* 17.99:1 op inkt                   */
+  --vlak:           rgba(20,23,26,0.07);  /* een rustige knop             */
+  --zee:            #dfe5ea;  /* de kaart van Grounds en Stadion          */
+  --land:           #ffffff;
+  --grens:          #ccd2d8;
   --destructive:    #c4281c;  /*  5.73:1 op kaart — alleen voor verwijderen */
   --destructive-soft: rgba(196,40,28,0.10);
   --glass:          rgba(237,239,242,0.70);
@@ -37,13 +47,17 @@
   :root{
     --surface:       #0e1013;
     --card:          #1b1f24;  /* contentlaag: dekkend, geen glas         */
-    --card-sunken:   #23282e;
+    --card-sunken:   #262c33;
     --content:       #f2f4f6;  /* 15.02:1 op kaart                        */
     --content-2:     #98a2ad;  /*  6.39:1 op kaart                        */
     --separator:     rgba(255,255,255,0.10);
     --accent:        #45d284;  /*  8.52:1 op kaart                        */
     --accent-strong: #1c9a57;  /*  3.61:1 met wit                         */
     --accent-soft:   rgba(69,210,132,0.12);
+    --vlak:          rgba(255,255,255,0.10);  /* inkt is hier wit: 15.02:1 */
+    --zee:           #13171b;
+    --land:          #2d343b;
+    --grens:         #4a535d;
     --destructive:   #ff6b61;  /*  5.94:1 op kaart                        */
     --destructive-soft: rgba(255,107,97,0.14);
     --glass:         rgba(14,16,19,0.74);
@@ -84,7 +98,7 @@ body{
   display:flex; align-items:center; gap:2px;
   min-height:44px; min-width:44px; padding:0 8px;  /* 44pt raakvlak */
   background:none; border:0; cursor:pointer;
-  font:inherit; color:var(--accent); text-decoration:none;
+  font:inherit; font-weight:500; color:var(--inkt); text-decoration:none;
 }
 .bar h1{font-size:17px; font-weight:600; letter-spacing:-0.01em;}
 
@@ -97,7 +111,7 @@ main{
   --fade:linear-gradient(to bottom,
     rgba(0,0,0,0)    0,
     rgba(0,0,0,0.26) var(--bar-h),
-    rgba(0,0,0,1)    calc(var(--bar-h) + 44px),
+    rgba(0,0,0,1)    calc(var(--bar-h) + 12px),
     rgba(0,0,0,1)    calc(100% - var(--tab-h) - 28px),
     rgba(0,0,0,0.26) calc(100% - var(--tab-h) + 12px),
     rgba(0,0,0,0)    100%);
@@ -116,16 +130,20 @@ main > *{width:100%; max-width:428px; flex:none;}
 }
 .card-head{
   display:flex; align-items:baseline; justify-content:space-between;
-  padding:14px 16px 0;
+  gap:12px; padding:13px 16px 0;
 }
 .card-head h2{
-  font-size:12px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase;
-  color:var(--content-2);
+  font-family:var(--display); font-size:17px; font-weight:700; letter-spacing:-0.01em;
+  line-height:1.15; color:var(--content);
+}
+/* Wat er rechts naast de kop staat (een aantal, hoe lang geleden) is bijzaak. */
+.card-head h2 + h2,.card-head h2 + span{
+  font-family:var(--ui); font-size:13px; font-weight:500; letter-spacing:0; color:var(--content-2);
+  text-align:right;
 }
 .group-label{
   padding:14px 16px 4px;
-  font-size:12px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase;
-  color:var(--content-2);
+  font-family:var(--display); font-size:15px; font-weight:600; color:var(--content);
 }
 .row{
   display:flex; align-items:center; gap:12px;
@@ -139,9 +157,8 @@ main > *{width:100%; max-width:428px; flex:none;}
 .chev{color:var(--content-2); font-size:17px;}
 /* Een stadion waar je al was, of een nieuw: in In de buurt en bij Gepland. */
 .tag-gezien{font-size:12px; font-weight:600; color:var(--accent); white-space:nowrap;}
-.tag-nieuw{font-size:11px; font-weight:600; color:var(--content); white-space:nowrap;
-  background:var(--card-sunken); border-radius:6px; padding:1px 6px;}
-.gepland-rechts{display:flex; align-items:center;}
+.tag-nieuw{font-size:11px; font-weight:600; color:var(--op-inkt); white-space:nowrap;
+  background:var(--inkt); border-radius:5px; padding:1px 6px;}
 .note{
   padding:10px 16px 14px; font-size:12px; color:var(--content-2);
   border-top:0.5px solid var(--separator);
@@ -151,7 +168,7 @@ main > *{width:100%; max-width:428px; flex:none;}
 .crest{width:52px; height:52px; object-fit:contain; flex-shrink:0;}
 .crest-mini{width:22px; height:22px; object-fit:contain; flex-shrink:0;}
 .avatar{
-  width:34px; height:34px; border-radius:50%; object-fit:cover;
+  width:42px; height:42px; border-radius:50%; object-fit:cover;
   background:var(--card-sunken); flex-shrink:0;
 }
 .crest-fallback,.avatar-fallback{
@@ -162,7 +179,7 @@ main > *{width:100%; max-width:428px; flex:none;}
 }
 .crest-fallback{width:52px; height:52px; font-size:15px;}
 .crest-fallback.mini{width:22px; height:22px; font-size:9px; letter-spacing:-0.02em;}
-.avatar-fallback{width:34px; height:34px; font-size:12px;}
+.avatar-fallback{width:42px; height:42px; font-size:13px;}
 /* Emoji-vlaggen worden door het systeem getekend; iets groter dan de tekst
    ernaast omdat ze optisch kleiner ogen. */
 .vlag{font-size:13px; line-height:1;}
@@ -180,26 +197,125 @@ main > *{width:100%; max-width:428px; flex:none;}
 }
 
 /* ── Een duel in een lijst ───────────────────────────────────────────────
-   Overal dezelfde rij: twee logo's naast elkaar, de ploegen, datum en
-   competitie eronder, de uitslag rechts. Wat er helemaal rechts staat
-   verschilt per scherm — een pijl naar de wedstrijd, of een bolletje om hem
-   te kiezen — maar de wedstrijd zelf leest overal hetzelfde. */
+   Overal dezelfde rij: links de datum (in een lijst per dag: de aftraptijd),
+   de twee ploegen onder elkaar met ieder hun goals, en daaronder de
+   competitie of het stadion. De winnaar staat vet; bij een gelijkspel of een
+   duel dat nog komt allebei. Wat er helemaal rechts staat verschilt per
+   scherm — een tijd, een afstand, een pijl naar de wedstrijd, of een bolletje
+   om hem te kiezen — maar de wedstrijd zelf leest overal hetzelfde. */
 .duel{
-  display:grid; grid-template-columns:auto 1fr auto auto; gap:10px; align-items:center;
-  width:100%; padding:10px 16px; min-height:44px;
+  display:grid; grid-template-columns:34px 1fr auto auto; gap:12px; align-items:center;
+  width:100%; padding:11px 14px 11px 16px; min-height:44px;
   border:0; background:none; color:inherit; font:inherit; text-align:left;
   text-decoration:none;
 }
 button.duel{cursor:pointer;}
 .duel + .duel{border-top:0.5px solid var(--separator);}
-.duel-crests{display:flex; gap:2px;}
+.duel-dag{text-align:center; line-height:1;}
+.duel-dag b{display:block; font-family:var(--display); font-variant-numeric:tabular-nums;
+  font-size:20px; font-weight:700;}
+.duel-dag span{display:block; margin-top:3px; font-size:11.5px; color:var(--content-2); white-space:nowrap;}
+.duel:has(.duel-dag.uur){grid-template-columns:42px 1fr auto auto;}
+.duel-dag.uur b{font-size:16px; letter-spacing:-0.02em;}
 .duel-main{min-width:0;}
-.duel-teams{display:block; font-size:15px; font-weight:500; overflow-wrap:break-word;}
-.duel-meta{display:block; font-size:12px; color:var(--content-2); margin-top:1px;}
-.duel-score{
-  font-family:var(--display); font-variant-numeric:tabular-nums;
-  font-size:15px; font-weight:700; white-space:nowrap;
-}
+.duel-ploeg{display:grid; grid-template-columns:22px 1fr auto; gap:9px; align-items:center;
+  min-height:25px; font-size:15.5px; color:var(--content-2);}
+.duel-ploeg .crest-mini,.duel-ploeg .crest-fallback.mini{width:21px; height:21px;}
+.duel-naam{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.duel-goals{min-width:14px; text-align:right; font-family:var(--display);
+  font-variant-numeric:tabular-nums; font-size:17px; font-weight:600; line-height:1;}
+.duel-ploeg.wint{font-weight:600; color:var(--content);}
+.duel-ploeg.wint .duel-goals{font-weight:700;}
+.duel-meta{display:block; margin-top:3px; padding-left:31px; font-size:12.5px; color:var(--content-2);}
+.duel-meta .comp-logo{width:14px; height:14px; vertical-align:-2.5px; margin-right:4px;}
+.duel-rechts{display:flex; flex-direction:column; align-items:flex-end; gap:5px;}
+.duel-tijd{font-family:var(--display); font-variant-numeric:tabular-nums;
+  font-size:17px; font-weight:700; line-height:1; white-space:nowrap;}
+/* Twee logo's naast elkaar, voor een duel in één regel (Nieuwtjes). */
+.duel-crests{display:flex; gap:2px;}
+
+/* ── Het veld: één duel groot ────────────────────────────────────────────
+   veldKaart() in groundhop.js. Op de kleur van een club staat altijd tekst
+   met minstens 4,5:1 (clubkleuren.py zoekt die erbij). */
+.veld-kaart{display:block; position:relative; height:192px; overflow:hidden;
+  color:inherit; text-decoration:none;
+  background:linear-gradient(90deg, var(--k1) 50%, var(--k2) 50%);}
+.veld-kaart > i{position:absolute; border:1.5px solid rgba(255,255,255,0.42); pointer-events:none;}
+.veld-kaart > .midden{left:50%; top:-2px; bottom:-2px; width:0; border-width:0 0 0 1.5px;}
+.veld-kaart > .cirkel{left:50%; top:50%; width:134px; height:134px; margin:-67px 0 0 -67px; border-radius:50%;}
+.veld-kaart > .doel{top:50%; width:26px; height:112px; margin-top:-56px;}
+.veld-kaart > .doel.l{left:-2px;} .veld-kaart > .doel.r{right:-2px;}
+.veld-kant{position:absolute; top:46px; width:calc(50% - 56px);
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  text-align:center; text-decoration:none;}
+.veld-kant.l{left:0; padding-left:12px; color:var(--t1);}
+.veld-kant.r{right:0; padding-right:12px; color:var(--t2);}
+.schijf{width:66px; height:66px; flex:none; border-radius:50%; background:#fff;
+  display:flex; align-items:center; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,0.18);}
+.schijf .crest,.schijf .crest-fallback{width:44px; height:44px;}
+.veld-naam{font-family:var(--display); font-size:16px; font-weight:700; letter-spacing:-0.01em;
+  line-height:1.1; max-width:100%; overflow-wrap:anywhere;}
+.veld-top{position:absolute; top:13px; max-width:46%; font-size:12.5px; font-weight:600;
+  text-decoration:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.veld-top.l{left:14px; color:var(--t1);}
+.veld-top.r{right:14px; color:var(--t2); text-align:right;}
+.veld-bol{position:absolute; left:50%; top:50%; width:108px; height:108px; margin:-54px 0 0 -54px;
+  border-radius:50%; background:var(--card); color:var(--content);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  box-shadow:0 3px 14px rgba(0,0,0,0.22);}
+.veld-bol b{font-family:var(--display); font-variant-numeric:tabular-nums;
+  font-size:37px; font-weight:700; letter-spacing:-0.03em; line-height:1;}
+.veld-bol b.tijdstip{font-size:31px;}
+.veld-bol small{margin-top:3px; font-size:12px; font-weight:500; color:var(--content-2);}
+
+/* De goals op een tijdlijn van 90 minuten: thuis boven de lijn, uit eronder
+   (goalLijn() in groundhop.js). Bij een nieuw duel speelt de wedstrijd zich op
+   Home één keer in twee seconden af. */
+.tijd{position:relative; height:66px; margin:8px 16px 2px;}
+.tijd .lijn,.tijd .loop{position:absolute; left:0; right:0; top:31px; height:2px; border-radius:1px;}
+.tijd .lijn{background:var(--separator);}
+.tijd .loop{background:var(--content-2); opacity:0; transform-origin:left;}
+.tijd .rustlijn{position:absolute; top:25px; width:1px; height:14px; background:var(--content-2); opacity:.4;}
+.gp{--x:-50%; position:absolute; transform:translateX(var(--x));
+  display:flex; flex-direction:column; align-items:center; line-height:1.15; white-space:nowrap;}
+.gp b{font-weight:600; font-size:12px;}
+/* Aan de rand hangt het hele punt naar binnen; de stip (10px) blijft midden op
+   zijn minuut. */
+.gp.links{--x:-5px; align-items:flex-start;}
+.gp.rechts{--x:calc(-100% + 5px); align-items:flex-end;}
+.gp .stip{width:10px; height:10px; border-radius:50%; background:var(--content); box-shadow:0 0 0 2px var(--card);}
+.gp.onder .stip{background:var(--card); box-shadow:inset 0 0 0 2px var(--content-2), 0 0 0 2px var(--card);}
+/* De stip ligt altijd op de lijn (midden op 32px), met of zonder naam erbij:
+   boven hangt het punt aan de onderkant van de stip, onder aan de bovenkant. */
+.gp.boven{bottom:29px;} .gp.boven b{margin-bottom:5px;}
+.gp.onder{top:27px;} .gp.onder b{margin-top:5px;}
+.tijd.speelt .loop{animation:loop 2s linear both;}
+.tijd.speelt .gp{animation:goal-op .45s var(--veer) both; animation-delay:var(--t);}
+@keyframes loop{0%{opacity:.5; transform:scaleX(0);} 92%{opacity:.5; transform:scaleX(1);} 100%{opacity:0; transform:scaleX(1);}}
+@keyframes goal-op{0%{opacity:0; transform:translateX(var(--x)) scale(.3);}
+  60%{opacity:1; transform:translateX(var(--x)) scale(1.2);} 100%{opacity:1; transform:translateX(var(--x));}}
+
+/* ── Kop van een club, speler of competitie: op de middenstip ────────────
+   held() in groundhop.js. Een stadion krijgt op die plek de kaart. */
+.held{position:relative; min-height:168px; padding:20px 160px 18px 18px; overflow:hidden;
+  display:flex; flex-direction:column; justify-content:flex-end;
+  background:var(--k); color:var(--t);}
+.held > i{position:absolute; border:1.5px solid rgba(255,255,255,0.4); pointer-events:none;}
+.held > .midden{right:84px; top:-2px; bottom:-2px; width:0; border-width:0 0 0 1.5px;}
+.held > .cirkel{right:9px; top:50%; width:150px; height:150px; margin-top:-75px; border-radius:50%;}
+.held-beeld{position:absolute; right:26px; top:50%; width:116px; height:116px; margin-top:-58px;
+  border-radius:50%; background:#fff; color:#14171a; overflow:hidden;
+  display:flex; align-items:center; justify-content:center; box-shadow:0 3px 14px rgba(0,0,0,0.22);}
+.held-beeld .crest,.held-beeld .crest-fallback,.held-beeld .comp-logo{width:80px; height:80px;}
+.held-beeld .crest-fallback{font-size:22px;}
+.held-beeld .avatar,.held-beeld .avatar-fallback{width:116px; height:116px; font-size:34px;}
+.held h2{font-family:var(--display); font-size:29px; font-weight:700; letter-spacing:-0.02em;
+  line-height:1.05; overflow-wrap:break-word;}
+.held p{margin-top:8px; font-size:13.5px; font-weight:500; opacity:.92;}
+.held + .tally{border-top:0;}
+/* De eerste en laatste keer, onder de tellers. */
+.span{padding:11px 16px 13px; border-top:0.5px solid var(--separator);
+  text-align:center; font-size:13px; color:var(--content-2);}
 
 /* ── Bovenbalk: titel links, één actie rechts ─────────────────────────── */
 .bar-titel{display:flex; align-items:center; gap:4px; height:52px; flex:1; min-width:0;}
@@ -235,16 +351,16 @@ body:has(.bar.met-zoek){--bar-h:calc(102px + env(safe-area-inset-top,0px));}
 }
 
 /* ── Schuivende keuzerij, voor seizoenen en filters ────────────────────── */
-.chips{display:flex; gap:2px; margin:12px 16px; padding:2px;
-  background:var(--card-sunken); border-radius:9px;
+.chips{display:flex; gap:2px; margin:12px 16px; padding:3px;
+  background:var(--card-sunken); border-radius:12px;
   overflow-x:auto; scrollbar-width:none;}
 .chips::-webkit-scrollbar{display:none;}
 .chips button{
-  flex:none; min-height:32px; padding:0 12px; border:0; border-radius:7px; cursor:pointer;
-  background:none; color:var(--content); font:inherit; font-size:13px; font-weight:600;
+  flex:none; min-height:32px; padding:0 12px; border:0; border-radius:9px; cursor:pointer;
+  background:none; color:var(--content-2); font:inherit; font-size:13px; font-weight:600;
   font-variant-numeric:tabular-nums; white-space:nowrap;
 }
-.chips button[aria-pressed="true"]{background:var(--card); box-shadow:0 1px 3px rgba(0,0,0,0.12);}
+.chips button[aria-pressed="true"]{background:var(--inkt); color:var(--op-inkt);}
 /* Kleiner, onder een keuzeschakelaar: wat er precies getoond wordt. Past de
    rij, dan vult hij de breedte; anders schuift hij. Een vervaagde rand laat
    zien aan welke kant er nog meer staat (schuifrij() in groundhop.js). */
@@ -269,11 +385,11 @@ main > .chips, main > .chips.klein{margin:0;}
   gap:2px; align-items:end; height:84px;
 }
 .bars > div{display:flex; flex-direction:column; justify-content:flex-end; height:100%; gap:4px;}
-.bar-fill{background:var(--accent); border-radius:4px 4px 0 0; min-height:2px;}
+.bar-fill{background:var(--accent); border-radius:3px 3px 0 0; min-height:2px;}
 .bar-fill.leeg{background:var(--separator);}
 .bar-top{
   font-family:var(--display); font-variant-numeric:tabular-nums;
-  font-size:11px; font-weight:700; color:var(--content); text-align:center; height:14px;
+  font-size:12px; font-weight:700; color:var(--content); text-align:center; height:15px;
 }
 .bar-axis{
   display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:2px;
@@ -281,7 +397,7 @@ main > .chips, main > .chips.klein{margin:0;}
 }
 .bar-axis span{
   font-family:var(--display); font-variant-numeric:tabular-nums;
-  font-size:10px; color:var(--content-2); white-space:nowrap;
+  font-size:11px; color:var(--content-2); white-space:nowrap;
   overflow:visible; min-width:0;
   /* Een label is breder dan zijn staaf. text-align laat te brede tekst altijd
      naar rechts uitlopen, zodat het laatste label op een smal scherm over de
@@ -290,26 +406,28 @@ main > .chips, main > .chips.klein{margin:0;}
   display:flex; justify-content:center;
 }
 
+/* Alleen het eerste en laatste seizoen, in de hoeken. */
+.bar-axis.uiteinden{display:flex; justify-content:space-between;}
+
 /* ── Ranglijst met verhoudingsbalkje ───────────────────────────────────── */
 .rank{padding:8px 16px 4px;}
 .rank-item{display:block; color:inherit; text-decoration:none;}
 .rank-row{display:flex; align-items:center; gap:8px; padding:6px 0;}
-.rank-row .naam{flex:1; font-size:14px; min-width:0; overflow-wrap:break-word;}
+.rank-row .naam{flex:1; font-size:15px; min-width:0; overflow-wrap:break-word;}
 .aantal{
   font-family:var(--display); font-variant-numeric:tabular-nums;
-  font-size:14px; font-weight:600; color:var(--content-2);
+  font-size:15px; font-weight:700; color:var(--accent);
 }
-.rank-bar{height:4px; border-radius:2px; background:var(--accent-soft); margin:2px 0 10px;}
+.rank-bar{height:3px; border-radius:2px; background:var(--accent-soft); margin:2px 0 10px;}
 .rank-bar i{display:block; height:100%; border-radius:2px; background:var(--accent);}
 
 /* ── Rij met een aantal: groen, want het telt jouw bezoeken ────────────── */
 .badge{
   font-family:var(--display); font-variant-numeric:tabular-nums;
-  font-size:13px; font-weight:600; color:var(--accent);
-  background:var(--accent-soft); border-radius:7px; padding:3px 7px; white-space:nowrap;
+  font-size:16px; font-weight:700; line-height:1; color:var(--accent); white-space:nowrap;
 }
 /* Een bedrag is geen geschiedenis van jou: dezelfde vorm, zonder groen. */
-.badge.neutraal{color:var(--content); background:var(--card-sunken);}
+.badge.neutraal{color:var(--content);}
 .lijst-rij{display:flex; align-items:center; gap:12px; padding:10px 16px; min-height:52px;
   width:100%; border:0; background:none; color:inherit; font:inherit; text-align:left;
   text-decoration:none;}
@@ -320,7 +438,8 @@ main > .chips, main > .chips.klein{margin:0;}
 .lijst-sub{display:block; font-size:12px; color:var(--content-2); margin-top:1px;}
 .meer-knop{display:block; width:100%; padding:12px 16px; border:0;
   border-top:0.5px solid var(--separator); background:none; cursor:pointer;
-  color:var(--accent); font:inherit; font-size:15px; text-align:left; text-decoration:none;}
+  color:var(--inkt); font:inherit; font-size:14px; font-weight:600; text-align:left; text-decoration:none;}
+.meer-knop::after{content:" ›"; color:var(--content-2);}
 
 /* ── Collecties ────────────────────────────────────────────────────────── */
 .meter{height:6px; border-radius:3px; background:var(--accent-soft); overflow:hidden;}
@@ -330,9 +449,9 @@ main > .chips, main > .chips.klein{margin:0;}
 .album-kop{display:flex; align-items:baseline; justify-content:space-between; gap:12px;
   margin-bottom:7px;}
 .album-titel{font-size:15px; font-weight:500; min-width:0;}
-.album-tal{font-family:var(--display); font-variant-numeric:tabular-nums; font-size:14px;
-  font-weight:600; color:var(--content); white-space:nowrap;}
-.album-tal span{color:var(--content-2); font-weight:500;}
+.album-tal{font-family:var(--display); font-variant-numeric:tabular-nums; font-size:15px;
+  font-weight:700; color:var(--content); white-space:nowrap;}
+.album-tal span{font-size:13px; color:var(--content-2); font-weight:500;}
 
 /* ── De tellerband. Groen, want dit gaat over jou. ──────────────────────── */
 .tally{
@@ -349,7 +468,7 @@ main > .chips, main > .chips.klein{margin:0;}
   font-family:var(--display); font-variant-numeric:tabular-nums;
   /* Op een smal scherm krimpt het getal mee: 30.210 past op 26px niet in
      een derde van 320 pixels. */
-  font-size:clamp(22px, 7.4vw, 26px); font-weight:700; line-height:1;
+  font-size:clamp(22px, 7.6vw, 28px); font-weight:700; line-height:1;
   color:var(--accent);
 }
 .tally b sup{font-size:13px; font-weight:600; vertical-align:super;}
@@ -361,14 +480,14 @@ main > .chips, main > .chips.klein{margin:0;}
 
 /* ── Keuzeschakelaar ───────────────────────────────────────────────────── */
 .seg{
-  display:flex; gap:2px; margin:12px 16px 0; padding:2px;
-  background:var(--card-sunken); border-radius:9px;
+  display:flex; gap:2px; margin:12px 16px 0; padding:3px;
+  background:var(--card-sunken); border-radius:12px;
 }
 .seg button{
-  flex:1; min-height:32px; border:0; border-radius:7px; cursor:pointer;
-  background:none; color:var(--content); font:inherit; font-size:13px; font-weight:600;
+  flex:1; min-height:32px; border:0; border-radius:9px; cursor:pointer;
+  background:none; color:var(--content-2); font:inherit; font-size:13px; font-weight:600;
 }
-.seg button[aria-pressed="true"]{background:var(--card); box-shadow:0 1px 3px rgba(0,0,0,0.12);}
+.seg button[aria-pressed="true"]{background:var(--inkt); color:var(--op-inkt);}
 
 /* ── Tabbalk: functionele laag, dus glas ───────────────────────────────── */
 .tabbar{
@@ -388,7 +507,7 @@ main > .chips, main > .chips.klein{margin:0;}
   font:inherit; font-size:11px; font-weight:600; color:var(--content-2);
   display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
 }
-.tabbar a[aria-current="page"]{color:var(--accent);}
+.tabbar a[aria-current="page"]{color:var(--inkt);}
 .tabbar svg{width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8;
   stroke-linecap:round; stroke-linejoin:round;}
 
@@ -402,7 +521,7 @@ main > .chips, main > .chips.klein{margin:0;}
 /* Overgangen tussen schermen. overgang.js zet de richting op <html data-vt>:
    dieper (schuift van rechts naar binnen), terug (schuift naar rechts weg) of
    tab (vervaagt op zijn plek). De balken bovenaan en onderaan schuiven niet
-   mee; het groene vlak in de tabbalk schuift naar de nieuwe tab. Een browser
+   mee; het vlak in de tabbalk schuift naar de nieuwe tab. Een browser
    zonder View Transitions opent het scherm gewoon direct. */
 @view-transition{navigation:auto;}
 .bar{view-transition-name:bovenbalk;}
@@ -426,11 +545,11 @@ html[data-vt="tab"]::view-transition-new(root){animation:vt-in .25s var(--veer) 
 @keyframes vt-uit{to{opacity:0;}}
 @keyframes vt-in{from{opacity:0; transform:translateY(8px);}}
 
-/* Het groene vlak achter de actieve tab. Bij een tabwissel hopt het icoon
+/* Het vlak achter de actieve tab. Bij een tabwissel hopt het icoon
    één keer, zoals de bal in het logo. */
 .tab-lens{position:absolute; top:5px; bottom:5px; width:calc((100% - 10px) / 5);
   left:calc(5px + var(--i) * (100% - 10px) / 5); border-radius:21px;
-  background:var(--accent-soft); pointer-events:none;}
+  background:var(--vlak); pointer-events:none;}
 html[data-vt="tab"] .tabbar a[aria-current="page"] svg{animation:tab-hop .6s .12s both;}
 @keyframes tab-hop{0%,62%,100%{transform:none;} 30%{transform:translateY(-6px);} 82%{transform:translateY(-2px);}}
 
@@ -440,13 +559,13 @@ a.duel,a.lijst-rij,a.rank-item,a.nw,a.row,a.album-rij{
 a.duel:active,a.lijst-rij:active,a.rank-item:active,a.nw:active,a.row:active,a.album-rij:active{
   background:var(--card-sunken); transform:scale(.985);}
 
-/* Een keuzeschakelaar: het witte vlak schuift naar je keuze (groundhop.js
+/* Een keuzeschakelaar: het zwarte vlak schuift naar je keuze (groundhop.js
    legt er even een los vlak onder en laat dat schuiven). */
 .seg,.chips{position:relative;}
 .seg button,.chips button{position:relative; z-index:1;}
-.seg-pil{position:absolute; z-index:0; top:2px; bottom:2px; border-radius:7px; pointer-events:none;
-  background:var(--card); box-shadow:0 1px 3px rgba(0,0,0,0.12);}
-.pil-loopt button[aria-pressed="true"]{background:none; box-shadow:none;}
+.seg-pil{position:absolute; z-index:0; top:3px; bottom:3px; border-radius:9px; pointer-events:none;
+  background:var(--inkt);}
+.pil-loopt button[aria-pressed="true"]{background:none;}
 
 /* Groeien: balken, ranglijsten en meters, zodra ze in beeld komen. Zonder
    script (of zonder IntersectionObserver) groeien ze gewoon meteen. */
@@ -480,16 +599,16 @@ a.duel:active,a.lijst-rij:active,a.rank-item:active,a.nw:active,a.row:active,a.a
   color:inherit; text-decoration:none;}
 .nw + .nw{border-top:0.5px solid var(--separator);}
 .nw-ico{width:34px; height:34px; border-radius:10px; flex:none; display:grid; place-items:center;
-  background:var(--accent-soft); color:var(--accent);}
+  background:var(--vlak); color:var(--inkt);}
 .nw-ico svg{width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8;
   stroke-linecap:round; stroke-linejoin:round;}
-.nw-ico.groot{background:var(--accent-strong); color:#fff;}
+.nw-ico.groot{background:var(--accent); color:var(--card);}
 /* Een rode kaart is een ding, geen interface: rood in beide standen. */
 .nw-ico.rood svg rect{fill:#d8262b; stroke:none;}
 .nw-main{flex:1; min-width:0;}
 .nw-t{display:block; font-size:15px; font-weight:500; line-height:1.3; overflow-wrap:break-word;}
 .nw-t b{font-weight:650;}
-.nw-t em{font-style:normal; font-family:var(--display); font-weight:700; color:var(--accent);
+.nw-t em{font-style:normal; font-family:var(--display); font-size:15px; font-weight:700; color:var(--accent);
   font-variant-numeric:tabular-nums;}
 .nw-s{display:block; font-size:12px; color:var(--content-2); margin-top:2px;}
 .nw-meter{display:block; margin-top:7px;}
@@ -519,7 +638,7 @@ a.duel:active,a.lijst-rij:active,a.rank-item:active,a.nw:active,a.row:active,a.a
   gap:12px; padding:4px 14px calc(100px + env(safe-area-inset-bottom, 0px));}
 .blad-rol > *{flex:none;}
 .blad-kop{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:2px 2px 0;}
-.blad-label{font-size:12px; font-weight:700; letter-spacing:0.07em; text-transform:uppercase; color:var(--accent);}
+.blad-label{font-family:var(--display); font-size:17px; font-weight:700; letter-spacing:-0.01em; color:var(--accent);}
 .blad-sluit{width:32px; height:32px; flex:none; border:0; border-radius:50%; cursor:pointer;
   background:var(--card-sunken); color:var(--content-2); font:inherit; font-size:18px; line-height:1;}
 .bord{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:6px; text-align:center;
@@ -545,7 +664,7 @@ a.duel:active,a.lijst-rij:active,a.rank-item:active,a.nw:active,a.row:active,a.a
 .blad-knop{position:absolute; left:0; right:0; bottom:0; padding:30px 14px calc(16px + env(safe-area-inset-bottom, 0px));
   background:linear-gradient(to bottom, transparent, var(--surface) 42%); pointer-events:none;}
 .knop-vol{display:block; pointer-events:auto; text-align:center; padding:14px; border-radius:14px;
-  font-size:16px; font-weight:600; background:var(--accent-strong); color:#fff; text-decoration:none;}
+  font-size:16px; font-weight:600; background:var(--inkt); color:var(--op-inkt); text-decoration:none;}
 
 /* ── Verversen en meldingen ─────────────────────────────────────────────── */
 /* De bal uit de intro: wit met zwart, een ding en geen interface. */
@@ -616,18 +735,17 @@ main.veert{transition:transform .35s var(--veer);}
     border-top:0.5px solid var(--separator);}
   .zij-kop{display:none;}
   .tabbar .zij-extra a span{text-align:center; line-height:1.15;}
-  .tabbar .zij-extra a[aria-current="page"],
-  .tabbar .zij-knop[aria-current="page"]{background:var(--accent-soft);}
+  .tabbar .zij-extra a[aria-current="page"]{background:var(--vlak);}
 
   .tabbar .zij-knop{display:flex; margin-top:auto; flex:none; min-height:48px; border-radius:14px;
-    background:var(--accent-strong); color:#fff;}
+    background:var(--inkt);}
+  .tabbar .zij-knop,.tabbar .zij-knop[aria-current="page"]{color:var(--op-inkt);}
   .tabbar .zij-knop span{display:none;}
   .tabbar .zij-knop svg{stroke-width:2.4;}
-  .tabbar .zij-knop[aria-current="page"]{color:var(--accent);}
 
   @media (hover:hover){
     .tabbar a:not(.zij-knop):not(.zij-merk):hover{background:var(--separator);}
-    .tabbar .zij-knop:hover{filter:brightness(1.08);}
+    .tabbar .zij-knop:hover{opacity:.88;}
   }
 
   /* Bovenbalk en inhoud schuiven op voor de zijbalk. */
@@ -649,7 +767,7 @@ main.veert{transition:transform .35s var(--veer);}
     --fade:linear-gradient(to bottom,
       rgba(0,0,0,0)    0,
       rgba(0,0,0,0.26) var(--bar-h),
-      rgba(0,0,0,1)    calc(var(--bar-h) + 28px));
+      rgba(0,0,0,1)    calc(var(--bar-h) + 10px));
     scrollbar-width:thin;
   }
   main > *{max-width:none;}
@@ -676,6 +794,16 @@ main.veert{transition:transform .35s var(--veer);}
   .breed .rijen > *{border-top:0.5px solid var(--separator);}
   .breed .seg,.chips-kaart .seg{max-width:520px;}
 
+  /* Het veld krijgt meer hoogte, met grotere logo's. */
+  .veld-kaart{height:236px;}
+  .veld-kaart > .cirkel{width:160px; height:160px; margin:-80px 0 0 -80px;}
+  .veld-kant{top:56px;}
+  .schijf{width:82px; height:82px;}
+  .schijf .crest,.schijf .crest-fallback{width:56px; height:56px;}
+  .veld-naam{font-size:18px;}
+  .veld-bol{width:128px; height:128px; margin:-64px 0 0 -64px;}
+  .veld-bol b{font-size:45px;} .veld-bol b.tijdstip{font-size:37px;}
+
   /* Een pop-up komt op een groot scherm in het midden, niet van onderen. */
   .blad{top:50%; bottom:auto; max-width:520px; max-height:min(86vh, 860px);
     left:calc(50% + var(--zij) / 2); transform:translate(-50%,-50%); border-radius:28px;
@@ -693,7 +821,7 @@ main.veert{transition:transform .35s var(--veer);}
   @media (hover:hover){
     a.duel:hover,a.lijst-rij:hover,a.rank-item:hover,a.nw:hover,a.row:hover,a.album-rij:hover,
     a.record:hover,a.ground:hover,a.volgend:hover,button.duel:hover{background:var(--card-sunken);}
-    .meer-knop:hover{background:var(--accent-soft);}
+    .meer-knop:hover{background:var(--card-sunken);}
     .chips button:not([aria-pressed="true"]):hover,
     .seg button:not([aria-pressed="true"]):hover{background:var(--separator);}
   }

@@ -47,7 +47,8 @@ SLEUTEL = MAP / "github_token"
 # is gaat mee, en alles samen in één commit.
 BESTANDEN = ["data/dashboard_data.json", "data/collecties_ids.json",
              "data/collecties_seizoen.json", "data/tm_selectie.json",
-             "data/in_de_buurt.json", "data/buurt_stadions.json"]
+             "data/in_de_buurt.json", "data/buurt_stadions.json",
+             "data/clubkleuren.json", "data/vakantie_proef.json"]
 TAK = "main"
 API = "https://api.github.com"
 # Voor de commit op GitHub: waar de data vandaan kwam.

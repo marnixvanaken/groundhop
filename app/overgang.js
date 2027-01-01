@@ -10,15 +10,15 @@
    - tab:    een andere tab, vervaagt op zijn plek.
    De animaties zelf staan in groundhop.css (@view-transition).
 
-   Tik je op een duel, dan krijgen de twee logo's en de uitslag in die rij een
-   naam; op de wedstrijd dragen het scorebord en de uitslag dezelfde namen,
-   zodat ze van de rij naar het scorebord vliegen. Terug gaat andersom.
+   Tik je op een duel, dan krijgen de twee logo's in die rij een naam; op de
+   wedstrijd dragen de logo's op het veld dezelfde namen, zodat ze van de rij
+   naar het veld vliegen. Terug gaat andersom.
 
    Een browser zonder View Transitions slaat dit allemaal over. */
 (function(){
   const SLEUTEL = 'gh-vt';
   const TABS = ['index.html', 'duels.html', 'grounds.html', 'spelers.html', 'meer.html'];
-  const NAMEN = ['vt-thuis', 'vt-uit', 'vt-uitslag'];
+  const NAMEN = ['vt-thuis', 'vt-uit'];
   const bestand = u => new URL(u, location.href).pathname.split('/').pop() || 'index.html';
   const wedstrijdId = u => new URLSearchParams(new URL(u, location.href).hash.slice(1)).get('id');
 
@@ -28,13 +28,11 @@
       el.classList.remove('vt-gedeeld');
     });
   }
-  // Geef de logo's en de uitslag van een duel-link hun namen.
+  // Geef de logo's van een duel-link hun namen.
   function benoem(a){
-    const crests = a.querySelectorAll(
-      '.duel-crests > *, .laatste-crests > .crest, .laatste-crests > .crest-fallback');
-    const uitslag = a.querySelector('.duel-score, .laatste-uitslag');
-    if (crests.length < 2 || !uitslag) return;
-    [crests[0], crests[1], uitslag].forEach((el, i) => {
+    const crests = a.querySelectorAll('.duel-crests > *, .duel-ploeg > :first-child');
+    if (crests.length < 2) return;
+    [crests[0], crests[1]].forEach((el, i) => {
       el.style.viewTransitionName = NAMEN[i];
       el.classList.add('vt-gedeeld');
     });
@@ -53,7 +51,7 @@
     if (a.hasAttribute('data-terug')) richting = 'terug';
     else if (a.closest('.tabbar') || (TABS.includes(naar) && TABS.includes(van))) richting = 'tab';
     let id = null;
-    // Terug van een wedstrijd: het scorebord houdt zijn namen en vliegt naar
+    // Terug van een wedstrijd: de logo's op het veld houden hun namen en vliegen naar
     // de rij. Anders gaan alle namen eraf, en krijgt alleen een aangetikt
     // duel ze.
     if (richting === 'terug' && van === 'wedstrijddetail.html') id = wedstrijdId(location.href);

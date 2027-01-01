@@ -84,23 +84,97 @@ function compLogoVan(naam){
   return compLogo(c?.logo, c?.donker);
 }
 
+/* De kleur van een club, en de tekstkleur die daarop leesbaar is: uit zijn
+   logo (clubkleuren.py), via build_app_data.py in APP.kleuren. Zonder kleur
+   een neutraal donkergrijs. */
+const kleurVan = id => window.APP?.kleuren?.[id] || ['#3a4249', '#ffffff'];
+
+/* De twee helften van het veld. Spelen twee ploegen in bijna dezelfde kleur,
+   dan wordt de kant van de uitclub donkerder, of bij een lichte kleur met
+   donkere tekst juist lichter. Zo blijf je de middenlijn zien, en wordt de
+   tekst erop alleen leesbaarder. */
+function helften(h, a){
+  const [k1, t1] = kleurVan(h);
+  let [k2, t2] = kleurVan(a);
+  const rgb = k => [1, 3, 5].map(i => parseInt(k.slice(i, i + 2), 16));
+  const A = rgb(k1), B = rgb(k2);
+  if (Math.hypot(...A.map((x, i) => x - B[i])) < 70){
+    const f = t2 === '#ffffff' ? x => x * 0.68 : x => x + (255 - x) * 0.4;
+    k2 = '#' + B.map(x => Math.round(f(x)).toString(16).padStart(2, '0')).join('');
+  }
+  return `--k1:${k1};--t1:${t1};--k2:${k2};--t2:${t2}`;
+}
+
+/* Eén duel groot, als veld van bovenaf: op Home het volgende duel, op de
+   wedstrijd het scorebord. h en a: {id, naam, crest, href}. In de middencirkel
+   staat de stand, of (tijdstip) de aftraptijd. Met href is het hele veld één
+   link (naar Transfermarkt); zonder href leiden de clubs en de competitie elk
+   naar hun eigen scherm. */
+function veldKaart({h, a, links, rechts, rechtsHref, groot, klein, tijdstip, href}){
+  const kant = (c, z) => {
+    const tag = !href && c.href ? 'a' : 'span';
+    return `<${tag} class="veld-kant ${z}"${tag === 'a' ? ` href="${c.href}"` : ''}>
+      <span class="schijf">${logo(c.crest, c.naam)}</span><span class="veld-naam">${esc(c.naam)}</span></${tag}>`;
+  };
+  const tag = href ? 'a' : 'div';
+  return `
+    <${tag} class="veld-kaart" style="${helften(h.id, a.id)}"${href ? ` href="${href}" target="_blank" rel="noopener"` : ''}>
+      <i class="midden"></i><i class="cirkel"></i><i class="doel l"></i><i class="doel r"></i>
+      <span class="veld-top l">${links}</span>
+      ${!href && rechtsHref ? `<a class="veld-top r" href="${rechtsHref}">${rechts}</a>` : `<span class="veld-top r">${rechts}</span>`}
+      ${kant(h, 'l')}${kant(a, 'r')}
+      <span class="veld-bol"><b class="${tijdstip ? 'tijdstip' : 'uitslag'}">${groot}</b>${klein ? `<small>${klein}</small>` : ''}</span>
+    </${tag}>`;
+}
+
+/* De kop van een club, speler of competitie: het beeld op de middenstip, in
+   de kleur van de club. */
+function held({kleur, beeld, titel, sub}){
+  return `
+    <div class="held" style="--k:${kleur[0]};--t:${kleur[1]}">
+      <i class="midden"></i><i class="cirkel"></i><span class="held-beeld">${beeld}</span>
+      <h2>${titel}</h2>${sub ? `<p>${sub}</p>` : ''}
+    </div>`;
+}
+
+/* De datum als blokje links in een duelrij. Het jaar staat er alleen bij als
+   het niet vanzelf spreekt: bij een duel van langer dan tien maanden geleden. */
+function dagVak(iso){
+  const d = new Date(iso + 'T12:00:00');
+  const ver = Math.abs(Date.now() - d) > 300 * 864e5;
+  return `<span class="duel-dag"><b>${d.getDate()}</b><span>${KORT[d.getMonth()]}${
+    ver ? ` ’${String(d.getFullYear()).slice(2)}` : ''}</span></span>`;
+}
+
+/* De twee ploegen onder elkaar, met hun goals. De winnaar vet; zonder uitslag
+   of bij gelijkspel allebei. */
+function ploegen(h, a, hs, as){
+  const gespeeld = hs != null && as != null;
+  const regel = (c, goals, wint) => `
+    <span class="duel-ploeg${wint ? ' wint' : ''}">${logo(c.crest, c.naam, true)}<span class="duel-naam">${esc(c.naam)}</span>${
+      gespeeld ? `<span class="duel-goals">${goals}</span>` : ''}</span>`;
+  return regel(h, hs, !gespeeld || hs >= as) + regel(a, as, !gespeeld || as >= hs);
+}
+
 /* Eén duel als rij in een lijst, voor elk scherm hetzelfde. Alleen het
    element en wat er rechts staat mogen verschillen: een link met een pijl,
    of een knop met een keuzebolletje.
 
    Een wedstrijd die nog gespeeld moet worden heeft geen uitslag; dan blijft
-   die kolom leeg in plaats van een verzonnen 0–0 te tonen. */
+   die kolom leeg in plaats van een verzonnen 0–0 te tonen. Van Transfermarkt
+   komt de uitslag als tekst ('2–1', soms met 'n.V.' of 'n.E.' erachter). */
 function duel(m, {tag = 'a', attrs = '', eind = '<span class="chev" aria-hidden="true">›</span>'} = {}){
-  const uitslag = m.home_score != null && m.away_score != null
-    ? `${m.home_score}–${m.away_score}` : (m.score || '');
+  let hs = m.home_score, as = m.away_score, rest = '';
+  const s = hs == null && /^\s*(\d+)\s*[:–-]\s*(\d+)\s*(.*)$/.exec(m.score || '');
+  if (s){ hs = +s[1]; as = +s[2]; rest = s[3] && ` · ${esc(s[3])}`; }
   return `
     <${tag} class="duel"${attrs}>
-      <span class="duel-crests">${logo(m.home_crest, m.home, true)}${logo(m.away_crest, m.away, true)}</span>
+      ${dagVak(m.date)}
       <span class="duel-main">
-        <span class="duel-teams">${m.home} – ${m.away}</span>
-        <span class="duel-meta">${datum(m.date)} · ${comp(m.tournament)}</span>
+        ${ploegen({naam: m.home, crest: m.home_crest}, {naam: m.away, crest: m.away_crest}, hs, as)}
+        <span class="duel-meta">${comp(m.tournament)}${rest}</span>
       </span>
-      <span class="duel-score num">${uitslag}</span>
+      <span></span>
       ${eind}
     </${tag}>`;
 }
@@ -166,20 +240,60 @@ function grondTag(n){
   return n ? `<span class="tag-gezien">✓ ${n}×</span>` : '<span class="tag-nieuw">nieuw</span>';
 }
 function geplandRij(g){
-  const d = new Date(g.date + 'T12:00:00');
-  const wanneer = [`${DAG[d.getDay()].slice(0, 2)} ${d.getDate()} ${KORT[d.getMonth()]}`, g.t,
-                   g.comp && `${compLogo(g.logo, g.donker)}${esc(comp(g.comp))}`].filter(Boolean).join(' · ');
+  // Met het stadion erbij zegt het logo van de competitie genoeg.
+  const waar = g.comp
+    ? `<span title="${esc(comp(g.comp))}">${compLogo(g.logo, g.donker)}</span>${esc(g.st || comp(g.comp))}`
+    : esc(g.st || '');
   return `
     <a class="duel" href="${tmDuel(g.id)}" target="_blank" rel="noopener">
-      <span class="duel-crests">${logo(g.h.crest, g.h.naam, true)}${logo(g.a.crest, g.a.naam, true)}</span>
+      ${dagVak(g.date)}
       <span class="duel-main">
-        <span class="duel-teams">${esc(g.h.naam)} – ${esc(g.a.naam)}</span>
-        <span class="duel-meta">${wanneer}</span>
-        ${g.st ? `<span class="duel-meta">${esc(g.st)}</span>` : ''}
+        ${ploegen(g.h, g.a)}
+        <span class="duel-meta">${waar}</span>
       </span>
-      <span class="gepland-rechts">${grondTag(g.n)}</span>
+      <span class="duel-rechts">${g.t ? `<span class="duel-tijd">${g.t}</span>` : ''}${grondTag(g.n)}</span>
       <span class="chev" aria-hidden="true">›</span>
     </a>`;
+}
+
+/* De achternaam, met tussenvoegsel: 'Luuk de Jong' wordt 'de Jong'. */
+function achternaam(naam){
+  const w = String(naam || '?').split(' ');
+  let i = w.length - 1;
+  while (i > 0 && /^[a-z]/.test(w[i - 1])) i--;
+  return w.slice(i).join(' ');
+}
+
+/* De goals op een lijn van 0 tot 90 minuten (120 na verlenging). Een naam
+   past alleen als de vorige goal aan die kant ver genoeg weg is; anders staat
+   alleen de minuut erbij, of niets. */
+function goalLijn(m){
+  const goals = m.goals.filter(g => g.min != null);
+  if (!goals.length) return '';
+  const h = club(m.hid);
+  const eind = Math.max(...goals.map(g => g.min)) > 95 ? 120 : 90;
+  // Per kant: waar het vorige label staat en hoe breed het half is (in % van
+  // de lijn), zodat een minuut niet over een naam ervoor heen valt.
+  const vorige = {boven: {x: -99, half: 0}, onder: {x: -99, half: 0}};
+  let thuis = 0, uit = 0;
+  const punten = goals.map(g => {
+    const kant = g.team === h.name ? 'boven' : 'onder';
+    if (kant === 'boven') thuis++; else uit++;
+    const x = Math.min(100, (Math.min(g.min, eind) + Math.min(g.add || 0, 5) * 0.2) / eind * 100);
+    const min = `${g.min}${g.add ? '+' + g.add : ''}'`;
+    const gat = x - vorige[kant].x - vorige[kant].half;
+    const label = gat >= 12 ? `${esc(achternaam(g.p))} ${min}` : gat >= 4.5 ? min : '';
+    if (label) vorige[kant] = {x, half: label === min ? 4.5 : 12};
+    const plek = x < 10 ? ' links' : x > 90 ? ' rechts' : '';
+    const stip = '<span class="stip"></span>', tekst = label ? `<b>${label}</b>` : '';
+    return `<div class="gp ${kant}${plek}" style="left:${x.toFixed(1)}%;--t:${(x / 50).toFixed(2)}s"
+      data-stand="${thuis}–${uit}">${kant === 'boven' ? tekst + stip : stip + tekst}</div>`;
+  }).join('');
+  const rust = `<div class="rustlijn" style="left:${(45 / eind * 100).toFixed(1)}%"></div>`
+    + (eind === 120 ? '<div class="rustlijn" style="left:75%"></div>' : '');
+  const lezen = goals.map(g => `${g.p} ${g.min}e minuut`).join(', ');
+  return `<div class="tijd" role="img" aria-label="Goals: ${esc(lezen)}">
+    <div class="lijn"></div><div class="loop"></div>${rust}${punten}</div>`;
 }
 
 /* Een chiprij die niet op één regel past, schuift. Na opnieuw tekenen staat
@@ -300,8 +414,9 @@ document.addEventListener('click', e => {
    Eén reeks, één kleur, geen legenda. Lege seizoenen staan als nul in de
    reeks: overslaan maakt van een onderbreking een doorlopende lijn. Alleen
    de hoogste staaf krijgt een zichtbaar getal; elke staaf draagt zijn waarde
-   in de aria-tekst. */
-function seizoensreeks(datums){
+   in de aria-tekst. uiteinden: alleen het eerste en laatste seizoen benoemd,
+   voor de smalle grafiek op Home. */
+function seizoensreeks(datums, {uiteinden = false} = {}){
   const telling = {};
   datums.forEach(d => { const j = seizoenVan(d); telling[j] = (telling[j] || 0) + 1; });
   const jaren = Object.keys(telling).map(Number);
@@ -317,6 +432,9 @@ function seizoensreeks(datums){
   // recente altijd benoemd is.
   const stap = Math.ceil(rijen.length / 8);
   const toonLabel = i => (rijen.length - 1 - i) % stap === 0;
+  const as = uiteinden
+    ? `<div class="bar-axis uiteinden"><span>${rijen[0].name}</span><span>${rijen.at(-1).name}</span></div>`
+    : `<div class="bar-axis">${rijen.map((b, i) => `<span>${toonLabel(i) ? b.name : ''}</span>`).join('')}</div>`;
   return {rijen, leeg, html: `
     <div class="chart">
       <div class="bars" role="img"
@@ -328,7 +446,7 @@ function seizoensreeks(datums){
                  style="height:${b.value ? Math.max(4, b.value / max * 100) : 2}%;--i:${i}"></div>
           </div>`).join('')}
       </div>
-      <div class="bar-axis">${rijen.map((b, i) => `<span>${toonLabel(i) ? b.name : ''}</span>`).join('')}</div>
+      ${as}
     </div>`};
 }
 
@@ -498,7 +616,7 @@ if (!RUSTIG && 'IntersectionObserver' in window){
 }
 
 /* Een keuzeschakelaar wordt bij elke keuze opnieuw getekend. Onthoud waar het
-   witte vlak stond, en laat een los vlak van daar naar de nieuwe keuze
+   zwarte vlak stond, en laat een los vlak van daar naar de nieuwe keuze
    schuiven zodra het scherm opnieuw getekend is. */
 const groepSleutel = g => (g.getAttribute('aria-label') || '') + '|'
   + [...g.querySelectorAll('button')].map(b => b.textContent.trim()).join('|');

@@ -29,7 +29,7 @@
 .vanaf{display:flex; align-items:center; gap:12px; padding:12px 16px; min-height:52px;}
 .vanaf .pin{width:30px; height:30px; border-radius:8px; flex-shrink:0;
   display:flex; align-items:center; justify-content:center;
-  background:var(--accent-soft); color:var(--accent);}
+  background:var(--vlak); color:var(--inkt);}
 .vanaf .pin svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2.2;
   stroke-linecap:round; stroke-linejoin:round;}
 .vanaf-main{flex:1; min-width:0; position:relative;}
@@ -38,20 +38,27 @@
 .vanaf select{position:absolute; inset:0; width:100%; opacity:0; cursor:pointer; font-size:16px;}
 .vanaf-naam{display:block; font-size:15px; font-weight:500; overflow-wrap:break-word;}
 .vanaf-sub{display:block; font-size:12px; color:var(--content-2); margin-top:1px;}
-.knop-klein{flex:none; min-height:32px; padding:0 12px; border:0; border-radius:16px; cursor:pointer;
-  background:var(--accent-soft); color:var(--accent); font:inherit; font-size:13px; font-weight:600;}
+.knop-klein{flex:none; min-height:36px; padding:0 14px; border:0; border-radius:18px; cursor:pointer;
+  background:var(--vlak); color:var(--inkt); font:inherit; font-size:13px; font-weight:600;}
 .knop-klein:disabled{opacity:.5; cursor:default;}
 
 .straal{display:flex; align-items:center; gap:12px; padding:4px 16px 2px;
   border-top:0.5px solid var(--separator);}
 .straal label{font-size:12px; color:var(--content-2); flex:none;}
-.straal input{flex:1; min-width:0; accent-color:var(--accent); height:36px;}
+.straal input{flex:1; min-width:0; accent-color:var(--inkt); height:36px;}
 .straal output{flex:none; min-width:58px; text-align:right;
   font-family:var(--display); font-variant-numeric:tabular-nums; font-size:15px; font-weight:700;}
 
 .filters .chips.klein{margin:6px 16px 0;}
-.filters .seg{margin:8px 16px 0;}
+.filters .seg{margin:0 16px 8px;}
 .filters .seg:last-child{margin-bottom:14px;}
+/* De twee schakelaars die je zelden omzet zitten achter één regel, die zegt
+   hoe ze nu staan. */
+.meer-filters{margin-top:10px; border-top:0.5px solid var(--separator);}
+.meer-filters summary{display:flex; align-items:center; justify-content:space-between; gap:12px;
+  min-height:44px; padding:0 16px; list-style:none; cursor:pointer; font-size:14px; font-weight:600;}
+.meer-filters summary::-webkit-details-marker{display:none;}
+.meer-filters summary span{font-weight:500; color:var(--content-2); text-align:right;}
 .niveau-uitleg{padding:0 16px; font-size:12px; color:var(--content-2);}
 .niveau-uitleg:not(:empty){padding-top:4px;}
 
@@ -66,16 +73,9 @@
 .uitleg b{color:var(--content); font-weight:600;}
 .kop-tel{font-size:12px; color:var(--content-2);}
 
-/* Een duel: als overal, met twee regels eronder (wanneer en wat; waar) en
-   rechts de afstand in plaats van een uitslag. */
-.duel .duel-meta .comp-logo{width:13px; height:13px; vertical-align:-2px; margin-right:3px;}
-.afstand{font-family:var(--display); font-variant-numeric:tabular-nums;
-  font-size:14px; font-weight:600; white-space:nowrap; color:var(--content);}
-.rechts{display:flex; flex-direction:column; align-items:flex-end; gap:3px;}
-.gezien{font-size:12px; font-weight:600; color:var(--accent); white-space:nowrap;}
-.nieuw{font-size:11px; font-weight:600; color:var(--content); white-space:nowrap;
-  background:var(--card-sunken); border-radius:6px; padding:1px 6px;}
-
+/* Een duel: als overal, met links de aftraptijd (in de lijst op afstand de
+   datum) en rechts de afstand in plaats van een tijd. */
+.afstand{font-size:15px;}
 .leeg{padding:14px 16px; font-size:13px; color:var(--content-2);}
 
 /* Ik ga: thuis, met de server, zet een tik het duel in je selectie. De rij
@@ -87,13 +87,14 @@
 /* De link ligt boven de tekst; oplichten doet de rij eronder. */
 .met-plan:has(.rij-link:active){background:var(--card-sunken);}
 .ik-ga{position:relative; display:inline-flex; align-items:center; margin-top:6px;
-  min-height:30px; padding:0 12px; border:0; border-radius:15px;
+  min-height:36px; padding:0 14px; border:0; border-radius:18px;
   cursor:pointer; white-space:nowrap; font:inherit; font-size:13px; font-weight:600;
-  background:var(--accent-soft); color:var(--accent);}
+  background:var(--vlak); color:var(--inkt);}
 .ik-ga.aan{background:var(--accent); color:var(--card);}
 .ik-ga.weg{background:var(--destructive-soft); color:var(--destructive);}
 .ik-ga:disabled{opacity:.5; cursor:default;}
-.tag-gepland{font-size:11px; font-weight:600; white-space:nowrap; border-radius:6px; padding:1px 6px;
+.met-plan .ik-ga{margin-left:31px;}   /* onder de namen, niet onder de logo's */
+.tag-gepland{font-size:11px; font-weight:600; white-space:nowrap; border-radius:5px; padding:1px 6px;
   background:var(--accent); color:var(--card);}
 .leeg .knop-klein{margin-top:10px;}
 .voortgang{padding:4px 16px 14px;}
@@ -248,15 +249,14 @@ const DAGNAAM = iso => {
   if (d.toDateString() === morgen.toDateString()) return 'Morgen';
   return `${DAG[d.getDay()]} ${d.getDate()} ${MND[d.getMonth()]}`;
 };
-const kortDatum = iso => { const d = new Date(iso + 'T12:00:00');
-  return `${DAG[d.getDay()].slice(0, 2)} ${d.getDate()} ${KORT[d.getMonth()]}`; };
 
 function rij(m, metDatum){
   const id = String(m.id), al = PLAN ? PLAN.has(id) : GEPLAND.has(id);
   const h = clubVan(m.h), a = clubVan(m.a);
   const c = m.c ? B.competities[m.c] : null;
-  const wanneer = [metDatum && kortDatum(m.d), m.t, c && `${compLogo(c.logo, c.donker)}${esc(comp(c.naam))}`]
-    .filter(Boolean).join(' · ');
+  // In de lijst per dag staat de tijd links; op afstand de datum, en dan hoort
+  // de tijd bij de regel eronder.
+  const waar = [metDatum && m.t, c && esc(comp(c.naam)), esc(m.s.naam)].filter(Boolean).join(' · ');
   const label = `${esc(h.naam)} tegen ${esc(a.naam)}, ${DAGNAAM(m.d)}${m.t ? ' ' + m.t : ''}, ${esc(m.s.naam)}${m.km != null ? ', ' + km(m.km) : ''}, ${m.s.n ? `al ${m.s.n} keer geweest` : 'nieuw stadion'}${al ? ', gepland' : ''}`;
   const tm = `href="${TM_DUEL(m.id)}" target="_blank" rel="noopener" aria-label="${label}"`;
   // Met de server een rij met een lege link eroverheen en de knop onder de
@@ -266,15 +266,14 @@ function rij(m, metDatum){
           aria-label="${al ? 'Gepland; tik om weg te halen' : `Ik ga naar ${esc(h.naam)} – ${esc(a.naam)}`}">${al ? '✓ Gepland' : 'Ik ga'}</button>` : '';
   return `
     ${PLAN ? `<div class="duel met-plan"><a class="rij-link" ${tm}></a>` : `<a class="duel" ${tm}>`}
-      <span class="duel-crests">${logo(h.crest, h.naam, true)}${logo(a.crest, a.naam, true)}</span>
+      ${metDatum ? dagVak(m.d) : `<span class="duel-dag uur"><b>${m.t || '–'}</b></span>`}
       <span class="duel-main">
-        <span class="duel-teams">${esc(h.naam)} – ${esc(a.naam)}</span>
-        ${wanneer ? `<span class="duel-meta">${wanneer}</span>` : ''}
-        <span class="duel-meta">${esc(m.s.naam)}</span>${knop}
+        ${ploegen(h, a)}
+        <span class="duel-meta">${waar}</span>${knop}
       </span>
-      <span class="rechts">
-        <span class="afstand">${m.km == null ? '' : (m.s.zeker ? '' : '± ') + km(m.km)}</span>
-        ${m.s.n ? `<span class="gezien">✓ ${m.s.n}×</span>` : '<span class="nieuw">nieuw</span>'}
+      <span class="duel-rechts">
+        ${m.km == null ? '' : `<span class="duel-tijd afstand">${m.s.zeker ? '' : '± '}${km(m.km)}</span>`}
+        ${grondTag(m.s.n || 0)}
         ${al && !PLAN ? '<span class="tag-gepland">gepland</span>' : ''}
       </span>
       <span class="chev" aria-hidden="true">›</span>
@@ -355,6 +354,12 @@ function tekenVanaf(){
     ${opnieuw}`;
 }
 
+const STADIONKEUZES = [['alle', 'Alle stadions'], ['nieuw', 'Nieuw voor mij'], ['gezien', 'Al geweest']];
+const VOLGORDES = [['datum', 'Op datum'], ['afstand', 'Op afstand']];
+/* Hoe de twee schakelaars achter Meer filters nu staan. */
+const filterStand = () => [[STADIONKEUZES, S.stadion], [VOLGORDES, S.sorteer]]
+  .map(([keuzes, k]) => (keuzes.find(x => x[0] === k)?.[1] || '').toLowerCase()).join(' · ');
+
 function bediening(){
   const alle = B ? duels(null) : [];
   const aanwezig = new Set(alle.map(m => m.niveau));
@@ -376,14 +381,17 @@ function bediening(){
           aria-pressed="${!!S.niveaus?.includes(k)}">${label}</button>`).join('')}
       </div>
       <div class="niveau-uitleg" id="niveau-uitleg"></div>` : ''}
+      <details class="meer-filters">
+      <summary>Meer filters <span id="filter-stand">${filterStand()}</span></summary>
       <div class="seg" role="group" aria-label="Stadion">
-        ${[['alle', 'Alle stadions'], ['nieuw', 'Nieuw voor mij'], ['gezien', 'Al geweest']].map(([k, l]) =>
+        ${STADIONKEUZES.map(([k, l]) =>
           `<button type="button" data-stadion="${k}" aria-pressed="${S.stadion === k}">${l}</button>`).join('')}
       </div>
       <div class="seg" role="group" aria-label="Volgorde">
-        ${[['datum', 'Op datum'], ['afstand', 'Op afstand']].map(([k, l]) =>
+        ${VOLGORDES.map(([k, l]) =>
           `<button type="button" data-sorteer="${k}" aria-pressed="${S.sorteer === k}">${l}</button>`).join('')}
       </div>
+      </details>
     </section>
 
     <div id="lijst" class="stapel"></div>`;
@@ -564,6 +572,8 @@ app.addEventListener('click', async e => {
     S.sorteer = knop.dataset.sorteer;
     groep.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === knop)));
   } else return;
+  const stand = document.getElementById('filter-stand');
+  if (stand) stand.textContent = filterStand();
   bewaar(); tekenLijst();
 });
 

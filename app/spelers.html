@@ -21,6 +21,42 @@
    De lijst begint daarom bij wie je het vaakst zag en toont er vijftig; het
    zoekveld vindt de rest. */
 .speler .avatar,.speler .avatar-fallback{width:40px; height:40px;}
+.rang{width:20px; flex:none; text-align:center; font-family:var(--display); font-variant-numeric:tabular-nums;
+  font-size:14px; font-weight:600; color:var(--content-2);}
+
+/* De top drie (op desktop zes) op een podium: elk in de kleur van de club
+   waar hij het vaakst voor speelde, met vlag en positie. Op een heel smalle
+   telefoon alleen de vlag; 'Middenvelder' past daar niet. */
+.podium{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:12px 16px;}
+.podium a{padding-bottom:10px; border-radius:14px; overflow:hidden; text-align:center;
+  background:var(--card-sunken); color:inherit; text-decoration:none;}
+.podium-foto{position:relative; height:104px; display:flex; align-items:flex-end; justify-content:center;
+  background:var(--k); overflow:hidden;}
+.podium-foto .avatar,.podium-foto .avatar-fallback{width:min(92px, 86%); height:auto; aspect-ratio:1;
+  margin-bottom:6px; border:3px solid #fff; background:#fff;}
+.podium-rang{position:absolute; left:7px; top:4px; font-family:var(--display); font-size:16px; font-weight:700;
+  color:var(--t);}
+.podium-naam{display:flex; align-items:center; justify-content:center; min-height:38px; padding:8px 4px 0;
+  font-size:14px; font-weight:600; line-height:1.15; overflow-wrap:anywhere; -webkit-hyphens:auto; hyphens:auto;}
+.podium-pos{display:flex; align-items:center; justify-content:center; gap:4px; margin-top:3px;
+  font-size:11px; line-height:1.25; color:var(--content-2);}
+.podium-pos .vlag-img{height:10px; margin:0; flex:none;}
+.podium-tal{margin-top:7px; padding:0 3px; font-family:var(--display); font-variant-numeric:tabular-nums;
+  font-size:19px; font-weight:700; line-height:1; color:var(--accent);}
+.podium-tal.neutraal{color:var(--content);}
+.podium-tal.lang{font-size:13px; line-height:19px;}
+@media (max-width:350px){
+  .podium{gap:6px;}
+  .podium-naam{font-size:12.5px;}
+  .podium-pos span{display:none;}
+  .podium-pos .vlag-img{height:12px;}
+}
+@media (min-width:900px) and (min-height:500px){
+  .podium{grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px;}
+  .podium-foto{height:120px;}
+  .podium-pos{font-size:12px;}
+  .podium-pos .vlag-img{height:11px;}
+}
 .leeg{padding:16px; font-size:13px; color:var(--content-2);}
 </style>
 </head>
@@ -214,11 +250,28 @@ function verrijk(id, p){
 }
 const ALLE = window.SPELERS ? Object.entries(SPELERS).map(([id, p]) => verrijk(id, p)) : [];
 
-function rij(p){
+/* De eerste drie (op desktop zes) van een lijst, in de kleur van de club waar
+   je ze het vaakst voor zag. */
+function podium(spelers){
+  const l = gekozen();
+  return `<div class="podium">${spelers.map((p, i) => {
+    const [kleur, tekst] = kleurVan(clubOpNaam(p.teams[0])?.id), tal = String(l.badge(p));
+    return `
+      <a href="${spelerHref(p.id)}" style="--k:${kleur};--t:${tekst}">
+        <div class="podium-foto"><span class="podium-rang">${i + 1}</span>${portret(p.img, p.n)}</div>
+        <div class="podium-naam">${esc(p.n)}</div>
+        <div class="podium-pos">${vlag(p.c)}<span>${POSITIE[p.pos] || ''}</span></div>
+        <div class="podium-tal${tal.length > 7 ? ' lang' : ''}${l.neutraal ? ' neutraal' : ''}">${tal}</div>
+      </a>`;
+  }).join('')}</div>`;
+}
+
+function rij(p, rang){
   const l = gekozen();
   const sub = (l.sub && l.sub(p)) || [POSITIE[p.pos], esc(p.teams[0])].filter(Boolean).join(' · ');
   return `
     <a class="lijst-rij speler" href="${spelerHref(p.id)}">
+      ${rang ? `<span class="rang">${rang}</span>` : ''}
       ${portret(p.img, p.n)}
       <span class="lijst-main">
         <span class="lijst-naam">${esc(p.n)}</span>
@@ -235,6 +288,8 @@ function render(){
   const lijst = ALLE.filter(p => (!q || p.zoek.includes(q)) && (!S.land || p.c === S.land) && l.w(p))
     .sort((a, b) => (l.oplopend ? l.w(a) - l.w(b) : l.w(b) - l.w(a)) || (b.seen - a.seen));
   const toon = lijst.slice(0, TOON);
+  // Zoek je een speler of kijk je naar één land, dan is het een gewone lijst.
+  const n = toon.length > 5 && !q && !S.land ? (DESKTOP.matches ? 6 : 3) : 0;
   // Onder elke tab een schuifbare rij: wat er precies geteld wordt.
   const oud = app.querySelector('.chips.klein');
   const vorige = oud?.dataset.tab === t.id ? oud.scrollLeft : 0;
@@ -254,7 +309,8 @@ function render(){
   <section class="card breed">
     ${knoppen('tab', TABS_SPELERS, t.id, 'Soort lijst')}
     ${knoppen('lijst', t.lijsten, l.id, 'Sorteer op')}
-    ${toon.length ? `<div class="rijen">${toon.map(rij).join('')}</div>` : `<div class="leeg">${q
+    ${n ? podium(toon.slice(0, n)) : ''}
+    ${toon.length ? `<div class="rijen">${toon.slice(n).map((p, i) => rij(p, n && n + i + 1)).join('')}</div>` : `<div class="leeg">${q
       ? `Geen speler gevonden voor “${esc(S.vraag)}”${ALLE.some(p => p.zoek.includes(q)) ? ' in deze lijst' : ''}.`
       : 'Nog niemand in deze lijst.'}</div>`}
     <div class="note">${lijst.length > TOON
@@ -281,6 +337,7 @@ if (window.APP && window.SPELERS){
   render();
   window.addEventListener('hashchange', () => { S.land = param('land'); render(); app.scrollTop = 0; });
   koppelZoekveld(v => { S.vraag = v; render(); app.scrollTop = 0; });
+  DESKTOP.addEventListener?.('change', render);
   trekOmTeVerversen();
   if (VERVERST) toonMelding('Bijgewerkt');
 } else {

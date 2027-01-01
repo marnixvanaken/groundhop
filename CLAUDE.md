@@ -25,6 +25,37 @@ De albums (clubs en stadions per competitie) volgen altijd het lopende seizoen.
   Transfermarkt niet bereikbaar: de juiste lijsten komen van de laptop.
 - Test: `python3 test/collecties.test.py`.
 
+## Vormgeving
+
+De regels staan bovenin `app/groundhop.css`. De drie die het snelst misgaan:
+
+- Groen is alleen van de gebruiker: zijn aantallen en wat hij al bezocht. Knoppen,
+  links en gekozen tabs zijn zwart-wit (`--inkt`, `--op-inkt`, `--vlak`).
+- Het lettertype voor koppen en cijfers blijft Outfit; een ander wil de gebruiker niet.
+- Een duel groot is een veld in twee clubkleuren (`veldKaart()` in
+  `app/groundhop.js`), een club, speler of competitie een kop op de middenstip
+  (`held()`), en een duel in een lijst overal dezelfde rij (`duel()`).
+
+Clubkleuren haalt `clubkleuren.py` na elke sync uit het logo van een nieuwe club
+(`data/clubkleuren.json`); klopt er een niet, zet hem dan in `MET_DE_HAND`. De kaart
+van Grounds en de stadions staat in `app/kaart.js`; de landen komen van
+`tools/kaart_landen.mjs`. Een nieuw bestand in `app/` moet ook in `vercel.json` en
+`netlify.toml`, anders ontbreekt het op de live site.
+
+- Test: `node --test test/schermen.test.mjs`, `python3 test/clubkleuren.test.py` en de
+  breedtetest hieronder. Die duurt lang; met `--breedte 390` doet hij er één, zodat ze
+  naast elkaar kunnen draaien.
+
+## Vakantie
+
+Gepland: een scherm met voetbal op een vakantiebestemming. Het staat nog nergens in
+de app. Eerst draait de server één keer een proef (`vakantie.py --proef`): geeft
+Transfermarkt per competitie het hele speelplan op één pagina? De uitkomst komt op
+main in `data/vakantie_proef.json` (`python3 vakantie.py --toon`). `VERSIE` ophogen
+laat hem opnieuw draaien.
+
+- Test: `python3 test/vakantie.test.py`.
+
 ## Desktop
 
 Vanaf 900 pixels breed is GroundHop een schermvullend dashboard: de tabbalk

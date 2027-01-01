@@ -16,30 +16,13 @@
 <script src="overgang.js"></script>
 <style>
 /* Alleen wat dit scherm zelf nodig heeft; de rest staat in groundhop.css. */
-.score > *, .goal > *, .player > *{min-width:0;}
-.scorer,.pname,.side-name{overflow-wrap:break-word;}
+.goal > *, .player > *{min-width:0;}
+.scorer,.pname{overflow-wrap:break-word;}
 
-/* ── Scorebord ─────────────────────────────────────────────────────────── */
-.score-meta{padding:16px 16px 0; text-align:center;}
-.comp-regel{display:flex; align-items:center; justify-content:center; gap:7px;}
-.comp{font-size:12px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--content-2);}
-.date{font-size:13px; color:var(--content-2); margin-top:2px;}
-.score{
-  display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
-  gap:8px; padding:14px 16px 4px;
-}
-.side{display:flex; flex-direction:column; align-items:center; gap:8px;}
-.side,.comp-regel{color:inherit; text-decoration:none;}
-/* Een lang woord (IJsselmeervogels) maakt de naam anders breder dan zijn
-   kolom; nu breekt het, met een streepje waar de browser dat kan. */
-.side-name{font-size:13px; font-weight:600; text-align:center; line-height:1.25;
-  max-width:100%; -webkit-hyphens:auto; hyphens:auto;}
-.result{
-  font-family:var(--display); font-variant-numeric:tabular-nums;
-  font-size:40px; font-weight:700; letter-spacing:-0.02em; line-height:1;
-  white-space:nowrap;
-}
-.half{text-align:center; font-size:12px; color:var(--content-2); padding-bottom:14px;}
+/* Het scorebord is een veld (.veld-kaart), met de goals op een tijdlijn
+   eronder (.tijd); beide staan in groundhop.css. */
+.veld-kaart + .tijd{margin-top:14px;}
+.tijd + .tally{margin-top:4px;}
 
 /* ── Goals: één chronologische lijst, zoals je ze zag vallen ───────────── */
 .goals{padding:10px 0 4px;}
@@ -51,7 +34,7 @@
 .goal + .goal{border-top:0.5px solid var(--separator);}
 .minute{
   font-family:var(--display); font-variant-numeric:tabular-nums;
-  font-size:15px; font-weight:600; color:var(--content-2);
+  font-size:15px; font-weight:700; color:var(--content);
   padding-top:1px; text-align:right;
 }
 .scorer{font-size:15px; font-weight:600;}
@@ -66,8 +49,8 @@
 
 /* ── Opstelling ────────────────────────────────────────────────────────── */
 .player{
-  display:grid; grid-template-columns:16px 34px 1fr auto auto;
-  gap:8px; align-items:center;
+  display:grid; grid-template-columns:16px 42px 1fr auto auto;
+  gap:10px; align-items:center;
   padding:9px 16px; min-height:44px;
 }
 .player + .player{border-top:0.5px solid var(--separator);}
@@ -76,8 +59,7 @@
 .pmeta{font-size:12px; color:var(--content-2); margin-top:1px;}
 .seen{
   font-family:var(--display); font-variant-numeric:tabular-nums;
-  font-size:13px; font-weight:600; color:var(--accent);
-  background:var(--accent-soft); border-radius:7px; padding:3px 7px;
+  font-size:15px; font-weight:700; color:var(--accent);
 }
 /* De rating gaat over de wedstrijd, niet over jou, dus geen groen. */
 .rating{
@@ -87,7 +69,7 @@
   border-radius:7px; padding:3px 7px; min-width:38px; text-align:center;
 }
 .rating.leeg{color:var(--content-2); font-weight:600;}
-.zonder-rating .player{grid-template-columns:16px 34px 1fr auto;}
+.zonder-rating .player{grid-template-columns:16px 42px 1fr auto;}
 .player{color:inherit; text-decoration:none;}
 .goal{color:inherit;}
 .buren{display:grid; grid-template-columns:1fr 1fr;}
@@ -105,7 +87,7 @@
   font:inherit; font-size:15px; font-weight:500; color:var(--destructive);}
 .weg{padding:14px 16px; font-size:13px; color:var(--content-2);}
 .weg b{color:var(--content); font-weight:600;}
-.weg a{color:var(--accent);}
+.weg a{color:var(--inkt);}
 .weg-rij{display:flex; gap:8px; margin-top:12px;}
 .knop{flex:1; height:40px; padding:0 16px; border:0; border-radius:11px; cursor:pointer;
   background:var(--card-sunken); color:var(--content); font:inherit; font-size:15px; font-weight:600;}
@@ -195,16 +177,12 @@ function render(){
 
   let html = `
   <section class="card">
-    <div class="score-meta">
-      <a class="comp-regel" href="${compHref(m.t)}">${compLogoVan(m.t)}<span class="comp">${esc(naamComp)}${m.round ? ` · Ronde ${m.round}` : ''}</span></a>
-      <div class="date">${datum(m.date, true)}</div>
-    </div>
-    <div class="score">
-      <a class="side" href="${clubHref(h.id)}">${logo(h.crest, h.name)}<div class="side-name">${esc(h.name)}</div></a>
-      <div class="result">${m.hs ?? '–'} – ${m.as ?? '–'}</div>
-      <a class="side" href="${clubHref(a.id)}">${logo(a.crest, a.name)}<div class="side-name">${esc(a.name)}</div></a>
-    </div>
-    ${m.ht ? `<div class="half">rust ${m.ht[0]}–${m.ht[1]}</div>` : '<div style="height:14px"></div>'}
+    ${veldKaart({
+      h: {id: h.id, naam: h.name, crest: h.crest, href: clubHref(h.id)},
+      a: {id: a.id, naam: a.name, crest: a.crest, href: clubHref(a.id)},
+      links: datum(m.date), rechts: `${esc(naamComp)}${m.round ? ` · ${m.round}` : ''}`, rechtsHref: compHref(m.t),
+      groot: `${m.hs ?? '–'}–${m.as ?? '–'}`, klein: m.ht ? `rust ${m.ht[0]}–${m.ht[1]}` : ''})}
+    ${goalLijn(m)}
     <div class="tally" style="grid-template-columns:repeat(${tellers.length},1fr)">
       ${tellers.map(([n, t]) => `<div><b class="num">${n}<sup>e</sup></b><span>${t}</span></div>`).join('')}
     </div>
@@ -307,13 +285,10 @@ function render(){
   html += '<section class="card" id="beheer" hidden></section>';
 
   app.innerHTML = html;
-  // Het scorebord en de uitslag dragen dezelfde namen als de rij waarop je
+  // De logo's op het veld dragen dezelfde namen als die in de rij waarop je
   // tikte, zodat ze van de lijst hierheen vliegen (overgang.js).
-  const kanten = app.querySelectorAll('.score .side');
-  [kanten[0]?.querySelector('.crest, .crest-fallback'), kanten[1]?.querySelector('.crest, .crest-fallback'),
-   app.querySelector('.score .result')].forEach((el, i) => {
-    if (!el) return;
-    el.style.viewTransitionName = ['vt-thuis', 'vt-uit', 'vt-uitslag'][i];
+  app.querySelectorAll('.veld-kaart .schijf > :first-child').forEach((el, i) => {
+    el.style.viewTransitionName = ['vt-thuis', 'vt-uit'][i];
     el.classList.add('vt-gedeeld');
   });
   toonBeheer(m);

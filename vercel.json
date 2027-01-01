@@ -79,6 +79,10 @@
       "destination": "/app/overgang.js"
     },
     {
+      "source": "/kaart.js",
+      "destination": "/app/kaart.js"
+    },
+    {
       "source": "/groundhop.css",
       "destination": "/app/groundhop.css"
     },
