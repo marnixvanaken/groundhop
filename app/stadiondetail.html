@@ -21,11 +21,21 @@
    avond was. De tellerband houdt dezelfde vorm maar verandert van betekenis,
    en onderdelen die bij één bezoek niets zeggen (de seizoensreeks) vallen weg. */
 
-.venue-head{padding:18px 16px 4px; text-align:center;}
-.venue-head h2{font-family:var(--display); font-size:24px; font-weight:700;
-  letter-spacing:-0.02em; line-height:1.15;}
-.venue-head p{font-size:13px; color:var(--content-2); margin-top:3px;}
-.span{text-align:center; padding:14px 16px; font-size:12px; color:var(--content-2);}
+/* De kop is de kaart zelf: dit stadion op de middenstip, met je andere grounds
+   eromheen (plekKaart() in kaart.js). Zonder plek blijft alleen de naam over. */
+.held.plek{min-height:210px; padding:0; background:var(--zee); color:var(--content);}
+.held.plek.zonder{min-height:0;}
+.held.plek svg{position:absolute; inset:0; width:100%; height:100%;}
+.plek-stip,.plek-ring,.plek-rest{position:absolute; border-radius:50%; transform:translate(-50%,-50%);}
+.plek-rest{width:7px; height:7px; background:var(--accent); opacity:.45;}
+.held.plek > .plek-ring{width:70px; height:70px; border:1.5px solid var(--accent); opacity:.6;}
+.held.plek > .plek-stip{width:18px; height:18px; border:0; background:var(--accent); box-shadow:0 0 0 3px var(--card);}
+.held.plek > .plek-rest{border:0;}
+.plek-naam{position:absolute; left:10px; right:10px; bottom:10px; padding:10px 14px 11px; border-radius:13px;
+  background:var(--card); box-shadow:0 2px 10px rgba(0,0,0,0.2);}
+.plek.zonder .plek-naam{position:static; padding:16px; border-radius:0; box-shadow:none;}
+.plek-naam h2{font-size:22px;}
+.plek-naam p{margin-top:3px; color:var(--content-2); opacity:1;}
 
 .drie{display:grid; grid-template-columns:repeat(3,1fr);}
 .drie > div{padding:12px 16px; min-width:0;}
@@ -50,6 +60,7 @@
 <script src="app-data.js"></script>
 <script src="speler-data.js"></script>
 <script src="groundhop.js"></script>
+<script src="kaart.js"></script>
 <script>
 const app = document.getElementById('app');
 tabbalk('grounds');
@@ -131,9 +142,10 @@ function render(){
 
   app.innerHTML = `
   <section class="card">
-    <div class="venue-head">
-      <h2>${esc(v.name)}</h2>
-      <p>${[v.city, v.country].filter(Boolean).map(esc).join(' · ')}</p>
+    <div class="held plek${v.lat != null ? '' : ' zonder'}">
+      ${v.lat != null ? plekKaart(v) : ''}
+      <div class="plek-naam"><h2>${esc(v.name)}</h2>
+        <p>${[v.city, v.country].filter(Boolean).map(esc).join(' · ')}</p></div>
     </div>
     ${tellers(v, b)}
     <div class="span">

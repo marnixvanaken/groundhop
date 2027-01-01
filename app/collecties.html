@@ -21,9 +21,14 @@
    album; wat je nog mist zie je pas in het album zelf, zodat dit overzicht
    kort blijft. */
 .uitleg{font-size:13px; color:var(--content-2); padding:0 4px; line-height:1.45;}
-/* Het vlaggetje van het land voor de naam van de competitie; iets groter dan
-   de kleine kapitalen ernaast, anders valt hij weg. */
-.card-head h2 .vlag-img{height:1.15em; vertical-align:-0.2em; margin-right:0.5em;}
+/* Het vlaggetje van het land voor de naam van de competitie. */
+.card-head h2 .vlag-img{height:15px; vertical-align:0; margin-right:9px;}
+/* De plaatjes zelf, klein: wat je hebt in kleur vooraan, wat je mist grijs. */
+.stickers{display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:7px 5px; padding:12px 16px 4px;}
+.stickers > *{justify-self:center;}
+.stickers .crest-mini,.stickers .crest-fallback.mini{width:25px; height:25px;}
+.stickers .vlag-img{height:17px; margin:0;}
+.stickers .mist{filter:grayscale(1); opacity:.22;}
 </style>
 </head>
 <body>
@@ -41,6 +46,13 @@ const app = document.getElementById('app');
 tabbalk('meer', true);
 document.getElementById('bar').innerHTML = terugknop('Meer', 'meer.html') + '<h1>Collecties</h1>';
 
+/* De eerste twintig plaatjes van een album: wat je het vaakst zag voorop. */
+function stickers(a){
+  const items = a.items.slice().sort((x, y) => y.gezien - x.gezien || (y.n || 0) - (x.n || 0)).slice(0, 20);
+  return `<div class="stickers" aria-hidden="true">${items.map(i =>
+    `<span class="${i.gezien ? '' : 'mist'}">${a.soort === 'landen' ? vlag(i.code) : logo(i.crest, i.naam, true)}</span>`).join('')}</div>`;
+}
+
 function render(){
   const groepen = [];
   for (const a of albums()){
@@ -55,7 +67,7 @@ function render(){
     ${groepen.map(g => `
       <section class="card">
         <div class="card-head"><h2>${vlag(g.land)}${esc(g.naam)}</h2></div>
-        <div style="height:6px"></div>
+        ${stickers(g.albums.find(a => a.soort === 'clubs') || g.albums[0])}
         ${g.albums.map(a => `
           <a class="album-rij" href="${albumHref(a.id)}">
             <div class="album-kop">

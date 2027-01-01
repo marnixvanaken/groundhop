@@ -26,8 +26,9 @@
    volgorde van één getal en toont de top tien. Per competitie kijken kan
    via Meer. */
 .leeg{padding:16px; font-size:13px; color:var(--content-2);}
-/* Het getal waar een toplijst om draait, op een eigen regel onder de datum. */
-.duel-meta b{display:block; margin-top:1px; color:var(--content); font-weight:600;}
+/* Het getal waar een toplijst om draait, achter de competitie. */
+.duel-meta b{color:var(--content); font-weight:600;}
+.duel-meta b::before{content:" · "; font-weight:400; color:var(--content-2);}
 /* De tweede laag in Stats: dezelfde schakelaar als erboven, iets dichter
    eronder, zodat de drie lagen één blok vormen. */
 .seg.soort{margin-top:6px;}
@@ -321,7 +322,8 @@ function render(){
     </section>` : ''}
     ${jaren.map(j => `
     <section class="card" id="s${j}">
-      <div class="card-head"><h2>${seizoenLabel(j)}</h2><span class="kop-tel">${aantal(per[j].length)}</span></div>
+      <div class="card-head"><h2>Seizoen ${seizoenLabel(j)}</h2>
+        <span class="kop-tel">${aantal(per[j].length)} · ${per[j].reduce((n, m) => n + goals(m), 0)} goals</span></div>
       <div style="height:8px"></div>
       ${per[j].map(m => rij(m)).join('')}
     </section>`).join('')}`;

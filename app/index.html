@@ -24,58 +24,34 @@
   padding-left:8px;}
 .merk span{color:var(--accent);}
 
-.sinds{font-size:12px; color:var(--content-2);}
-.tally + .tally{border-top:0.5px solid var(--separator);}
+/* Je verzameling en je seizoenen in één kaart: het aantal duels groot, de
+   seizoensgrafiek ernaast, de andere tellers in een rij eronder. */
+.verzameling{display:grid; grid-template-columns:auto 1fr; gap:18px; align-items:end; padding:14px 16px 12px;}
+.verzameling-groot b{display:block; font-family:var(--display); font-variant-numeric:tabular-nums;
+  font-size:58px; font-weight:700; letter-spacing:-0.04em; line-height:.85; color:var(--accent);}
+.verzameling-groot span{display:block; margin-top:10px; font-size:13px; color:var(--content-2);}
+.verzameling .chart{padding:0;}
+.verzameling .bars{height:66px;}
+.tellers{display:grid; grid-template-columns:1fr 1fr 1fr 1fr 1.15fr; border-top:0.5px solid var(--separator);}
+.tellers > div{padding:12px 2px 13px; text-align:center; min-width:0;}
+.tellers > div + div{border-left:0.5px solid var(--separator);}
+.tellers b{display:block; font-family:var(--display); font-variant-numeric:tabular-nums;
+  font-size:19px; font-weight:700; letter-spacing:-0.02em; line-height:1; color:var(--accent);}
+.tellers span{display:block; margin-top:4px; font-size:12px; color:var(--content-2);}
 
-/* Het laatste duel groot: dit is wat je het vaakst terug wilt zien. Met de
-   goals op een tijdlijn, waar en voor hoeveel mensen, en wat het jou
+/* Het volgende duel is een veld (.veld-kaart); het laatste een gewone rij met
+   de goals op een tijdlijn, waar en voor hoeveel mensen, en wat het jou
    opleverde. */
-.wanneer{text-transform:none!important; letter-spacing:0!important;}
-.laatste{display:block; padding:12px 16px 4px; color:inherit; text-decoration:none;}
-.laatste-crests{display:flex; align-items:center; gap:10px;}
-.laatste-crests .result{margin-left:auto; text-align:right; font-family:var(--display);
-  font-variant-numeric:tabular-nums; font-size:34px; font-weight:700; letter-spacing:-0.02em; line-height:1;}
-.laatste-crests .result small{display:block; font-family:var(--ui); font-size:12px; font-weight:500;
-  letter-spacing:0; color:var(--content-2); margin-top:3px;}
-.laatste-uitslag{display:inline-block;}
-/* Volgende duel: dezelfde kaart, met het tijdstip waar de uitslag staat. */
 .volgende-leeg{padding:6px 16px 14px; font-size:13px; color:var(--content-2);}
-.volgende-leeg a{color:var(--accent); font-weight:600; text-decoration:none;}
-.laatste .teams{font-size:17px; font-weight:600; line-height:1.25; margin-top:10px;}
-.laatste .duel-meta{margin-top:2px;}
-
-/* De goals op een tijdlijn van 90 minuten: thuis boven de lijn, uit eronder.
-   Bij een nieuw duel speelt de wedstrijd zich één keer in twee seconden af. */
-.tijd{position:relative; height:66px; margin:8px 16px 2px;}
-.tijd .lijn,.tijd .loop{position:absolute; left:0; right:0; top:31px; height:2px; border-radius:1px;}
-.tijd .lijn{background:var(--separator);}
-.tijd .loop{background:var(--content-2); opacity:0; transform-origin:left;}
-.tijd .rustlijn{position:absolute; top:25px; width:1px; height:14px; background:var(--content-2); opacity:.4;}
-.gp{position:absolute; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center;
-  font-size:11px; line-height:1.15; white-space:nowrap;}
-.gp b{font-weight:600; font-size:11px;}
-.gp.links b{transform:translateX(40%);}
-.gp.rechts b{transform:translateX(-40%);}
-.gp .stip{width:10px; height:10px; border-radius:50%; background:var(--content); box-shadow:0 0 0 2px var(--card);}
-.gp.onder .stip{background:var(--card); box-shadow:inset 0 0 0 2px var(--content-2), 0 0 0 2px var(--card);}
-/* De stip ligt altijd op de lijn (midden op 32px), met of zonder naam erbij:
-   boven hangt het punt aan de onderkant van de stip, onder aan de bovenkant. */
-.gp.boven{bottom:29px;} .gp.boven b{margin-bottom:5px;}
-.gp.onder{top:27px;} .gp.onder b{margin-top:5px;}
-.tijd.speelt .loop{animation:loop 2s linear both;}
-.tijd.speelt .gp{animation:goal-op .45s var(--veer) both; animation-delay:var(--t);}
-@keyframes loop{0%{opacity:.5; transform:scaleX(0);} 92%{opacity:.5; transform:scaleX(1);} 100%{opacity:0; transform:scaleX(1);}}
-@keyframes goal-op{0%{opacity:0; transform:translateX(-50%) scale(.3);} 60%{opacity:1; transform:translateX(-50%) scale(1.2);} 100%{opacity:1; transform:translateX(-50%);}}
-
-.drietal{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr);
-  border-top:0.5px solid var(--separator); margin-top:8px;}
+.volgende-leeg a{color:var(--inkt); font-weight:600; text-decoration:none;}
+.drietal{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr);}
 .drietal > div{padding:10px 12px; border-right:0.5px solid var(--separator); min-width:0;}
 .drietal > div:last-child{border-right:0;}
-.drietal .l{display:block; font-size:11px; color:var(--content-2);}
-.drietal .w{display:block; font-size:13px; font-weight:600; line-height:1.25; margin-top:1px; overflow-wrap:break-word;}
-.drietal .s{display:block; font-size:11px; color:var(--accent); font-weight:600; margin-top:1px;}
-.nieuw-kop{padding:14px 16px 2px; border-top:0.5px solid var(--separator); font-size:12px; font-weight:600;
-  letter-spacing:0.06em; text-transform:uppercase; color:var(--content-2);}
+.drietal .l{display:block; font-size:12px; color:var(--content-2);}
+.drietal .w{display:block; font-size:15px; font-weight:600; line-height:1.25; margin-top:1px; overflow-wrap:break-word;}
+.drietal .s{display:block; font-size:12.5px; color:var(--accent); font-weight:600; margin-top:1px;}
+.nieuw-kop{padding:14px 16px 2px; border-top:0.5px solid var(--separator);
+  font-family:var(--display); font-size:16px; font-weight:700;}
 
 .record{display:flex; align-items:center; gap:12px; padding:10px 16px; min-height:52px;
   color:inherit; text-decoration:none;}
@@ -156,10 +132,9 @@
 
 /* ── Desktop: het dashboard ──────────────────────────────────────────────
    Op een breed scherm staat Home niet als stapel maar als dashboard dat het
-   scherm vult: bovenaan je verzameling in één strook, daaronder links het
-   volgende en het laatste duel, de seizoensreeks over twee kolommen, en de
-   lijsten. Elke kaart rekt
-   tot de onderkant van zijn vak; Vaakst gezien en Recent tonen dan meer, in
+   scherm vult: bovenaan links het volgende duel, daarnaast je verzameling met
+   de seizoensgrafiek over twee kolommen, en daaronder het laatste duel en de
+   lijsten. Elke kaart rekt tot de onderkant van zijn vak; Vaakst gezien en Recent tonen dan meer, in
    een eigen schuifvak. Is het scherm niet hoog genoeg, dan schuift de pagina
    gewoon. Twee kolommen tot 1280 pixels, drie tot 1760, daarboven vier. */
 .dash-kop{display:none;}
@@ -173,16 +148,14 @@
     display:grid; align-items:stretch; align-content:stretch; justify-items:stretch;
     grid-template-columns:repeat(2, minmax(0, 1fr));
     grid-template-areas:
-      "kpi      kpi"
-      "volgende reeks"
-      "laatste  reeks"
+      "volgende kpi"
       "laatste  vaakst"
       "coll     recent"
       "records  recent";
     grid-template-rows:min-content;
   }
   #app > *{width:auto;}
-  .d-kpi{grid-area:kpi;} .d-laatste{grid-area:laatste;} .d-reeks{grid-area:reeks;}
+  .d-kpi{grid-area:kpi;} .d-laatste{grid-area:laatste;}
   .d-volgende{grid-area:volgende;}
   .d-coll{grid-area:coll;} .d-vaakst{grid-area:vaakst;} .d-records{grid-area:records;}
   .d-recent{grid-area:recent;}
@@ -199,26 +172,20 @@
   .d-vaakst .d-rol{min-height:200px;}
   .d-coll .d-rol{flex:none; height:auto; min-height:0; overflow:visible;}
 
-  /* De verzameling in één strook van zes. */
-  .d-kpi .card-head{padding-top:12px;}
-  .d-kpi > div[style]{height:6px!important;}
-  .tallies{display:grid; grid-template-columns:1fr 1fr;}
-  .tallies .tally + .tally{border-top:0.5px solid var(--separator); border-left:0.5px solid var(--separator);}
-  .d-kpi .tally > div{padding:12px 8px 14px;}
-  .d-kpi .tally b{font-size:clamp(26px, 2.3vw, 36px);}
-  .d-kpi .tally > div > span{font-size:13px;}
-
-  /* De seizoensreeks groeit mee met zijn vak. */
-  .d-reeks .chart{flex:1; display:flex; flex-direction:column; min-height:0;}
-  .d-reeks .bars{flex:1; height:auto; min-height:96px;}
-  .d-reeks .bar-axis span{font-size:11px;}
+  /* De seizoensgrafiek groeit mee met zijn vak. */
+  .verzameling{flex:1; align-items:stretch; gap:34px; padding:16px 22px 14px;}
+  .verzameling-groot{align-self:end;}
+  .verzameling-groot b{font-size:88px;}
+  .verzameling-groot span{font-size:14px;}
+  .verzameling .chart{display:flex; flex-direction:column; min-height:0;}
+  .verzameling .bars{flex:1; height:auto; min-height:112px;}
+  .tellers span{font-size:13px;}
 }
 @media (min-width:1280px) and (min-height:500px){
   #app{
     grid-template-columns:minmax(0, 1.1fr) repeat(2, minmax(0, 1fr));
     grid-template-areas:
-      "kpi      kpi     kpi"
-      "volgende reeks   reeks"
+      "volgende kpi     kpi"
       "laatste  vaakst  recent"
       "coll     records recent";
   }
@@ -227,8 +194,7 @@
   #app{
     grid-template-columns:minmax(0, 1.1fr) repeat(3, minmax(0, 1fr));
     grid-template-areas:
-      "kpi      kpi     kpi     kpi"
-      "volgende reeks   reeks   recent"
+      "volgende kpi     kpi     recent"
       "laatste  vaakst  coll    recent"
       "laatste  vaakst  records recent";
   }
@@ -267,22 +233,18 @@ tabbalk('home');
 function verzameling(){
   const t = APP.totals;
   const [j, m] = t.first.split('-');
+  const r = seizoensreeks(APP.matches.map(x => x.date), {uiteinden: true});
+  const teller = (n, label) => `<div><b data-tel="${n}">${getal(n)}</b><span>${label}</span></div>`;
   return `
   <section class="card d-kpi">
-    <div class="card-head"><h2>Jouw verzameling</h2>
-      <span class="sinds">sinds ${KORT[+m - 1]} ${j}</span></div>
-    <div style="height:10px"></div>
-    <div class="tallies">
-    <div class="tally">
-      <div><b class="num" data-tel="${t.matches}">${getal(t.matches)}</b><span>duels</span></div>
-      <div><b class="num" data-tel="${t.venues}">${getal(t.venues)}</b><span>grounds</span></div>
-      <div><b class="num" data-tel="${t.goals}">${getal(t.goals)}</b><span>goals gezien</span></div>
+    <div class="verzameling">
+      <div class="verzameling-groot"><b data-tel="${t.matches}">${getal(t.matches)}</b>
+        <span>duels sinds ${KORT[+m - 1]} ${j}</span></div>
+      ${r ? r.html : ''}
     </div>
-    <div class="tally">
-      <div><b class="num" data-tel="${t.clubs}">${getal(t.clubs)}</b><span>clubs</span></div>
-      <div><b class="num" data-tel="${t.countries}">${getal(t.countries)}</b><span>landen</span></div>
-      <div><b class="num" data-tel="${Object.keys(SPELERS).length}">${getal(Object.keys(SPELERS).length)}</b><span>spelers</span></div>
-    </div>
+    <div class="tellers">
+      ${teller(t.venues, 'grounds')}${teller(t.clubs, 'clubs')}${teller(t.countries, 'landen')}
+      ${teller(t.goals, 'goals')}${teller(Object.keys(SPELERS).length, 'spelers')}
     </div>
   </section>`;
 }
@@ -297,51 +259,10 @@ function wanneer(iso){
        : dagen > 2 && dagen < 7 ? `${dagen} dagen geleden` : '';
 }
 
-/* De achternaam, met tussenvoegsel: 'Luuk de Jong' wordt 'de Jong'. */
-function achternaam(naam){
-  const w = String(naam || '?').split(' ');
-  let i = w.length - 1;
-  while (i > 0 && /^[a-z]/.test(w[i - 1])) i--;
-  return w.slice(i).join(' ');
-}
-
-/* De goals op een lijn van 0 tot 90 minuten (120 na verlenging). Een naam
-   past alleen als de vorige goal aan die kant ver genoeg weg is; anders staat
-   alleen de minuut erbij, of niets. */
-function goalLijn(m){
-  const goals = m.goals.filter(g => g.min != null);
-  if (!goals.length) return '';
-  const h = club(m.hid);
-  const eind = Math.max(...goals.map(g => g.min)) > 95 ? 120 : 90;
-  // Per kant: waar het vorige label staat en hoe breed het half is (in % van
-  // de lijn), zodat een minuut niet over een naam ervoor heen valt.
-  const vorige = {boven: {x: -99, half: 0}, onder: {x: -99, half: 0}};
-  let thuis = 0, uit = 0;
-  const punten = goals.map(g => {
-    const kant = g.team === h.name ? 'boven' : 'onder';
-    if (kant === 'boven') thuis++; else uit++;
-    const x = Math.min(100, (Math.min(g.min, eind) + Math.min(g.add || 0, 5) * 0.2) / eind * 100);
-    const min = `${g.min}${g.add ? '+' + g.add : ''}'`;
-    const gat = x - vorige[kant].x - vorige[kant].half;
-    const label = gat >= 12 ? `${esc(achternaam(g.p))} ${min}` : gat >= 4.5 ? min : '';
-    if (label) vorige[kant] = {x, half: label === min ? 4.5 : 12};
-    const plek = x < 10 ? ' links' : x > 90 ? ' rechts' : '';
-    const stip = '<span class="stip"></span>', tekst = label ? `<b>${label}</b>` : '';
-    return `<div class="gp ${kant}${plek}" style="left:${x.toFixed(1)}%;--t:${(x / 50).toFixed(2)}s"
-      data-stand="${thuis}–${uit}">${kant === 'boven' ? tekst + stip : stip + tekst}</div>`;
-  }).join('');
-  const rust = `<div class="rustlijn" style="left:${(45 / eind * 100).toFixed(1)}%"></div>`
-    + (eind === 120 ? '<div class="rustlijn" style="left:75%"></div>' : '');
-  const lezen = goals.map(g => `${g.p} ${g.min}e minuut`).join(', ');
-  return `<div class="tijd" role="img" aria-label="Goals: ${esc(lezen)}">
-    <div class="lijn"></div><div class="loop"></div>${rust}${punten}</div>`;
-}
-
 function laatste(){
-  const m = APP.matches[0], h = club(m.hid), a = club(m.aid);
+  const m = APP.matches[0];
   const v = m.venue ? stadion(m.venue) : null;
   const bezoek = m.venue ? APP.matches.filter(x => x.venue === m.venue).length : 0;
-  const ronde = m.rn && !/^\d+$/.test(m.rn) ? ` · ${esc(m.rn)}` : '';
   const drie = [
     v ? `<div><span class="l">Stadion</span><span class="w">${esc(v.name)}</span>
          <span class="s">${bezoek === 1 ? 'nieuwe ground' : bezoek + 'e bezoek'}</span></div>` : '',
@@ -351,14 +272,9 @@ function laatste(){
   const {zinnen} = nieuws().van(m.id);
   return `
   <section class="card d-laatste" id="laatste">
-    <div class="card-head"><h2>Laatste duel</h2><h2 class="wanneer">${wanneer(m.date)}</h2></div>
-    <a class="laatste" href="${wedstrijdHref(m.id)}">
-      <div class="laatste-crests">${logo(h.crest, h.name)}${logo(a.crest, a.name)}
-        <span class="result"><span class="laatste-uitslag">${m.hs ?? '–'}–${m.as ?? '–'}</span>${
-          m.ht ? `<small>rust ${m.ht[0]}–${m.ht[1]}</small>` : ''}</span></div>
-      <div class="teams">${esc(h.name)} – ${esc(a.name)}</div>
-      <div class="duel-meta">${datum(m.date, true)} · ${esc(comp(m.t))}${ronde}</div>
-    </a>
+    <div class="card-head"><h2>Laatste duel</h2><h2>${wanneer(m.date)}</h2></div>
+    <div style="height:2px"></div>
+    ${duelLink(m)}
     ${goalLijn(m)}
     ${drie.length ? `<div class="drietal">${drie.join('')}</div>` : ''}
     ${zinnen.length ? `<div class="nieuw-kop">Nieuw voor jou</div>
@@ -384,13 +300,9 @@ function volgende(){
   ].filter(Boolean);
   return `
   <section class="card d-volgende" id="volgende">
-    <div class="card-head"><h2>Volgende duel</h2><h2 class="wanneer">${overHoeLang(g.date)}</h2></div>
-    <a class="laatste" href="${tmDuel(g.id)}" target="_blank" rel="noopener">
-      <div class="laatste-crests">${logo(g.h.crest, g.h.naam)}${logo(g.a.crest, g.a.naam)}
-        <span class="result"><span class="laatste-uitslag">${g.t || '–'}</span></span></div>
-      <div class="teams">${esc(g.h.naam)} – ${esc(g.a.naam)}</div>
-      <div class="duel-meta">${DAG[d.getDay()]} ${d.getDate()} ${MND[d.getMonth()]} ${d.getFullYear()}</div>
-    </a>
+    ${veldKaart({h: g.h, a: g.a, links: 'Volgende duel', rechts: overHoeLang(g.date),
+      groot: g.t || '–', klein: `${DAG[d.getDay()].slice(0, 2)} ${d.getDate()} ${KORT[d.getMonth()]}`,
+      tijdstip: true, href: tmDuel(g.id)})}
     ${drie.length ? `<div class="drietal">${drie.join('')}</div>` : ''}
     <a class="meer-knop" href="duels.html#gepland">${lijst.length > 1 ? `Alle ${lijst.length} geplande duels` : 'Naar Duels'}</a>
   </section>`;
@@ -404,14 +316,16 @@ function speelTijdlijn(){
   try { gespeeld = localStorage.getItem('gh-tijdlijn'); localStorage.setItem('gh-tijdlijn', String(m.id)); } catch {}
   const lijn = document.querySelector('#laatste .tijd');
   if (!lijn || RUSTIG || gespeeld === String(m.id)) return;
-  const stand = document.querySelector('#laatste .laatste-uitslag');
-  const eind = stand.textContent;
-  stand.textContent = '0–0';
+  // De stand staat per ploeg in de rij erboven; die tellen mee.
+  const goals = [...document.querySelectorAll('#laatste .duel-goals')];
+  const eind = goals.map(el => el.textContent);
+  const zet = stand => goals.forEach((el, i) => { el.textContent = stand[i]; });
+  zet([0, 0]);
   lijn.classList.add('speelt');
   lijn.querySelectorAll('.gp').forEach(gp => setTimeout(() => {
-    stand.textContent = gp.dataset.stand;
+    zet(gp.dataset.stand.split('–'));
   }, parseFloat(gp.style.getPropertyValue('--t')) * 1000 + 150));
-  setTimeout(() => { stand.textContent = eind; }, 2300);
+  setTimeout(() => zet(eind), 2300);
 }
 
 /* ── Pop-up bij een nieuw duel ──────────────────────────────────────────
@@ -530,18 +444,6 @@ function popUp(duels){
   });
 }
 
-function reeks(){
-  const r = seizoensreeks(APP.matches.map(m => m.date));
-  if (!r) return '';
-  return `
-  <section class="card d-reeks">
-    <div class="card-head"><h2>Duels per seizoen</h2><h2>${r.rijen.length} seizoenen</h2></div>
-    ${r.html}
-    ${r.leeg ? `<div class="note">${r.leeg} seizoenen zonder duel, als nul in de reeks.</div>`
-             : '<div style="height:10px"></div>'}
-  </section>`;
-}
-
 /* Collecties: de drie albums die het dichtst bij vol zijn, en nog niet vol.
    Dat zijn de albums waar een volgende wedstrijd iets verschil maakt. */
 function collecties(){
@@ -643,7 +545,7 @@ function recent(){
 
 function render(){
   const keuze = document.querySelector('#vaakst [aria-pressed="true"]')?.dataset.top || 'clubs';
-  app.innerHTML = verzameling() + volgende() + laatste() + collecties() + reeks() + vaakst(keuze) + records() + recent();
+  app.innerHTML = volgende() + verzameling() + laatste() + collecties() + vaakst(keuze) + records() + recent();
 }
 app.addEventListener('click', e => {
   const b = e.target.closest('[data-top]');

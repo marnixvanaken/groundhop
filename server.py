@@ -54,6 +54,7 @@ def daily_scheduler():
             run_sync()
             nachtelijke_marktwaarde()
             haal_buurt()
+            vakantie_proef()
         finally:
             _nacht["bezig"] = False
 
@@ -111,13 +112,15 @@ KETENS = {
     # De stap is incrementeel: alleen wie nog niet in de cache zit wordt
     # opgehaald, dus na een paar nieuwe wedstrijden kost het minuten, geen uren.
     # collecties_vul.py kijkt daarna of een nieuwe club een album oplevert (de
-    # derde uit een competitie zonder album).
+    # derde uit een competitie zonder album). clubkleuren.py zoekt de kleur van
+    # een nieuwe club uit zijn logo.
     "transfermarkt": {
         "sync": [["transfermarkt_sync.py"],
                  ["transfermarkt_players.py"],
                  ["transfermarkt_profiles.py"],
                  ["transfermarkt_dashboard.py", "--uitvoer", "data/dashboard_data.json"],
                  ["collecties_vul.py"],
+                 ["clubkleuren.py"],
                  ["app/build_app_data.py"]],
         "export": [["transfermarkt_players.py"],
                    ["transfermarkt_profiles.py"],
@@ -261,6 +264,26 @@ def buurt_verouderd(uren: float = 36) -> bool:
                 ).total_seconds() > uren * 3600
     except (TypeError, ValueError):
         return True
+
+
+# ── De proef voor Vakantie ──────────────────────────────────────────────────
+# Eén keer zes speelplannen ophalen en de uitkomst live zetten (vakantie.py).
+# Is hij gedraaid, dan doet dit niets meer.
+def vakantie_proef():
+    import vakantie
+    if vakantie.gedaan() or huidige_bron() != "transfermarkt":
+        return
+    with _buurt_slot:      # niet tegelijk met In de buurt, en niet tijdens een herstart
+        try:
+            # Ook een mislukte proef gaat live: dan is te zien dat hij gedraaid
+            # heeft en waarop hij vastliep.
+            subprocess.run([sys.executable, "vakantie.py", "--proef"], timeout=1800, check=False)
+            with _sync_slot:
+                zet_live()
+            if _sync_status.get("opnieuw"):
+                threading.Thread(target=run_sync, daemon=True).start()
+        except Exception as e:
+            print(f"  ! de proef voor Vakantie lukte niet: {e}")
 
 
 def marktwaarde_stand() -> dict:
@@ -945,6 +968,9 @@ if __name__ == "__main__":
             klok.start()
     except Exception:
         pass
+    klok = threading.Timer(90, vakantie_proef)
+    klok.daemon = True
+    klok.start()
     if os.environ.get("GROUNDHOP_ADDON"):
         threading.Thread(target=zelf_bijwerken, args=(server,), daemon=True).start()
     try:

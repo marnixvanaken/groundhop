@@ -21,19 +21,21 @@
    met alleen de naam. Vaste, alfabetische volgorde, zodat de gaten zichtbaar
    blijven waar ze horen. Groen betekent ook hier: van jou. */
 .albumkop{padding:18px 16px 16px;}
-.albumkop .groep{font-size:12px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase;
-  color:var(--content-2);}
-.albumkop h2{font-family:var(--display); font-size:24px; font-weight:700; letter-spacing:-0.02em;
+.albumkop .groep{font-size:14px; font-weight:600; color:var(--content-2);}
+.albumkop h2{font-family:var(--display); font-size:27px; font-weight:700; letter-spacing:-0.02em;
   line-height:1.15; margin:2px 0 12px;}
 .albumkop .stand{display:flex; align-items:baseline; gap:8px; margin-bottom:8px;}
-.albumkop .stand b{font-family:var(--display); font-size:34px; font-weight:700;
+.albumkop .stand b{font-family:var(--display); font-size:42px; font-weight:700;
   letter-spacing:-0.02em; color:var(--accent); line-height:1;}
 .albumkop .stand > span{font-size:15px; color:var(--content-2);}
 
-.tegels{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px; padding:8px 8px 12px;}
+.tegels{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:12px 12px 14px;}
 .tegels.landen{grid-template-columns:repeat(4,minmax(0,1fr));}
-.tegel{display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 4px 10px;
-  border-radius:12px; color:inherit; text-decoration:none; text-align:center; min-width:0;}
+.tegels.landen .tegel-tal{font-size:12.5px;}
+/* Een plakplaatje: een kaartje met een rand. */
+.tegel{display:flex; flex-direction:column; align-items:center; gap:6px; padding:12px 4px 9px;
+  background:var(--card); border:1px solid var(--separator); border-radius:12px;
+  box-shadow:0 1px 3px rgba(20,23,26,0.10); color:inherit; text-decoration:none; text-align:center; min-width:0;}
 a.tegel:active{background:var(--card-sunken);}
 .tegel .crest,.tegel .crest-fallback{width:44px; height:44px; font-size:13px;}
 .vlag-tegel{width:48px; height:36px; object-fit:cover; border-radius:6px; margin:2px 0;
@@ -41,17 +43,19 @@ a.tegel:active{background:var(--card-sunken);}
 .tegel .code{font-family:var(--display); font-weight:700; font-size:14px; color:var(--content-2);
   width:40px; height:40px; border-radius:50%; background:var(--card-sunken);
   display:flex; align-items:center; justify-content:center;}
-.tegel-naam{font-size:12px; line-height:1.25; overflow-wrap:anywhere;}
-.tegel-tal{font-family:var(--display); font-variant-numeric:tabular-nums; font-size:12px;
-  font-weight:600; color:var(--accent);}
+.tegel-naam{display:flex; align-items:center; min-height:30px; font-size:12px; font-weight:500;
+  line-height:1.25; overflow-wrap:anywhere;}
+.tegel-tal{font-family:var(--display); font-variant-numeric:tabular-nums; font-size:15px;
+  font-weight:700; line-height:1; color:var(--accent);}
 
-/* Wat nog mist: hetzelfde beeld, maar grijs en stil. Zonder logo een
-   gestippelde cirkel met de initialen. */
-.tegel.mist .crest,.tegel.mist .vlag-tegel{filter:grayscale(1); opacity:.35;}
+/* Wat nog mist: een leeg vak met een stippelrand, en hetzelfde beeld grijs en
+   stil erin. Zonder logo een gestippelde cirkel met de initialen. */
+.tegel.mist{background:var(--card-sunken); border:1.5px dashed rgba(110,120,130,0.45); box-shadow:none;}
+.tegel.mist .crest,.tegel.mist .vlag-tegel{filter:grayscale(1); opacity:.3;}
 .tegel.mist .crest-fallback,.tegel.mist .code{background:transparent;
   border:1.5px dashed var(--separator); color:var(--content-2);}
 .tegel.mist .tegel-naam{color:var(--content-2);}
-.tegel.mist .tegel-tal{visibility:hidden;}
+.tegel.mist .tegel-tal{font-family:var(--ui); font-size:12.5px; font-weight:500; line-height:19px; color:var(--content-2);}
 
 
 /* Clublogo's bij een stadion: één groot, of twee kleinere naast elkaar als het
@@ -59,7 +63,7 @@ a.tegel:active{background:var(--card-sunken);}
 .wapens{display:flex; align-items:center; justify-content:center; height:44px;}
 .wapens.twee .crest-mini,.wapens.twee .crest-fallback.mini{width:32px; height:32px; font-size:10px;}
 .wapens.twee > :last-child{margin-left:-6px;}
-.tegel.mist .wapens{filter:grayscale(1); opacity:.35;}
+.tegel.mist .wapens{filter:grayscale(1); opacity:.3;}
 /* Een vakje dat sinds je vorige bezoek gevuld is, draait om en krijgt een
    glans, zoals een plaatje dat je net hebt ingeplakt. */
 .tegel.nieuw{position:relative; overflow:hidden; animation:vakje-draai .75s var(--veer) .25s both;}
@@ -118,14 +122,14 @@ function tegel(a, i){
   if (a.soort === 'landen'){
     const beeld = vlag(i.code, 'vlag-tegel');
     const inhoud = `${beeld}<span class="tegel-naam">${esc(naam)}</span>
-      <span class="tegel-tal">${i.n} ${i.n === 1 ? 'speler' : 'spelers'}</span>`;
+      <span class="tegel-tal">${i.gezien ? `${i.n} ${i.n === 1 ? 'speler' : 'spelers'}` : 'nog niet'}</span>`;
     return i.gezien ? `<a class="${klasse}" href="spelers.html#land=${i.code}">${inhoud}</a>`
                     : `<div class="${klasse}" aria-label="${esc(naam)}, nog niet gezien">${inhoud}</div>`;
   }
   // clubs
   const beeld = logo(i.crest, naam);
   const inhoud = `${beeld}<span class="tegel-naam">${esc(naam)}</span>
-    <span class="tegel-tal">${i.n}×</span>`;
+    <span class="tegel-tal">${i.gezien ? i.n + '×' : 'nog niet'}</span>`;
   return i.gezien ? `<a class="${klasse}" href="${clubHref(i.club)}">${inhoud}</a>`
                   : `<div class="${klasse}" aria-label="${esc(naam)}, nog niet gezien">${inhoud}</div>`;
 }
@@ -138,7 +142,7 @@ function stadionTegel(i, a){
     <span class="wapens${clubs.length > 1 ? ' twee' : ''}" aria-hidden="true">
       ${clubs.map(k => logo(k.crest, k.naam, clubs.length > 1)).join('')}</span>
     <span class="tegel-naam">${esc(i.naam)}</span>
-    <span class="tegel-tal">${i.n}×</span>`;
+    <span class="tegel-tal">${i.gezien ? i.n + '×' : 'nog niet'}</span>`;
   const label = `${esc(i.naam)} (${esc(i.sub)})${i.gezien ? '' : ', nog niet bezocht'}`;
   return i.gezien ? `<a class="tegel${NIEUW.has(String(sleutel(a, i))) ? ' nieuw' : ''}" href="${stadionHref(i.key)}" aria-label="${label}">${inhoud}</a>`
                   : `<div class="tegel mist" aria-label="${label}">${inhoud}</div>`;

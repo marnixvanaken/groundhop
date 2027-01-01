@@ -92,6 +92,11 @@
   status = 200
 
 [[redirects]]
+  from = "/kaart.js"
+  to = "/app/kaart.js"
+  status = 200
+
+[[redirects]]
   from = "/groundhop.css"
   to = "/app/groundhop.css"
   status = 200

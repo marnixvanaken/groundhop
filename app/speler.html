@@ -19,13 +19,6 @@
 
    Een speler zoals jij hem zag: hoe vaak, voor wie, en welke goals. Zijn
    carrière staat op elke voetbalsite; dit scherm gaat over jouw deel ervan. */
-.kop{padding:20px 16px 6px; text-align:center;}
-.kop .avatar,.kop .avatar-fallback{width:88px; height:88px; margin:0 auto 10px; font-size:26px;}
-.kop img.avatar{display:block;}
-.kop h2{font-family:var(--display); font-size:24px; font-weight:700; letter-spacing:-0.02em;
-  line-height:1.15;}
-.kop p{font-size:13px; color:var(--content-2); margin-top:4px;}
-.span{text-align:center; padding:14px 16px; font-size:12px; color:var(--content-2);}
 .drie{display:grid; grid-template-columns:repeat(3,1fr);}
 
 /* Marktwaarde: nu en de hoogste. Tekstkleur, geen groen: het is de waarde van
@@ -91,13 +84,11 @@ function render(){
 
   app.innerHTML = `
   <section class="card">
-    <div class="kop">
-      ${portret(p.img, p.n)}
-      <h2>${esc(p.n)}</h2>
-      <p><span class="vlag">${vlag(p.c)}</span>
-        ${[POSITIE[p.pos], jaar ? jaar + ' jaar' : null].filter(Boolean).join(' · ')}</p>
-    </div>
-    <div class="tally" style="margin-top:12px">
+    ${held({
+      kleur: kleurVan(clubOpNaam(Object.entries(perClub).sort((a, b) => b[1] - a[1])[0]?.[0])?.id),
+      beeld: portret(p.img, p.n), titel: esc(p.n),
+      sub: `<span class="vlag">${vlag(p.c)}</span>${[POSITIE[p.pos], jaar ? jaar + ' jaar' : null].filter(Boolean).join(' · ')}`})}
+    <div class="tally">
       <div><b class="num">${p.seen}×</b><span>gezien</span></div>
       <div><b class="num">${p.g}</b><span>goals gezien</span></div>
       <div><b class="num">${p.as}</b><span>assists gezien</span></div>
