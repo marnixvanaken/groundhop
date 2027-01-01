@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2346e8">
+<title>GroundHop Hop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="basis.css">
+<style>
+/* Hop: de app is één kaart. Navigeren is hoogte kiezen: de wereld (spelers),
+   Nederland (je reis), een stadion, en de middenstip van een duel. Waar jij
+   was groeit gras; de bal hopt langs je geschiedenis. */
+:root{--zee:#2346e8;--inkt:#0b1440;--zacht:#55608c;--mijn:#087a3b;--lijn:#dfe3f2;--vlak:#eef1fb}
+body{background:var(--zee);color:var(--inkt)}
+#kaart{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab} #kaart:active{cursor:grabbing}
+header{position:fixed;inset:0 0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 0;display:flex;justify-content:space-between;align-items:center;pointer-events:none;color:#fff}
+header b{font-size:19px;font-weight:800;letter-spacing:-.02em;background:var(--inkt);padding:7px 12px;border-radius:10px}
+#terug{position:absolute;right:14px;top:calc(60px + env(safe-area-inset-top,0px));pointer-events:auto;height:44px;padding:0 16px;border-radius:10px;background:#fff;color:var(--inkt);font-weight:700;font-size:15px;transition:transform .14s var(--uit),opacity .2s,visibility .2s}
+#terug:active{transform:scale(.96)} #terug[hidden]{display:block;opacity:0;visibility:hidden}
+/* Het blad */
+#blad{position:fixed;left:0;right:0;bottom:0;height:86dvh;max-width:520px;margin-inline:auto;background:#fff;border-radius:26px 26px 0 0;display:flex;flex-direction:column;will-change:transform;box-shadow:0 -6px 30px rgb(11 20 64/.22)}
+#greep{flex:none;height:26px;display:grid;place-items:center;cursor:grab;touch-action:none;width:100%} #greep::before{content:"";width:40px;height:5px;border-radius:3px;background:#c5cce6}
+#in{flex:1;overflow:hidden;overscroll-behavior:contain;padding:0 20px calc(104px + env(safe-area-inset-bottom,0px));scrollbar-width:none;touch-action:none}
+#blad.op #in{overflow-y:auto;touch-action:pan-y} #in::-webkit-scrollbar{display:none}
+h1{font-size:29px;font-weight:800;letter-spacing:-.03em;line-height:1.05;text-wrap:balance} h2{font-size:20px;font-weight:700;letter-spacing:-.015em;margin:28px 0 8px}
+p,small{color:var(--zacht)} small{font-size:14px}
+/* Wat onder de navigatie door schuift, vervaagt. */
+.mist{position:fixed;left:0;right:0;bottom:0;height:calc(104px + env(safe-area-inset-bottom,0px));max-width:520px;margin-inline:auto;background:linear-gradient(transparent,#fff 42%);pointer-events:none;z-index:2}
+nav{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;width:calc(100% - 24px);max-width:440px;background:var(--inkt);border-radius:18px;padding:5px;z-index:3}
+nav button{flex:1;height:50px;text-align:center;font-size:14px;font-weight:600;color:#b9c3f0;position:relative;z-index:1;transition:color .2s,transform .14s var(--uit)} nav button:active{transform:scale(.95)}
+nav [aria-current]{color:var(--inkt)}
+nav i{position:absolute;inset:5px auto 5px 5px;width:calc((100% - 10px)/5);border-radius:13px;background:#fff;transition:transform .34s var(--uit)}
+.knop{display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;width:100%;padding:0 20px;border-radius:14px;background:var(--inkt);color:#fff;font-weight:700;font-size:16px;transition:transform .14s var(--uit)} .knop:active{transform:scale(.97)}
+/* De tijdschijf */
+.nu{display:grid;grid-template-columns:1fr 54px;gap:12px;align-items:center}
+.nu strong{display:block;font-size:22px;font-weight:800;letter-spacing:-.025em;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .nu small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+#speel{width:54px;height:54px;border-radius:50%;background:var(--inkt);color:#fff;display:grid;place-items:center;transition:transform .14s var(--uit)} #speel:active{transform:scale(.93)} #speel svg{width:22px;height:22px;fill:currentColor}
+.schijf{position:relative;margin:10px -20px 0} .schijf::after{content:"";position:absolute;left:50%;top:0;width:3px;height:42px;margin-left:-1.5px;border-radius:2px;background:#ff5a1f;pointer-events:none}
+#rol{overflow-x:auto;scrollbar-width:none;padding-inline:50%;touch-action:pan-x;cursor:ew-resize} #rol::-webkit-scrollbar{display:none}
+#rol div{display:flex;align-items:flex-end;height:42px;width:max-content;position:relative;padding-bottom:0}
+#rol i{width:3px;height:14px;margin-right:6px;border-radius:2px;background:#c5cce6;flex:none} #rol i.nieuw{height:30px;background:var(--mijn)} #rol i.was{background:#8fa0e0} #rol i.nieuw.was{background:var(--mijn)}
+#rol span{position:relative;display:block;height:20px;width:max-content} 
+.jaren{position:relative;height:20px;font-size:13px;color:var(--zacht)} .jaren b{position:absolute;font-weight:500}
+.drie{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;margin-top:10px;padding-top:12px;border-top:1px solid var(--lijn)}
+.drie div:not(:first-child){padding-left:12px} .drie{align-items:start} .drie b{display:block;font-size:30px;font-weight:800;letter-spacing:-.035em;line-height:1;color:var(--mijn)} .drie span{font-size:15px;color:var(--zacht)}
+.rij{display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:center;width:100%;min-height:62px;padding:8px 0;border-bottom:1px solid var(--lijn);transition:transform .14s var(--uit)} .rij:active{transform:scale(.985)}
+.rij .wapen{width:36px;height:36px} .rij strong{display:block;font-size:16px;font-weight:600;line-height:1.2} .rij b{font-size:20px;font-weight:700;color:var(--mijn)} .rij b.stand{color:var(--inkt)}
+.rij .gezicht{width:42px;height:42px;border-radius:50%;object-fit:cover;object-position:50% 12%;background:var(--vlak)}
+.grijs .wapen{filter:grayscale(1);opacity:.5}
+.straks{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:12px 0 14px} .straks .wapen{width:46px;height:46px} .straks div{text-align:center} .straks strong{font-size:26px;font-weight:800;letter-spacing:-.03em;display:block;line-height:1.1}
+/* Duel */
+.score{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center} .score strong{font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.1} .score strong:last-child{text-align:right} .score b{font-size:40px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.verloop{list-style:none;position:relative;margin-top:4px} .verloop li{display:grid;grid-template-columns:1fr 52px 1fr;align-items:center;min-height:44px;gap:10px} .verloop li>b{text-align:center;font-weight:700;font-size:15px;background:var(--vlak);border-radius:8px;height:30px;line-height:30px;position:relative;z-index:1}
+.verloop::before{content:"";position:absolute;left:50%;top:14px;bottom:14px;width:2px;margin-left:-1px;background:var(--lijn)} .verloop .t{text-align:right} .verloop span{font-weight:600;line-height:1.2} .verloop small{display:block;font-weight:500}
+.feit{display:grid;grid-template-columns:1fr 1fr;gap:0 20px} .feit div{padding:12px 0;border-bottom:1px solid var(--lijn)} .feit b{display:block;font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.15} .feit .mijn{color:var(--mijn)}
+.keus{display:flex;gap:6px;margin:14px -4px 6px} .keus button{flex:1;height:44px;border-radius:12px;text-align:center;font-weight:600;font-size:15px;color:var(--zacht);transition:background .2s,color .2s} .keus [aria-pressed=true]{background:var(--vlak);color:var(--inkt)}
+.meterbaan{height:14px;border-radius:7px;background:var(--vlak);overflow:hidden;margin:12px 0 4px} .meterbaan i{display:block;height:100%;border-radius:7px;background:repeating-linear-gradient(90deg,#1fa353 0 14px,#2ab564 14px 28px);transform-origin:left;animation:groei .9s var(--uit) backwards .15s} @keyframes groei{from{transform:scaleX(0)}}
+.wissel>*{animation:in .36s var(--uit) backwards} .wissel>:nth-child(2){animation-delay:40ms} .wissel>:nth-child(3){animation-delay:80ms} .wissel>:nth-child(n+4){animation-delay:110ms} @keyframes in{from{opacity:0;transform:translateY(12px)}}
+</style>
+</head>
+<body>
+<canvas id="kaart" aria-label="Kaart van je grounds"></canvas>
+<header><b>GroundHop</b><button id="terug" hidden>Terug naar de kaart</button></header>
+<section id="blad"><button id="greep" aria-label="Blad groter of kleiner"></button><div id="in"></div></section>
+<div class="mist"></div><nav id="nav" aria-label="Schermen"></nav>
+<script src="data.js"></script>
+<script src="beelden-club.js"></script>
+<script src="beelden-speler.js"></script>
+<script src="kaart.js"></script>
+<script src="landen.js"></script>
+<script src="basis.js"></script>
+<script>
+{
+const cv = $('#kaart'), c = cv.getContext('2d'), blad = $('#blad'), IN = $('#in');
+const G = GH.grounds, D = GH.duels, N = D.length;
+let W = 0, H = 0, hier = '', kijkt = 250;            // kijkt: hoeveel van het blad zichtbaar is
+const ZEE = '#2346e8', ZIJ = '#1a2f9e', LAND_ = '#f6f7fb', GRENS = '#c9d0e8', INKT = '#0b1440';
+
+/* ── Camera ─────────────────────────────────────────────────────────────
+   cam is het punt in het midden van het zichtbare deel; k is pixels per
+   kaarteenheid. Een vlucht zoomt uit, schuift en zoomt in, zoals een vogel
+   dat zou doen (Van Wijk en Nuij). */
+const cam = {x: 515.6, y: 123.6, k: 30}; let vlucht = null, vaart = null, volg = null;
+const midY = () => (H - kijkt) / 2 + 22, sx = x => (x - cam.x) * cam.k + W / 2, sy = y => (y - cam.y) * cam.k + midY();
+const past = (b, h) => Math.min(W / b, (H - kijkt - 70) / h);
+const HOOGTE = {wereld: () => ({x: 530, y: 190, k: past(340, 300)}), europa: () => ({x: 506, y: 149, k: past(74, 74)}), nl: () => ({x: 515.7, y: 123.6, k: past(9.6, 12.4)})};
+const VELD = .0044, METER = VELD / 105;              // een stadion is op de kaart flink groter dan echt
+const STAD = .05 / 105;                              // kaarteenheden per meter in de tekening van een stadion
+const bijStadion = g => ({x: g.p[0], y: g.p[1], k: past(192 * STAD, 232 * STAD)});
+const bijDuel = g => ({x: g.p[0], y: g.p[1], k: past(80 * STAD, 120 * STAD)});
+function vlieg(naar, ms){
+  vaart = null; volg = null;
+  if (RUSTIG || !W){ Object.assign(cam, naar); vlucht = null; return; }
+  const r = 1.5, w0 = W / cam.k, w1 = W / naar.k, dx = naar.x - cam.x, dy = naar.y - cam.y, d2 = dx * dx + dy * dy, van = {...cam};
+  let S, f;
+  if (d2 < 1e-9 * w0 * w0 || d2 < 1e-12){ S = Math.abs(Math.log(w1 / w0)) / r; const t = w1 < w0 ? -1 : 1; f = s => [0, w0 * Math.exp(t * r * s)]; }
+  else {
+    const d1 = Math.sqrt(d2), b0 = (w1 * w1 - w0 * w0 + r ** 4 * d2) / (2 * w0 * r * r * d1), b1 = (w1 * w1 - w0 * w0 - r ** 4 * d2) / (2 * w1 * r * r * d1);
+    const r0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0), r1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1); S = (r1 - r0) / r;
+    f = s => { const a = r * s + r0; return [w0 / (r * r * d1) * (Math.cosh(r0) * Math.tanh(a) - Math.sinh(r0)), w0 * Math.cosh(r0) / Math.cosh(a)]; };
+  }
+  vlucht = {t0: performance.now(), ms: ms || klem(S * 330, 500, 1900), zet(p){ const e = p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2; const [u, w] = f(e * S); cam.x = van.x + u * dx; cam.y = van.y + u * dy; cam.k = W / w; if (p >= 1) Object.assign(cam, naar); }};
+}
+
+/* ── Het land ───────────────────────────────────────────────────────── */
+const ringen = KAARTLAND.split('M').slice(1).map(t => {
+  // De grens staat als relatieve stappen; loop ze na voor het vak eromheen.
+  const g = t.match(/-?\d*\.?\d+/g).map(Number); let x = g[0], y = g[1], a = x, b = x, e = y, f = y;
+  for (let i = 2; i + 1 < g.length; i += 2){ x += g[i]; y += g[i + 1]; a = Math.min(a, x); b = Math.max(b, x); e = Math.min(e, y); f = Math.max(f, y); }
+  return {p: new Path2D('M' + t), a, b, e, f};
+});
+const inBeeld = r => sx(r.b) > -20 && sx(r.a) < W + 20 && sy(r.f) > -20 && sy(r.e) < H + 20;
+/* Gemaaid gras als patroon dat met de kaart meeschuift. */
+const gras = (() => { const k = document.createElement('canvas'); k.width = 64; k.height = 8; const g = k.getContext('2d'); g.fillStyle = '#1fa353'; g.fillRect(0, 0, 32, 8); g.fillStyle = '#2cb866'; g.fillRect(32, 0, 32, 8); return c.createPattern(k, 'repeat'); })();
+const grasOp = (baan = 20) => { const s = baan / 64 * 2; gras.setTransform(new DOMMatrix([s, s * .22, -s * .22, s, sx(515), sy(123)])); return gras; };
+
+/* ── De tijd: hoe je verzameling er bij duel t uitzag ───────────────── */
+let t = N - 1, extra = 0;
+const eersteKeer = new Set(); { const gehad = new Set(); D.forEach((d, i) => { if (!gehad.has(d.v)){ gehad.add(d.v); eersteKeer.add(i); } }); }
+const telTot = G.map(() => { const a = new Uint16Array(N + 1); return a; }); D.forEach((d, i) => telTot.forEach((a, v) => a[i + 1] = a[i] + (d.v === v ? 1 : 0)));
+const straal = G.map(() => 0);
+const rDoel = n => n ? .40 + .118 * Math.sqrt(n - 1) : 0;
+/* Elke plek gras heeft zijn eigen grillige rand. */
+const vorm = [...G, 0].map((g, i) => { const r = toeval(i * 977 + 5), n = 15, p = new Path2D(), q = Array.from({length: n}, (_, j) => { const h = j / n * Math.PI * 2, s = .84 + r() * .3; return [Math.cos(h) * s, Math.sin(h) * s]; });
+  const m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; p.moveTo(...m(q[n - 1], q[0])); q.forEach((a, j) => p.quadraticCurveTo(...a, ...m(a, q[(j + 1) % n]))); p.closePath(); return p; });
+const nieuwG = {p: GH.straks[0].p || [515.3, 126.05], x: 0, straal: 0};
+
+/* ── De bal ─────────────────────────────────────────────────────────── */
+const bal = {x: G[D[N - 1].v].p[0], y: G[D[N - 1].v].p[1], h: 0, draai: 0, hop: null, zien: 1};
+const vijf = new Path2D('M0 -3.8 3.61 -1.17 2.23 3.07H-2.23L-3.61 -1.17z'), naden = new Path2D('M0-3.8V-9M3.61-1.17l4.95-1.61M2.23 3.07l3.06 4.21M-2.23 3.07l-3.06 4.21M-3.61-1.17l-4.95-1.61');
+function hop(naar, ms){ const van = {x: bal.x, y: bal.y}, ver = Math.hypot((naar[0] - van.x) * cam.k, (naar[1] - van.y) * cam.k);
+  bal.hop = {van, naar, t0: performance.now(), ms: ms || klem(300 + ver * 1.4, 340, 950), hoog: klem(20 + ver * .42, 22, 190), rol: naar[0] >= van.x ? 1 : -1}; return bal.hop.ms; }
+function tekenBal(x, y, h, r){
+  c.fillStyle = `rgb(11 20 64/${.32 - Math.min(.2, h / 700)})`; c.beginPath(); c.ellipse(x + h * .12, y + r * .7, r * (.95 - Math.min(.45, h / 420)), r * .34, 0, 0, 7); c.fill();
+  c.save(); c.translate(x, y - h); c.rotate(bal.draai); c.scale(r / 9, r / 9); c.fillStyle = '#fff'; c.strokeStyle = INKT; c.lineWidth = 1.3; c.beginPath(); c.arc(0, 0, 9, 0, 7); c.fill(); c.stroke(); c.fillStyle = INKT; c.fill(vijf); c.stroke(naden); c.restore();
+}
+
+/* ── Beelden ────────────────────────────────────────────────────────── */
+const im = {}; const haal = p => { if (!p) return null; const i = im[p] ??= Object.assign(new Image(), {src: p}); return i.complete && i.naturalWidth ? i : null; };
+function speld(x, y, r, pad, {ring = '#fff', dof, gezicht} = {}){
+  c.fillStyle = 'rgb(11 20 64/.25)'; c.beginPath(); c.ellipse(x, y + r * .95, r * .8, r * .28, 0, 0, 7); c.fill();
+  c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.lineWidth = 2; c.strokeStyle = ring; if (dof) c.setLineDash([4, 3]); c.stroke(); c.setLineDash([]);
+  const i = haal(pad); if (!i) return; c.save(); if (dof) c.globalAlpha = .38;
+  if (gezicht){ c.beginPath(); c.arc(x, y, r - 1.5, 0, 7); c.clip(); const s = (r * 2) / i.naturalWidth; c.drawImage(i, x - r, y - r * 1.02, r * 2, i.naturalHeight * s); }
+  else { const s = r * 1.42 / Math.max(i.naturalWidth, i.naturalHeight); c.drawImage(i, x - i.naturalWidth * s / 2, y - i.naturalHeight * s / 2, i.naturalWidth * s, i.naturalHeight * s); }
+  c.restore();
+}
+
+/* ── Een stadion van boven; m is pixels per meter ───────────────────── */
+const klok = {min: 90, speelt: 0, duel: null, goal: null};
+const stoelen = (() => { const uit = []; for (let r = 0; r < 6; r++){ const b = 46 + r * 5.6, h = 64 + r * 5.6, rond = 16 + r * 5.6, recht = [2 * (b - rond), 2 * (h - rond)], boog = Math.PI / 2 * rond, om = 2 * (recht[0] + recht[1]) + 4 * boog, n = Math.floor(om / 5.4);
+  for (let i = 0; i < n; i++){ let s = i / n * om, x, y, a; const kant = [recht[0], boog, recht[1], boog, recht[0], boog, recht[1], boog]; let q = 0; while (s > kant[q]){ s -= kant[q]; q++; }
+    const hoek = [[b - rond, -(h - rond)], [b - rond, h - rond], [-(b - rond), h - rond], [-(b - rond), -(h - rond)]];
+    if (q === 0){ x = -(b - rond) + s; y = -h; a = 0; } else if (q === 2){ x = b; y = -(h - rond) + s; a = Math.PI / 2; } else if (q === 4){ x = b - rond - s; y = h; a = 0; } else if (q === 6){ x = -b; y = h - rond - s; a = Math.PI / 2; }
+    else { const k = (q - 1) / 2, h0 = -Math.PI / 2 + k * Math.PI / 2, g = h0 + s / rond; x = hoek[k][0] + Math.cos(g) * rond; y = hoek[k][1] + Math.sin(g) * rond; a = g + Math.PI / 2; }
+    uit.push([x, y, a, r]); } } return uit; })();
+function stadion(g, n, m){
+  const x = sx(g.p[0]), y = sy(g.p[1]), k = club(g.c).k[0];
+  if (x < -140 * m || x > W + 140 * m) return;
+  c.save(); c.translate(x, y); c.scale(m, m);
+  c.fillStyle = 'rgb(11 20 64/.28)'; c.beginPath(); c.roundRect(-78, -92, 156, 198, 46); c.fill();
+  c.fillStyle = '#e6eaf7'; c.beginPath(); c.roundRect(-78, -98, 156, 196, 46); c.fill();
+  c.fillStyle = '#fff'; c.beginPath(); c.roundRect(-74, -94, 148, 188, 42); c.fill();
+  // Elke keer dat je er was, is een bezette stoel.
+  if (m > .35) stoelen.forEach((s, i) => { c.save(); c.translate(s[0], s[1]); c.rotate(s[2]); c.fillStyle = i < n ? k : '#d5dbee'; c.beginPath(); c.roundRect(-2.1, -1.9, 4.2, 3.8, 1); c.fill(); c.restore(); });
+  c.fillStyle = '#138043'; c.beginPath(); c.roundRect(-41, -59.5, 82, 119, 4); c.fill();
+  for (let i = 0; i < 10; i++){ c.fillStyle = i % 2 ? '#1fa353' : '#2cb866'; c.fillRect(-38, -57 + i * 11.4, 76, 11.4); }
+  c.strokeStyle = '#fff'; c.lineWidth = .55;
+  c.strokeRect(-34, -52.5, 68, 105); c.beginPath(); c.moveTo(-34, 0); c.lineTo(34, 0); c.stroke();
+  for (const z of [-1, 1]){ c.strokeRect(-20.15, z > 0 ? 36 : -52.5, 40.3, 16.5); c.strokeRect(-9.15, z > 0 ? 47 : -52.5, 18.3, 5.5); c.strokeRect(-3.66, z > 0 ? 52.5 : -54.9, 7.32, 2.4); }
+  const d = klok.duel, aan = d && d.v === G.indexOf(g) ? klem((m - 1.9) / 1.2, 0, 1) : 0;
+  if (!aan){ c.beginPath(); c.arc(0, 0, 9.15, 0, 7); c.stroke(); }
+  else {
+    // De middencirkel is de klok: één ronde is 90 minuten.
+    const R = 15.5, hoek = q => q / 90 * Math.PI * 2 - Math.PI / 2, s = standOp(d, klok.min);
+    c.globalAlpha = aan; c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.font = '800 30px Outfit, sans-serif';
+    c.fillText(s[1], 0, -21.5); c.fillText(s[0], 0, 43);
+    c.fillStyle = '#17904a'; c.beginPath(); c.arc(0, 0, R + 3.4, 0, 7); c.fill(); c.lineWidth = .9; c.strokeStyle = 'rgb(255 255 255/.45)'; c.beginPath(); c.arc(0, 0, R, 0, 7); c.stroke();
+    c.strokeStyle = '#fff'; c.lineWidth = 1.5; c.beginPath(); c.arc(0, 0, R, hoek(0), hoek(klok.min)); c.stroke();
+    for (const q of d.g){ const h = hoek(Math.min(90, q[0])), op = q[0] <= klok.min || klok.min >= 90, kl = club(q[2] ? d.a : d.h).k[0]; c.fillStyle = op ? kl : '#17904a'; c.strokeStyle = '#fff'; c.lineWidth = .7; c.beginPath(); c.arc(Math.cos(h) * R, Math.sin(h) * R, op ? 2.3 : 1.3, 0, 7); c.fill(); c.stroke(); }
+    c.fillStyle = '#fff'; c.font = '700 9px Outfit, sans-serif'; c.textBaseline = 'middle'; c.fillText(Math.floor(klok.min) + "'", 0, .6);
+    for (const [id, yy] of [[d.h, 45], [d.a, -45]]){ const i = haal(club(id).b); c.fillStyle = '#fff'; c.beginPath(); c.arc(-26, yy, 5.6, 0, 7); c.fill(); if (i){ const z = 8 / Math.max(i.naturalWidth, i.naturalHeight); c.drawImage(i, -26 - i.naturalWidth * z / 2, yy - i.naturalHeight * z / 2, i.naturalWidth * z, i.naturalHeight * z); } }
+    c.globalAlpha = 1;
+  }
+  c.restore();
+  if (aan){ // de bal loopt de klok rond, en springt bij een goal naar het doel
+    const R = 15.5, h = klok.min / 90 * Math.PI * 2 - Math.PI / 2; let bx = Math.cos(h) * R, by = Math.sin(h) * R, hoog = 0;
+    if (klok.goal){ const p = klem((performance.now() - klok.goal.t0) / 1150, 0, 1), q = p < .5 ? p * 2 : 2 - p * 2, e = 1 - (1 - q) ** 2, dy = klok.goal.kant ? 51.5 : -51.5; bx = mix(bx, 0, e); by = mix(by, dy, e); hoog = Math.sin(Math.PI * Math.min(1, q)) * 46 + (q > .9 ? 0 : 0); }
+    bal.draai += klok.speelt ? .09 : 0; c.globalAlpha = aan; tekenBal(x + bx * m, y + by * m, hoog, 2.5 * m); c.globalAlpha = 1;
+  }
+}
+const standOp = (d, m) => m >= 90 ? [d.hs, d.as] : d.g.reduce((s, x) => { if (x[0] <= m) s[x[2]]++; return s; }, [0, 0]);
+
+/* ── De wereld: uit welke landen je spelers zag ─────────────────────── */
+const landTel = {}; for (const [k, v] of Object.entries(GH.landen)){ const b = {en: 'gb', sx: 'gb', wa: 'gb', wl: 'gb', nx: 'gb'}[k] || k; (landTel[b] ??= {n: 0, uit: []}).n += v.n; landTel[b].uit.push(k); }
+for (const k in landTel) landTel[k].uit.sort((a, b) => GH.landen[b].n - GH.landen[a].n);
+const landPad = Object.entries(LAND).map(([k, [d, x, y]]) => { const g = d.match(/-?\d+\.?\d*/g).map(Number), X = g.filter((_, i) => !(i % 2)), Y = g.filter((_, i) => i % 2); return {k, p: new Path2D(d), x, y, a: Math.min(...X), b: Math.max(...X), e: Math.min(...Y), f: Math.max(...Y)}; });
+const tint = n => { if (!n) return LAND_; const q = Math.min(1, Math.log(n) / Math.log(300)), a = [196, 238, 208], b = [14, 140, 68]; return `rgb(${a.map((v, i) => Math.round(mix(v, b[i], q)))})`; };
+let koos = null, koosLand = null; const gezichten = [];
+function wereld(alfa){
+  c.globalAlpha = alfa; const z = landPad.filter(inBeeld);
+  c.save(); c.translate(W / 2 - cam.x * cam.k, midY() - cam.y * cam.k); c.scale(cam.k, cam.k);
+  c.fillStyle = ZIJ; c.save(); c.translate(0, 4 / cam.k); z.forEach(l => c.fill(l.p)); c.restore();
+  c.strokeStyle = '#fff'; c.lineWidth = .7 / cam.k;
+  z.forEach(l => { c.fillStyle = koosLand === l.k ? '#ff5a1f' : tint(landTel[l.k]?.n); c.fill(l.p); c.stroke(l.p); });
+  c.restore();
+  gezichten.length = 0;
+  const r = klem(cam.k * 4.2, 17, 28);
+  for (const l of landPad.filter(l => landTel[l.k]).sort((a, b) => (b.k === koosLand) - (a.k === koosLand) || landTel[b.k].n - landTel[a.k].n)){
+    const x = sx(l.x), y = sy(l.y); if (x < r || x > W - r || y < 70 || y > H - kijkt - r) continue;
+    if (gezichten.some(g => Math.hypot(g.x - x, g.y - y) < r * 2.15)) continue;
+    const s = GH.landen[landTel[l.k].uit[0]].top[0]; if (!s?.b) continue; gezichten.push({x, y, k: l.k, b: s.b});
+  }
+  [...gezichten].sort((a, b) => a.y - b.y).forEach(g => speld(g.x, g.y, g.k === koosLand ? r * 1.2 : r, g.b, {gezicht: true, ring: g.k === koosLand ? '#ff5a1f' : '#fff'}));
+  c.globalAlpha = 1;
+}
+
+/* ── Tekenen ────────────────────────────────────────────────────────── */
+let albumId = 'eredivisie-stadions', spelden = [], lijstSpeld = null, golven = [];
+function teken(nu){
+  requestAnimationFrame(teken); if (PAUZE || document.hidden) return;
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  if (cv.width !== Math.round(innerWidth * dpr) || cv.height !== Math.round(innerHeight * dpr)){ W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  if (vlucht){ const p = Math.min(1, (nu - vlucht.t0) / vlucht.ms); vlucht.zet(Math.max(0, p)); if (p >= 1) vlucht = null; }
+  else if (volg){ const f = .075; cam.x = mix(cam.x, volg.x, f); cam.y = mix(cam.y, volg.y, f); cam.k = Math.exp(mix(Math.log(cam.k), Math.log(volg.k), f)); }
+  else if (vaart){ cam.x -= vaart.x / cam.k; cam.y -= vaart.y / cam.k; vaart.x *= .94; vaart.y *= .94; if (Math.hypot(vaart.x, vaart.y) < .15) vaart = null; }
+  if (bal.hop){ const p = Math.min(1, (nu - bal.hop.t0) / bal.hop.ms), h = bal.hop; bal.x = mix(h.van.x, h.naar[0], p); bal.y = mix(h.van.y, h.naar[1], p); bal.h = 4 * p * (1 - p) * h.hoog; bal.draai += h.rol * .16; if (p >= 1){ bal.hop = null; bal.h = 0; h.klaar?.(); } }
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = ZEE; c.fillRect(0, 0, W, H);
+  const inWereld = hier === 'spelers' ? 1 : 0, m = cam.k * STAD;
+  if (inWereld) return wereld(1);
+  const dichtbij = cam.k > 900;
+  if (!dichtbij){
+    const z = ringen.filter(inBeeld);
+    c.save(); c.translate(W / 2 - cam.x * cam.k, midY() - cam.y * cam.k); c.scale(cam.k, cam.k);
+    c.save(); c.translate(0, klem(cam.k * .22, 2, 7) / cam.k); c.fillStyle = ZIJ; z.forEach(r => c.fill(r.p)); c.restore();
+    c.fillStyle = LAND_; c.strokeStyle = GRENS; c.lineWidth = klem(cam.k * .04, .6, 1.4) / cam.k; z.forEach(r => { c.fill(r.p); c.stroke(r.p); });
+    const al = new Path2D(); z.forEach(r => al.addPath(r.p)); c.clip(al); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    plekken(nu); c.restore();
+  } else plekken(nu);
+  golven = golven.filter(g => { const p = (nu - g.t0) / 900; if (p >= 1) return false; if (p < 0) return true; c.strokeStyle = `rgb(44 184 102/${1 - p})`; c.lineWidth = 5 * (1 - p) + 1; c.beginPath(); c.arc(sx(g.p[0]), sy(g.p[1]), 12 + p * 70, 0, 7); c.stroke(); return true; });
+  if (m > .1) for (const g of G) stadion(g, telTot[G.indexOf(g)][t + 1], m);
+  if (hier === 'album') albumSpelden(); else if (m < .22) groundSpelden();
+  if (m < 1.7 && hier !== 'album') tekenBal(sx(bal.x), sy(bal.y), bal.h, klem(8 + cam.k * .13, 10, 15));
+}
+function plekken(nu){
+  // Eerst de zijkant van de zode, dan het gras erop.
+  const min = 9 / cam.k, lijst = [];
+  G.forEach((g, i) => { const d = rDoel(telTot[i][t + 1]); straal[i] = RUSTIG ? d : mix(straal[i], d, .13); if (straal[i] > .004) lijst.push([g.p, Math.max(straal[i], min * Math.min(1, straal[i] / .2)), vorm[i]]); });
+  const d = extra ? .40 : 0; nieuwG.straal = mix(nieuwG.straal, d, .1); if (nieuwG.straal > .004) lijst.push([nieuwG.p, nieuwG.straal, vorm.at(-1)]);
+  const dpr = c.getTransform().a;
+  for (const laag of [0, 1]){
+    c.fillStyle = laag ? grasOp(klem(cam.k * .5, 7, 60)) : '#0c6b35'; const dik = laag ? 0 : klem(cam.k * .07, 1.5, 9);
+    for (const [p, r, v] of lijst){ const x = sx(p[0]), y = sy(p[1]), R = r * cam.k; if (x < -R * 1.3 || x > W + R * 1.3 || y < -R * 1.3 || y > H + R * 1.3) continue;
+      // Een vorm schalen zonder het patroon mee te schalen: via een eigen pad.
+      const q = new Path2D(); q.addPath(v, new DOMMatrix([R, 0, 0, R, x, y + dik])); c.fill(q); }
+  }
+}
+function groundSpelden(){
+  // De vaakst bezochte grounds krijgen hun logo; waar geen plek is een stip.
+  spelden = []; const r = klem(cam.k * .36, 9, 17), orde = G.map((g, i) => [i, telTot[i][t + 1]]).filter(x => x[1]).sort((a, b) => (b[0] === koos) - (a[0] === koos) || b[1] - a[1]);
+  if (hier === 'grounds') for (const a of GH.albums) if (a.s === 'stadions') for (const s of a.i) if (!s.x && s.p){ const x = sx(s.p[0]), y = sy(s.p[1]); if (x > 0 && x < W && y > 0 && y < H){ c.strokeStyle = '#7f8cc4'; c.lineWidth = 1.6; c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 3.6, 0, 7); c.fill(); c.stroke(); } }
+  const stip = [];
+  for (const [i] of orde){ const x = sx(G[i].p[0]), y = sy(G[i].p[1]); if (x < -20 || x > W + 20 || y < -20 || y > H + 20) continue;
+    const bezet = spelden.some(s => Math.hypot(s.x - x, s.y - y) < r * 2.1) || (i !== koos && Math.hypot(sx(bal.x) - x, sy(bal.y) - y) < r * 1.6);
+    (bezet ? stip : spelden).push({x, y, i}); }
+  stip.forEach(s => { c.fillStyle = '#fff'; c.beginPath(); c.arc(s.x, s.y, 3, 0, 7); c.fill(); });
+  [...spelden].sort((a, b) => a.y - b.y).forEach(s => speld(s.x, s.y, s.i === koos ? r * 1.35 : r, club(G[s.i].c).b, {ring: s.i === koos ? '#ff5a1f' : '#fff'}));
+  spelden.push(...stip);
+}
+function albumSpelden(){
+  const a = GH.albums.find(x => x.id === albumId), r = klem(cam.k * .46, 11, 20); spelden = [];
+  const q = a.i.filter(s => s.p).map(s => ({x: sx(s.p[0]), y: sy(s.p[1]), s}));
+  // Stadions in dezelfde stad schuiven iets uit elkaar.
+  for (let n = 0; n < 6; n++) q.forEach((o, i) => q.slice(i + 1).forEach(p => { let dx = p.x - o.x || .1, dy = p.y - o.y, d = Math.hypot(dx, dy), te = r * 1.9 - d; if (te > 0){ dx *= te / d / 2; dy *= te / d / 2; o.x -= dx; o.y -= dy; p.x += dx; p.y += dy; } }));
+  q.sort((p, q) => p.y - q.y).forEach(o => { spelden.push(o); speld(o.x, o.y, lijstSpeld === o.s.n ? r * 1.4 : r, o.s.b, {dof: !o.s.x, ring: o.s.x ? '#1fa353' : '#7f8cc4'}); });
+}
+
+/* ── Blad ───────────────────────────────────────────────────────────── */
+let open = false, hoogst = 0;
+const bv = veer(0, y => blad.style.transform = `translateY(${y}px)`, {stijf: 260, demp: 30});
+const dicht = () => blad.offsetHeight - kijkt;
+function zetBlad(op, v){ open = op; blad.classList.toggle('op', op); if (!op) IN.scrollTop = 0; bv.naar(op ? 0 : dicht(), v); }
+{ let s = null;
+  blad.addEventListener('pointerdown', e => { if (e.target.closest('#rol') || (open && !e.target.closest('#greep') && IN.scrollTop > 0)) return; s = {y: e.clientY, x: e.clientX, b: bv.x, t: performance.now(), v: 0, l: e.clientY, id: e.pointerId}; });
+  addEventListener('pointermove', e => { if (!s || e.pointerId !== s.id) return; const d = e.clientY - s.y;
+    if (!s.aan){ if (Math.abs(d) < 7 || Math.abs(e.clientX - s.x) > Math.abs(d)) return; if (open && d < 0 && !e.target.closest?.('#greep')){ s = null; return; } s.aan = true; }
+    const nu = performance.now(); s.v = mix(s.v, (e.clientY - s.l) / Math.max(1, nu - s.t) * 1000, .5); s.t = nu; s.l = e.clientY; let y = s.b + d; if (y < 0) y *= .25; bv.nu(y); });
+  const los = () => { if (!s) return; if (s.aan){ const v = s.v, y = bv.x + v * .12; zetBlad(y < dicht() * .5, v); addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); }, {capture: true, once: true}); setTimeout(() => 0); } s = null; };
+  addEventListener('pointerup', los); addEventListener('pointercancel', los);
+  $('#greep').addEventListener('click', () => zetBlad(!open));
+}
+function vul(html, peek){ IN.innerHTML = `<div class="wissel">${html}</div>`; kijkt = peek; zetBlad(false); }
+
+/* ── Schermen ───────────────────────────────────────────────────────── */
+const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>', STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h4.5v15H6zM13.5 4.5H18v15h-4.5z"/></svg>';
+const TIK = 9; let speelt = 0;
+function home(){
+  const jaar = {}; D.forEach((d, i) => jaar[d.d.slice(0, 4)] ??= i); const v = volgende;
+  // Jaren die te dicht op elkaar staan, vallen weg.
+  let vorig = -99; const jaren = Object.entries(jaar).filter(([, i]) => i - vorig >= 5 && (vorig = i, true));
+  vul(`<div class="nu"><div><strong id="n-wie"></strong><small id="n-waar"></small></div><button id="speel" aria-label="Speel je reis af">${PLAY}</button></div>
+    <div class="schijf"><div id="rol" tabindex="0" aria-label="Schuif door je ${N} duels"><div>${D.map((d, i) => `<i class="${eersteKeer.has(i) ? 'nieuw' : ''}"></i>`).join('')}</div><span class="jaren" style="width:${N * TIK}px">${jaren.map(([j, i]) => `<b style="left:${i * TIK}px">${j}</b>`).join('')}</span></div></div>
+    <div class="drie"><div><b class="num" id="n-d"></b><span>duels</span></div><div><b class="num" id="n-g"></b><span>grounds</span></div><div><b class="num" id="n-l"></b><span>landen</span></div></div>
+    <h2>Volgende duel, ${overTekst(v.d)}</h2>
+    <div class="straks">${wapen(v.h)}<div><strong>${v.t}</strong><small>${datum(v.d)}, ${esc(v.st)}</small></div>${wapen(v.a)}</div>
+    <button class="knop" id="hopvoor">Hop er vast heen</button>
+    <h2>Laatste duels</h2>${D.slice(-6).reverse().map(duelRij).join('')}`, 316);
+  const rol = $('#rol'); rol.scrollLeft = t * TIK; let klaar = false; requestAnimationFrame(() => { rol.scrollLeft = t * TIK; klaar = true; });
+  rol.addEventListener('scroll', () => { if (klaar) zetTijd(klem(Math.round(rol.scrollLeft / TIK), 0, N - 1)); }, {passive: true});
+  rol.addEventListener('pointerdown', stopReis); rol.addEventListener('wheel', stopReis, {passive: true});
+  label(); vlieg(HOOGTE.nl());
+}
+const duelRij = d => `<button class="rij" data-duel="${d.id}">${wapen(d.h === 383 ? d.a : d.h)}<span><strong>${esc(club(d.h).n)} – ${esc(club(d.a).n)}</strong><small>${datum(d.d)}</small></span><b class="stand num">${d.hs}–${d.as}</b></button>`;
+const landen = i => new Set(G.filter((g, v) => telTot[v][i + 1]).map(g => g.l)).size;
+function label(){
+  const d = D[t]; if (!$('#n-wie')) return;
+  $('#n-wie').textContent = `${club(d.h).n} ${d.hs}–${d.as} ${club(d.a).n}`; $('#n-waar').textContent = `${datum(d.d)}, ${G[d.v].n}`;
+  $('#n-d').textContent = t + 1 + extra; $('#n-g').textContent = telTot.filter(a => a[t + 1]).length + extra; $('#n-l').textContent = landen(t);
+}
+function uitzicht(p){ const n = HOOGTE.nl(); if (Math.abs(p[0] - n.x) < W / n.k / 2 - .4 && Math.abs(p[1] - n.y) < 6) return n; const e = HOOGTE.europa(); return p[0] > 468 && p[0] < 545 ? e : {x: 458, y: 236, k: past(200, 285)}; }
+function zetTijd(i){
+  if (i === t) return; const nieuw = i > t && eersteKeer.has(i); t = i; if (extra){ extra = 0; } label();
+  const p = G[D[i].v].p; hop(p, speelt ? klem(stapMs(i) * .92, 90, 900) : 260); if (!vlucht) volg = uitzicht(p);
+  if (nieuw){ golven.push({p, t0: performance.now() + (RUSTIG ? 0 : 120)}); try { navigator.vibrate?.(12); } catch {} }
+}
+/* De reis: een thuisduel is een tikje op de plek, een nieuwe ground een sprong. */
+const stapMs = i => !eersteKeer.has(i) ? (i && D[i].v === D[i - 1].v ? 62 : 110) : Math.hypot(G[D[i].v].p[0] - bal.x, G[D[i].v].p[1] - bal.y) > 8 ? 950 : 460;
+function reis(){
+  if (speelt) return stopReis(); const rol = $('#rol'); if (t >= N - 1){ t = -1; straal.fill(0); }
+  $('#speel').innerHTML = STOP; $('#speel').setAttribute('aria-label', 'Stop'); extra = 0;
+  const stap = () => { if (hier !== 'home' || t >= N - 1) return stopReis(); const i = t + 1, ms = stapMs(i); zetTijd(i); rol.scrollLeft = i * TIK; speelt = setTimeout(stap, ms); };
+  speelt = setTimeout(stap, 250);
+}
+function stopReis(){ clearTimeout(speelt); speelt = 0; const b = $('#speel'); if (b){ b.innerHTML = PLAY; b.setAttribute('aria-label', 'Speel je reis af'); } }
+
+function grounds(){
+  koos = null; const orde = [...G.keys()].sort((a, b) => G[b].x - G[a].x || b - a);
+  vul(`<h1>${GH.totaal.venues} grounds in ${GH.totaal.countries} landen</h1><p>Tik een logo aan om er te landen.</p>
+    <div class="keus" role="group" aria-label="Gebied"><button data-hoogte="nl" aria-pressed="true">Nederland</button><button data-hoogte="europa" aria-pressed="false">Europa</button><button data-hoogte="wereld" aria-pressed="false">Alles</button></div>
+    ${orde.map(i => `<button class="rij" data-ground="${i}">${wapen(G[i].c)}<span><strong>${esc(G[i].n)}</strong><small>${esc(G[i].s || G[i].l)}, sinds ${dag(G[i].e).getFullYear()}</small></span><b class="num">${G[i].x}×</b></button>`).join('')}`, 292);
+  t = N - 1; vlieg(HOOGTE.nl());
+}
+function landOp(i){
+  const g = G[i]; koos = i; klok.duel = null; const l = D.filter(d => d.v === i).reverse(), goals = l.reduce((s, d) => s + d.hs + d.as, 0);
+  vul(`<h1>${esc(g.n)}</h1><p>${esc(g.s || g.l)}. Jouw ground nr. ${i + 1}.</p>
+    <div class="drie"><div><b class="num">${g.x}</b><span>${g.x === 1 ? 'bezoek' : 'bezoeken'}</span></div><div><b class="num">${goals}</b><span>goals</span></div><div><b class="num">${dag(g.e).getFullYear()}</b><span>voor het eerst</span></div></div>
+    <p style="margin-top:12px">${g.x === 1 ? 'Eén gekleurde stoel: je was er één keer.' : `${g.x} gekleurde stoelen: zo vaak was je er.`}</p>
+    <h2>Je duels hier</h2>${l.slice(0, 20).map(duelRij).join('')}`, 276);
+  $('#terug').hidden = false; vlieg(bijStadion(g));
+}
+
+let duelId = 4715062;
+function duel(){
+  const d = duelMet(duelId), g = G[d.v], nh = D.filter(x => x.v === d.v && x.nr <= d.nr).length; klok.duel = d; klok.min = 90; klok.goal = null; koos = null; let s = [0, 0];
+  const bekend = [4715062, 5035861, 3450515, 4517187, 4098009, 4547631, 3837237, 4243700].filter(i => i !== d.id).map(duelMet).filter(Boolean);
+  vul(`<div class="score"><strong>${esc(club(d.h).n)}</strong><b class="num" id="d-stand">${d.hs}–${d.as}</b><strong>${esc(club(d.a).n)}</strong></div>
+    <p id="d-sub" style="margin:8px 0 12px;text-align:center;min-height:21px">${datum(d.d)}, ${esc(g.n)}</p>
+    <button class="knop" id="speelduel">Speel het duel af</button>
+    <h2>Zo liep het</h2><ol class="verloop">${d.g.map(x => { s[x[2]]++; const w = `<span>${esc(x[3])}${x[4] === 'own' ? ' (e.g.)' : x[4] === 'penalty' ? ' (pen.)' : ''}${x[5] && x[4] !== 'own' ? `<small>na pass ${esc(achternaam(x[5]))}</small>` : ''}</span>`; return `<li><span class="t">${x[2] ? `<small>${s.join('–')}</small>` : w}</span><b class="num">${minuut(x)}</b><span>${x[2] ? w : `<small>${s.join('–')}</small>`}</span></li>`; }).join('')}</ol>
+    <h2>Jij was erbij</h2><div class="feit"><div><b class="mijn">Duel ${d.nr}</b><small>van je ${N}</small></div><div><b class="mijn">${nh}e bezoek</b><small>aan deze ground</small></div><div><b>${getal(d.att)}</b><small>toeschouwers</small></div><div><b>${d.nat} landen</b><small>op het veld</small></div></div>
+    <h2>Andere duels</h2>${bekend.map(duelRij).join('')}`, 246);
+  vlieg(bijDuel(g));
+}
+function speelDuel(){
+  const d = klok.duel; if (klok.speelt){ cancelAnimationFrame(klok.speelt); klok.speelt = 0; klok.min = 90; klok.goal = null; eind(); return; }
+  klok.min = 0; $('#speelduel').textContent = 'Stop'; let vorig = performance.now(), i = 0; const zet = () => $('#d-stand').textContent = standOp(d, klok.min).join('–'); zet(); $('#d-sub').textContent = 'Aftrap';
+  const f = nu => { if (hier !== 'duel' || klok.duel !== d){ klok.speelt = 0; return; } const dt = Math.min(50, nu - vorig) / 1000; vorig = nu;
+    if (klok.goal && nu - klok.goal.t0 > 1150) klok.goal = null;
+    if (!klok.goal){ klok.min = Math.min(90, klok.min + dt * 13); const g = d.g[i];
+      if (g && klok.min >= Math.min(90, g[0])){ klok.min = Math.min(g[0], 89.99); i++; klok.goal = {t0: nu, kant: g[2] ? 1 : 0}; setTimeout(() => { if (klok.duel === d && klok.speelt){ zet(); $('#d-sub').innerHTML = `<b style="color:var(--inkt);font-size:17px">${esc(g[3])}</b> ${minuut(g)}`; try { navigator.vibrate?.(18); } catch {} } }, 560); } }
+    if (klok.min >= 90 && !klok.goal){ klok.speelt = 0; eind(); return; } klok.speelt = requestAnimationFrame(f); };
+  const eind = () => { $('#speelduel').textContent = 'Speel het duel af'; $('#d-stand').textContent = `${d.hs}–${d.as}`; $('#d-sub').textContent = `${datum(d.d)}, ${G[d.v].n}`; };
+  klok.speelt = requestAnimationFrame(f);
+}
+
+function spelers(){ koosLand = null; toonLand(null); vlieg(HOOGTE.wereld()); }
+const spelerRij = s => `<div class="rij">${s.b ? `<img class="gezicht" src="${s.b}" alt="">` : `<span class="wapen leeg">${initialen(s.n)}</span>`}<span><strong>${esc(s.n)}</strong><small>${landNaam(s.l)}${s.g ? `, ${s.g} goals gezien` : ''}</small></span><b class="num">${s.x}×</b></div>`;
+function toonLand(k){
+  koosLand = k; if (!k) return vul(`<h1>${getal(GH.totaal.spelers)} spelers uit ${Object.keys(GH.landen).length} landen</h1><p>Per land zie je wie je het vaakst zag. Hoe groener, hoe meer spelers.</p>${GH.spelers.map(spelerRij).join('')}`, 282);
+  const l = landTel[k], namen = l.uit;
+  vul(namen.map((n, i) => { const x = GH.landen[n]; return `<div style="${i ? 'margin-top:22px' : ''}"><h1>${landNaam(n)}</h1><p>${x.n === 1 ? 'Eén speler' : `${getal(x.n)} spelers`} gezien.</p>${x.top.map(s => spelerRij({...GH.spelers.find(y => y.id === s.id), ...s, l: n})).join('')}</div>`; }).join(''), 356);
+  const p = landPad.find(x => x.k === k); vlieg({x: p.x, y: p.y, k: past(klem((p.b - p.a) * 2.6, 46, 190), klem((p.f - p.e) * 2.6, 46, 190))});
+}
+
+const ALB = ['eredivisie-stadions', 'kkd-stadions', 'pro-league-stadions'];
+function album(){
+  const a = GH.albums.find(x => x.id === albumId), mist = a.i.filter(s => !s.x), heb = a.i.filter(s => s.x).sort((x, y) => y.x - x.x); lijstSpeld = null;
+  const r = s => `<button class="rij${s.x ? '' : ' grijs'}" data-stad="${esc(s.n)}">${s.b ? `<img class="wapen" src="${s.b}" alt="">` : '<span class="wapen leeg"></span>'}<span><strong>${esc(s.n)}</strong><small>${esc(s.sub || '')}</small></span>${s.x ? `<b class="num">${s.x}×</b>` : ''}</button>`;
+  vul(`<h1>${a.x} van de ${a.van} stadions</h1><div class="meterbaan"><i style="width:${a.x / a.van * 100}%"></i></div>
+    <div class="keus" role="group" aria-label="Album">${ALB.map(i => `<button data-album="${i}" aria-pressed="${i === albumId}">${{e: 'Eredivisie', k: 'KKD', p: 'Pro League'}[i[0]]}</button>`).join('')}</div>
+    ${mist.length ? `<h2 style="margin-top:16px">Nog te gaan</h2>${mist.map(r).join('')}` : ''}<h2>Al geweest</h2>${heb.map(r).join('')}`, 300);
+  const p = a.i.filter(s => s.p).map(s => s.p), X = p.map(q => q[0]), Y = p.map(q => q[1]), b = Math.max(...X) - Math.min(...X), h = Math.max(...Y) - Math.min(...Y);
+  vlieg({x: (Math.max(...X) + Math.min(...X)) / 2, y: (Math.max(...Y) + Math.min(...Y)) / 2, k: past(b * 1.22, h * 1.2)});
+}
+
+/* ── Vast vooruit hoppen: alleen een voorbeeld, er wordt niets bewaard ─ */
+function vooruit(){
+  zetBlad(false); stopReis(); t = N - 1; extra = 0; const b = $('#hopvoor'); vlieg({...HOOGTE.nl(), x: nieuwG.p[0], y: nieuwG.p[1], k: HOOGTE.nl().k * 2.1}, 900);
+  setTimeout(() => { hop(nieuwG.p, 900); bal.hop.klaar = () => { extra = 1; golven.push({p: nieuwG.p, t0: performance.now()}, {p: nieuwG.p, t0: performance.now() + 180}); label(); $('#n-wie').textContent = `${club(volgende.h).n} – ${club(volgende.a).n}`; $('#n-waar').textContent = 'Voorbeeld: je 49e ground. Niets opgeslagen.'.replace('49', GH.totaal.venues + 1); try { navigator.vibrate?.([12, 60, 20]); } catch {} }; }, RUSTIG ? 0 : 950);
+}
+
+/* ── Aanraken ───────────────────────────────────────────────────────── */
+const vingers = new Map(); let start = null, tikT = 0;
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); vingers.set(e.pointerId, [e.clientX, e.clientY]); vlucht = volg = vaart = null; start = {x: e.clientX, y: e.clientY, t: performance.now(), v: [0, 0], stil: vingers.size === 1}; if (open) zetBlad(false); });
+cv.addEventListener('pointermove', e => { const v = vingers.get(e.pointerId); if (!v) return; const dx = e.clientX - v[0], dy = e.clientY - v[1];
+  if (vingers.size === 1){ cam.x -= dx / cam.k; cam.y -= dy / cam.k; start.v = [mix(start.v[0], dx, .5), mix(start.v[1], dy, .5)]; if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) start.stil = false; }
+  else { const [a, b] = [...vingers.values()], voor = Math.hypot(a[0] - b[0], a[1] - b[1]); v[0] = e.clientX; v[1] = e.clientY; const [p, q] = [...vingers.values()]; zoom((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, Math.hypot(p[0] - q[0], p[1] - q[1]) / (voor || 1)); start.stil = false; }
+  v[0] = e.clientX; v[1] = e.clientY; });
+const los = e => { if (!vingers.delete(e.pointerId) || vingers.size) return; if (start.stil && e.type === 'pointerup') tik(e.clientX, e.clientY); else if (Math.hypot(...start.v) > 1.5) vaart = {x: start.v[0], y: start.v[1]}; };
+cv.addEventListener('pointerup', los); cv.addEventListener('pointercancel', los);
+function zoom(x, y, f){ const mx = cam.x + (x - W / 2) / cam.k, my = cam.y + (y - midY()) / cam.k; cam.k = klem(cam.k * f, .7, 9000); cam.x = mx - (x - W / 2) / cam.k; cam.y = my - (y - midY()) / cam.k; }
+cv.addEventListener('wheel', e => { e.preventDefault(); vlucht = volg = vaart = null; zoom(e.clientX, e.clientY, Math.exp(-e.deltaY * .0016)); }, {passive: false});
+function tik(x, y){
+  const dichtst = (l, r) => l.map(s => [Math.hypot(s.x - x, s.y - y), s]).filter(a => a[0] < r).sort((a, b) => a[0] - b[0])[0]?.[1];
+  if (hier === 'spelers'){ let g = dichtst(gezichten, 32)?.k; if (!g){ const mx = cam.x + (x - W / 2) / cam.k, my = cam.y + (y - midY()) / cam.k; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); g = landPad.find(l => landTel[l.k] && c.isPointInPath(l.p, mx, my))?.k; c.restore(); } if (g && g !== koosLand) toonLand(g); else if (!g && koosLand) spelers(); return; }
+  if (hier === 'album'){ const s = dichtst(spelden, 28); if (s) kiesStad(s.s.n); return; }
+  const s = dichtst(spelden, 26); if (s && cam.k * STAD < .22){ if (hier !== 'grounds') ga('grounds'); landOp(s.i); }
+}
+function kiesStad(n){ const s = GH.albums.find(a => a.id === albumId).i.find(x => x.n === n); lijstSpeld = n; if (s.v != null && s.x){ ga('grounds'); return landOp(s.v); } zetBlad(false); if (s.p) vlieg({x: s.p[0], y: s.p[1], k: HOOGTE.nl().k * 2.4}); }
+
+const SCHERM = {home, duel, grounds, spelers, album};
+$('#nav').innerHTML = '<i></i>' + [['home', 'Home'], ['duel', 'Duels'], ['grounds', 'Grounds'], ['spelers', 'Spelers'], ['album', 'Albums']].map(([k, l]) => `<button data-ga="${k}">${l}</button>`).join('');
+function ga(s, vanBuiten){
+  if (hier === s && vanBuiten) return; stopReis(); if (klok.speelt){ cancelAnimationFrame(klok.speelt); klok.speelt = 0; }
+  const was = hier; hier = s; koos = koosLand = null; $('#terug').hidden = true; if (s !== 'duel') klok.duel = null; if (s !== 'home') extra = 0;
+  // Van en naar de wereldkaart: eerst op dezelfde hoogte, zodat de vlucht klopt.
+  $$('#nav button').forEach((b, i) => { const a = b.dataset.ga === s; a ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); if (a) $('#nav i').style.transform = `translateX(${i * 100}%)`; });
+  SCHERM[s](); if (!vanBuiten) meld(s);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.ga) ga(d.ga); else if (d.duel){ duelId = +d.duel; hier === 'duel' ? (klok.speelt && cancelAnimationFrame(klok.speelt), klok.speelt = 0, duel()) : ga('duel'); }
+  else if (d.ground) landOp(+d.ground); else if (d.album){ albumId = d.album; album(); } else if (d.stad) kiesStad(d.stad);
+  else if (d.hoogte){ $$('.keus button').forEach(x => x.setAttribute('aria-pressed', x === b)); koos = null; zetBlad(false); vlieg(d.hoogte === 'wereld' ? {x: 458, y: 236, k: past(200, 285)} : HOOGTE[d.hoogte]()); }
+  else if (b.id === 'speel') reis(); else if (b.id === 'speelduel') speelDuel(); else if (b.id === 'hopvoor') vooruit(); else if (b.id === 'terug'){ $('#terug').hidden = true; grounds(); }
+});
+addEventListener('resize', () => { if (hier) { H = innerHeight; W = innerWidth; zetBlad(open); } });
+W = innerWidth; H = innerHeight; bv.nu(blad.offsetHeight);
+Object.assign(cam, {x: 515.7, y: 123.6, k: 12}); requestAnimationFrame(teken);
+document.fonts.load('800 30px Outfit').catch(() => {}).then(() => koppelSchermen(ga));
+window.HOP = {cam, ga};
+}
+</script>
+</body>
+</html>

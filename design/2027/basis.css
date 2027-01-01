@@ -1,0 +1,17 @@
+/* Gedeeld door de drie varianten: alleen wat een telefoon-app nodig heeft. */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+html,body{height:100%;overflow:hidden}
+body{font:500 15px/1.4 "Outfit",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;
+  --uit:cubic-bezier(.23,1,.32,1);--heen:cubic-bezier(.77,0,.175,1);--la:cubic-bezier(.32,.72,0,1)}
+button{font:inherit;color:inherit;background:none;border:0;text-align:inherit;cursor:pointer;touch-action:manipulation;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+img{display:block;max-width:100%;-webkit-user-drag:none}
+.num{font-variant-numeric:tabular-nums}
+.wapen{width:40px;height:40px;object-fit:contain;flex:none}
+.wapen.leeg{display:grid;place-items:center;border-radius:50%;background:#0002;font-weight:700;font-size:12px}
+.vergelijk{position:fixed;z-index:25;right:14px;top:calc(12px + env(safe-area-inset-top,0px));height:36px;padding:0 13px;border-radius:10px;background:#fff;color:#16131a;font-weight:600;font-size:14px;line-height:36px;text-decoration:none;box-shadow:0 2px 8px rgb(0 0 0/.18)}
+.vergelijk::after{content:"";position:absolute;inset:-5px}
+.weg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}

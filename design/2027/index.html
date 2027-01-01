@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<title>GroundHop nieuwe ontwerpen</title>
+<meta name="claude:search" content="Vergelijkpagina met drie werkende ontwerpvoorstellen voor de groundhop-app GroundHop, naast de app zoals hij nu is. Je kiest een ontwerp (Tifo, Hop of Kaartje) en een scherm, en bedient het prototype in een telefoon. Tifo is een tribune vol kaartjes, Hop een kaart waar gras groeit, Kaartje een stapel toegangsbewijzen op roze.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
+<style>
+@property --bg{syntax:'<color>';inherits:true;initial-value:#063d27}
+:root{--bg:#063d27;--ink:#fff;--zacht:rgb(255 255 255/.78);--lijn:rgb(255 255 255/.24);--op:#063d27}
+:root[data-v=hop]{--bg:#2346e8;--op:#1b37bd} :root[data-v=kaartje]{--bg:#ffc2d4;--ink:#2d0a1c;--zacht:#6b2c46;--lijn:rgb(45 10 28/.25);--op:#fff}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{transition:--bg .45s;background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font:500 17px/1.5 Outfit,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:6px}
+.band{padding-inline:max(16px,calc((100% - 1240px)/2),4vw)}
+h1{font-size:clamp(34px,4.2vw,52px);font-weight:800;letter-spacing:-.035em;line-height:1.02;text-wrap:balance}
+h2{font-size:clamp(27px,3vw,36px);font-weight:800;letter-spacing:-.03em;line-height:1.08}
+h3{font-size:23px;font-weight:700;letter-spacing:-.02em}
+p{max-width:62ch;text-wrap:pretty} .zacht{color:var(--zacht)}
+
+/* Het podium: nu, de keuze, nieuw */
+#podium{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px) minmax(0,1fr);gap:clamp(20px,3.4vw,56px);align-items:center;padding-block:28px 48px}
+.tel{width:min(100%,calc((100dvh - 110px)*.4785),392px);margin-inline:auto}
+.tel figcaption{text-align:center;font-weight:600;margin-bottom:10px;color:var(--zacht)}
+.glas{position:relative;aspect-ratio:390/844;border-radius:11.5%/5.4%;overflow:hidden;background:#0c0c0e;box-shadow:0 0 0 8px #0c0c0e,0 0 0 9.5px rgb(255 255 255/.22),0 26px 50px rgb(0 0 0/.3)}
+.glas img{width:100%;height:100%;display:block;object-fit:cover}
+.glas iframe{position:absolute;left:0;top:0;width:390px;height:844px;border:0;transform-origin:0 0}
+.keuze{display:grid;gap:20px}
+.varianten{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--ink);border-radius:14px;overflow:hidden}
+.varianten button{height:54px;font-weight:700;font-size:18px;transition:background .2s,color .2s} .varianten button+button{border-left:2px solid var(--ink)}
+.varianten [aria-pressed=true]{background:var(--ink);color:var(--op)}
+.schermen{display:flex;flex-wrap:wrap;gap:2px 4px;margin-inline:-10px}
+.schermen button{height:44px;padding:0 10px;font-weight:600;font-size:16px;color:var(--zacht);position:relative} .schermen [aria-pressed=true]{color:var(--ink)} .schermen [aria-pressed=true]::after{content:"";position:absolute;left:10px;right:10px;bottom:6px;height:3px;border-radius:2px;background:currentColor}
+#wat{font-size:20px;line-height:1.38;font-weight:500;min-height:4.2em}
+.probeer{border-top:2px solid var(--lijn);padding-top:16px;min-height:6.6em} .probeer b{display:block;font-weight:700}
+.vol{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 20px;border-radius:12px;background:var(--ink);color:var(--op);font-weight:700;text-decoration:none;justify-self:start;transition:transform .14s} .vol:active{transform:scale(.97)}
+.wissel{display:none}
+
+/* Alles naast elkaar */
+.rijen{display:grid;gap:40px;padding-block:28px 72px} .reeks h3{margin-bottom:12px}
+.reeks>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.6vw,22px)}
+.reeks button{display:block;width:100%;text-align:center;font-weight:600;font-size:15px;color:var(--zacht)} .reeks img{width:100%;height:auto;aspect-ratio:390/844;display:block;border-radius:8.5%/4%;margin-bottom:8px;box-shadow:0 8px 20px rgb(0 0 0/.24);transition:transform .25s cubic-bezier(.23,1,.32,1)}
+@media(hover:hover){.reeks button:hover img{transform:translateY(-5px)}}
+
+.drie{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,44px);padding-block:24px 16px} .drie article{border-top:3px solid var(--ink);padding-top:14px} .drie p+p{margin-top:12px} .drie dt{font-weight:700;margin-top:14px} .drie dd{margin:0;color:var(--zacht)}
+.gelijk{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,44px);padding-block:28px 72px} .gelijk ul{padding-left:1.1em;margin-top:8px} .gelijk li{margin-top:5px}
+.skills{padding-block:0 88px} .skills p{margin:10px 0 18px}
+table{width:100%;border-collapse:collapse;font-size:16px} th{text-align:left;font-weight:600;color:var(--zacht);padding:8px 12px 8px 0} td{padding:11px 12px 11px 0;border-top:1px solid var(--lijn);vertical-align:top} td:first-child{font-weight:700} td small{display:block;font-weight:500;font-size:14px;color:var(--zacht)} td:nth-child(2){font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.niet td{opacity:.74}
+
+@media(max-width:1020px){
+  #podium{grid-template-columns:1fr 1fr;gap:22px 24px;padding-top:24px} .keuze{grid-column:1/-1;grid-row:1;gap:14px} #wat,.probeer{min-height:0} .tel{width:min(100%,360px)}
+}
+@media(max-width:620px){
+  /* Op een telefoon staat het prototype zo hoog mogelijk; de uitleg komt eronder. */
+  #podium{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:18px} .keuze{display:contents} h1{grid-row:1;font-size:31px} .varianten{grid-row:2} #wat{grid-row:3;font-size:17px;min-height:0} .schermen{grid-row:4;margin-block:-6px} .probeer{grid-row:7;padding-top:12px;border:0} .vol{grid-row:8}
+  .tel figcaption{display:none} .tel{grid-row:6;grid-column:1;width:min(100% - 20px,380px)} #podium:not(.was) .nu_,#podium.was .na_{visibility:hidden;pointer-events:none}
+  .wissel{display:grid;grid-row:5;grid-template-columns:1fr 1fr;background:var(--lijn);border-radius:12px;padding:4px} .wissel button{height:44px;border-radius:9px;font-weight:700} .wissel [aria-pressed=true]{background:var(--ink);color:var(--op)}
+  .reeks>div{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding:0 16px 12px;scrollbar-width:none;scroll-padding-left:16px} .reeks button{flex:0 0 44%;scroll-snap-align:start}
+  .drie,.gelijk{grid-template-columns:1fr} .vol{justify-self:stretch}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section id="podium" class="band">
+  <figure class="tel nu_"><figcaption>Nu</figcaption><div class="glas"><img id="was" src="voor/home.webp" alt="Het scherm zoals het nu is" width="780" height="1688"></div></figure>
+  <div class="keuze">
+    <h1>Drie nieuwe gedaantes voor GroundHop</h1>
+    <div class="varianten" role="group" aria-label="Ontwerp" id="varianten"></div>
+    <p id="wat" aria-live="polite"></p>
+    <div class="schermen" role="group" aria-label="Scherm" id="schermen"></div>
+    <p class="probeer"><b>Probeer dit</b><span id="tip" class="zacht"></span></p>
+    <a class="vol" id="vol" href="tifo.html">Open schermvullend</a>
+  </div>
+  <div class="wissel" role="group" aria-label="Nu of nieuw"><button id="w-nu" aria-pressed="false">Nu</button><button id="w-na" aria-pressed="true">Nieuw</button></div>
+  <figure class="tel na_"><figcaption id="na-naam">Nieuw: Tifo</figcaption><div class="glas" id="glas"></div></figure>
+</section>
+
+<section class="band"><h2>Alles naast elkaar</h2><p class="zacht" style="margin-top:8px">Tik een scherm aan en het staat hierboven klaar.</p><div class="rijen" id="rijen"></div></section>
+
+<section class="band"><h2>Welke past bij jou</h2><div class="drie">
+  <article><h3>Tifo</h3><p>Voor het gevoel van binnenkomen in een vol stadion.</p><dl><dt>Sterk</dt><dd>Het naspelen van een duel, en de gezichten van je spelers.</dd><dt>Prijs</dt><dd>De tribune tekent steeds door, dus dit kost de meeste batterij. Hij pakt ook de halve hoogte, dus je ziet minder lijst tegelijk.</dd></dl></article>
+  <article><h3>Hop</h3><p>Past het best bij de naam en bij wat je doet: erheen gaan. Groen betekent hier letterlijk waar jij was.</p><dl><dt>Sterk</dt><dd>Je hele reis afspelen, en zien waar nog geen gras ligt.</dd><dt>Prijs</dt><dd>Wie snel één duel zoekt, moet eerst het blad omhoog trekken. Ook het meeste bouwwerk.</dd></dl></article>
+  <article><h3>Kaartje</h3><p>Het warmst, en het snelst te lezen: je stapel kaartjes is meteen je lijst.</p><dl><dt>Sterk</dt><dd>Het scheuren na een duel, en de stempels.</dd><dt>Prijs</dt><dd>Roze is een keuze waar je van moet houden. Een donkere stand moet nog bedacht worden.</dd></dl></article></div>
+  <div class="gelijk"><div><h3>Wat in alle drie blijft</h3><ul><li>Je eigen gegevens, tot en met 27 december 2026.</li><li>Outfit voor koppen en cijfers.</li><li>Groene cijfers zijn alleen van jou.</li><li>Elk duel in twee clubkleuren.</li></ul></div>
+  <div><h3>Wat er nog niet in zit</h3><ul><li>Toevoegen, In de buurt, Nieuwtjes en Meer.</li><li>Zoeken en filters in Duels en Spelers.</li><li>De brede stand voor de laptop.</li><li>In de app zelf is nog niets veranderd.</li></ul></div></div>
+</section>
+
+<section class="band skills"><h2>De skills, eerst gescand</h2><p class="zacht">Gescand met NVIDIA SkillSpector 2.14.0, zonder de extra controle door een taalmodel. Een hogere score is riskanter. De vlaggen bij de gebruikte skills heb ik nagelezen: het ging om gewone ontwerptekst en installatie-uitleg.</p>
+  <table><thead><tr><th>Skill</th><th>Score</th><th>Besluit</th></tr></thead><tbody id="skills"></tbody></table></section>
+</main>
+<script>
+{
+const $ = s => document.querySelector(s), esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const V = {
+  tifo: ['Tifo', 'De tribune is je scherm. Het publiek houdt elk getal, elk logo en elk gezicht omhoog, kaartje voor kaartje.', {
+    home: 'Tik op de tribune voor een wave. Tik daarna op goals of grounds.', duel: 'Speel het duel af, of sleep zelf over de klok. Bij elke goal klapt de stand om.', grounds: 'Kies een ground: eerst licht hij op, dan verschijnt het clublogo.', spelers: 'Veeg over de naam. Het volgende gezicht gaat als een golf door de stand.', album: 'Tik op een clublogo en de hele tribune doet mee.'}],
+  hop: ['Hop', 'De app is één kaart, van de hele wereld tot de middenstip. Waar jij was, groeit gras.', {
+    home: 'Druk op de ronde knop en zie je reis sinds 2008. Of draai zelf aan de tijd.', duel: 'De middencirkel is de klok. Speel het duel af: de bal loopt rond en springt bij een goal.', grounds: 'Tik op een clublogo om te landen. Elke gekleurde stoel is een bezoek.', spelers: 'Tik op een gezicht of een land. Knijpen zoomt, slepen schuift.', album: 'Een stippellijn is een stadion waar je nog heen moet.'}],
+  kaartje: ['Kaartje', 'Elk duel is een echt toegangsbewijs. De lijnen komen uit de goals, de streepjescode is de wedstrijd.', {
+    home: 'Trek het strookje van het bovenste kaartje omlaag tot het scheurt.', duel: 'Scan de wedstrijd. Veeg opzij voor het vorige of volgende kaartje.', grounds: 'Tik op een stempel voor al je duels op die ground.', spelers: 'Gooi het bovenste plaatje opzij.', album: 'Draai een plaatje om. Veeg voor het volgende album.'}]};
+const S = {home: 'Home', duel: 'Duel', grounds: 'Grounds', spelers: 'Spelers', album: 'Album'};
+const SK = [['frontend-design', 'Anthropic', '13', 1], ['emil-design-eng', 'Emil Kowalski', '0', 1], ['mobile-native', 'Emil Kowalski', '0', 1, 'Niet volledig te lezen voor de scanner, daarom zelf nagelezen'], ['prototype', 'Emil Kowalski', '21', 1], ['motion-design', 'LottieFiles', '30', 1], ['mobile-app-ui-design', 'ceorkm', '12', 1],
+  ['no-slop-ui', 'LeoStehlik', '32', 0, 'Scan niet volledig'], ['refactoring-ui', 'edisonmbli', '47', 0, 'Niet nodig'], ['impeccable', 'pbakaus', '100', 0], ['oil-ui', 'oil-oil', '100', 0], ['ui-ux-pro-max', 'nextlevelbuilder', '100', 0], ['unslop-anything', 'erkamyaman', '100', 0], ['hallmark', 'Nutlope', '100', 0], ['taste-skill', 'Leonxlnx', 'geen', 0, 'Scan kwam niet af binnen de tijd']];
+let v = 'tifo', s = 'home', raam = null;
+const glas = $('#glas');
+$('#varianten').innerHTML = Object.entries(V).map(([k, x]) => `<button id="v-${k}" data-v="${k}">${x[0]}</button>`).join('');
+$('#schermen').innerHTML = Object.entries(S).map(([k, n]) => `<button id="s-${k}" data-s="${k}">${n}</button>`).join('');
+$('#rijen').innerHTML = [['nu', 'Nu'], ...Object.entries(V).map(([k, x]) => [k, x[0]])].map(([k, n]) => `<div class="reeks"><h3>${n}</h3><div>${Object.entries(S).map(([q, l]) => `<button data-toon="${k} ${q}"><img loading="lazy" src="${k === 'nu' ? 'voor' : 'na'}/${k === 'nu' ? '' : k + '-'}${q}.webp" alt="${n}, ${l}" width="390" height="844">${l}</button>`).join('')}</div></div>`).join('');
+$('#skills').innerHTML = SK.map(([n, m, p, g, u]) => `<tr class="${g ? '' : 'niet'}"><td>${esc(n)}<small>${esc(m)}</small></td><td>${p === 'geen' ? 'geen' : p + ' van 100'}</td><td>${g ? 'Gebruikt' : 'Niet gebruikt'}<small>${esc(u || (g ? '' : 'Advies van de scanner: niet installeren'))}</small></td></tr>`).join('');
+const schaal = () => { if (raam) raam.style.transform = `scale(${glas.clientWidth / 390})`; };
+function laad(){ raam = document.createElement('iframe'); raam.name = 'proef'; raam.title = `${V[v][0]}, werkend prototype`; raam.src = `${v}.html#${s}`; glas.replaceChildren(raam); schaal(); }
+function tekst(){
+  document.documentElement.dataset.v = v; $('#wat').textContent = V[v][1]; $('#tip').textContent = V[v][2][s]; $('#na-naam').textContent = 'Nieuw: ' + V[v][0]; $('#vol').href = `${v}.html#${s}`; $('#vol').textContent = `Open ${V[v][0]} schermvullend`;
+  $('#was').src = `voor/${s}.webp`; $('#was').alt = `${S[s]}, zoals het nu is`;
+  document.querySelectorAll('[data-v]').forEach(b => b.tagName === 'BUTTON' && b.setAttribute('aria-pressed', b.dataset.v === v)); document.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s));
+  try { localStorage.setItem('gh-ontwerp', v + ' ' + s); } catch {}
+}
+function kies(nv, ns){ const ander = nv !== v; v = nv; s = ns; tekst(); ander || !raam ? laad() : raam.contentWindow.postMessage({scherm: s}, '*'); }
+const was = aan => { $('#podium').classList.toggle('was', aan); $('#w-nu').setAttribute('aria-pressed', aan); $('#w-na').setAttribute('aria-pressed', !aan); };
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.v) { was(false); kies(d.v, s); } else if (d.s) kies(v, d.s); else if (b.id === 'w-nu') was(true); else if (b.id === 'w-na') was(false);
+  else if (d.toon){ const [a, q] = d.toon.split(' '); was(a === 'nu'); kies(a === 'nu' ? v : a, q); $('#podium').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); } });
+addEventListener('message', e => { if (raam && e.source === raam.contentWindow && S[e.data?.gekozen]){ s = e.data.gekozen; tekst(); } });
+const maat = new ResizeObserver(schaal); maat.observe(glas);
+const zicht = new IntersectionObserver(l => raam?.contentWindow?.postMessage({pauze: !l.at(-1).isIntersecting}, '*')); zicht.observe(glas);
+try { const [a, b] = (localStorage.getItem('gh-ontwerp') || '').split(' '); if (V[a] && S[b]){ v = a; s = b; } } catch {}
+tekst(); laad();
+}
+</script>
+</body>
+</html>

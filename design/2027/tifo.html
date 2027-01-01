@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#063d27">
+<title>GroundHop Tifo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="basis.css">
+<style>
+/* Tifo: een tribune vol kaartjes is het scherm. Het getal, de stand, het logo
+   en het gezicht staan op de tribune; de inhoud ligt eronder, op het veld.
+   De hele app krijgt de kleur van wat er op de tribune staat. */
+@property --mist{syntax:'<color>';inherits:true;initial-value:#063d27}
+:root{--mist:#063d27;--wit:#fff;--zacht:rgb(255 255 255/.74);--lijn:rgb(255 255 255/.16);--mijn:#9dffc6;--podium:min(53dvh,500px)}
+body{background:var(--mist);color:var(--wit);transition:--mist .7s var(--uit)}
+#tribune{position:fixed;inset:0 0 auto;width:100%;height:calc(var(--podium) + 40px);display:block}
+main{position:fixed;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+main::-webkit-scrollbar{display:none}
+.stand{height:var(--podium);touch-action:pan-y;cursor:pointer}
+.in{max-width:520px;margin:0 auto;background:linear-gradient(transparent,var(--mist) 34px);padding-top:18px}
+.in>*{animation:op .5s var(--uit) backwards;animation-delay:calc(var(--i,0)*55ms)}
+@keyframes op{from{opacity:0;transform:translateY(14px)}}
+h1{font-size:34px;font-weight:800;letter-spacing:-.025em;line-height:1.02;text-wrap:balance}
+h2{font-size:20px;font-weight:700;letter-spacing:-.015em}
+.rand{padding-inline:20px}
+p{color:var(--zacht)}
+
+header{position:fixed;inset:0 0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 0;font-size:19px;font-weight:800;letter-spacing:-.02em;pointer-events:none}
+nav{position:fixed;inset:auto 0 0;display:flex;justify-content:center;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(transparent,var(--mist) 46%);pointer-events:none}
+nav div{display:flex;width:100%;max-width:460px;pointer-events:auto}
+nav button{flex:1;height:54px;text-align:center;font-size:14px;font-weight:600;color:var(--zacht);position:relative;transition:color .2s,transform .14s var(--uit)}
+nav button:active{transform:scale(.95)}
+/* De gekozen tab: drie kaartjes omhoog. */
+nav i{position:absolute;left:50%;bottom:5px;width:7px;height:6px;margin-left:-3.5px;border-radius:1px;background:currentColor;
+  box-shadow:-10px 0,10px 0;transform:scaleY(0);transform-origin:bottom;transition:transform .32s var(--uit)}
+nav [aria-current]{color:#fff} nav [aria-current] i{transform:none}
+
+/* Home */
+.tellers{display:grid;grid-template-columns:repeat(5,1fr);padding-inline:8px}
+.tellers button{padding:10px 2px 12px;text-align:center;border-radius:14px;transition:background .25s,transform .14s var(--uit)}
+.tellers button:active{transform:scale(.95)}
+.tellers b{display:block;font-size:23px;font-weight:700;letter-spacing:-.03em;line-height:1.1;color:var(--mijn)}
+.tellers span{font-size:13px;color:var(--zacht)}
+.tellers [aria-pressed=true]{background:rgb(255 255 255/.13)} .tellers [aria-pressed=true] span{color:#fff}
+.komt{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;height:128px;margin-top:18px;position:relative;overflow:hidden;
+  background:linear-gradient(100deg,var(--k1) 49.9%,var(--k2) 50%);transition:transform .16s var(--uit)}
+.komt:active{transform:scale(.985)}
+.komt .wapen{width:66px;height:66px;margin:auto;filter:drop-shadow(0 3px 8px rgb(0 0 0/.35))}
+.komt b{display:grid;place-content:center;width:104px;height:104px;border-radius:50%;background:var(--mist);font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1;text-align:center}
+.komt small{display:block;font-size:13px;font-weight:500;letter-spacing:0;margin-top:4px;color:var(--zacht)}
+.onder{display:flex;justify-content:space-between;gap:16px;padding:12px 20px 0;font-size:15px}
+.onder em{font-style:normal;color:var(--mijn);font-weight:600}
+.knop{display:flex;align-items:center;justify-content:center;min-height:50px;padding:0 20px;border-radius:12px;background:#fff;color:var(--mist);font-weight:700;font-size:16px;transition:transform .14s var(--uit)}
+.knop:active{transform:scale(.97)}
+.blok{margin-top:34px}
+.rij{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;width:100%;padding:14px 20px;text-align:left}
+.rij .wapens{display:flex} .rij .wapen{width:38px;height:38px} .rij .wapen+.wapen{margin-left:-6px}
+.rij strong{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em} .rij small{font-size:14px;color:var(--zacht)}
+.rij>b{font-size:30px;font-weight:800;letter-spacing:-.03em}
+.stoelen{padding:12px 20px 0;touch-action:pan-y;cursor:pointer}
+.stoelen div{display:flex;align-items:center;height:18px} .stoelen span{width:46px;font-size:13px;color:var(--zacht);flex:none}
+.stoelen i{flex:0 1 6.6px;height:12px;margin-right:1px;border-radius:2px 2px 1px 1px;background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%);transition:transform .18s var(--uit)}
+.stoelen i.op{transform:translateY(-3px) scale(1.55,1.7);outline:1.5px solid #fff;position:relative}
+.gekozen{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;margin:12px 20px 0;min-height:48px}
+.gekozen strong{display:block;font-size:16px;font-weight:600;line-height:1.2} .gekozen small{color:var(--zacht);font-size:14px}
+.gekozen .knop{min-height:44px;padding:0 16px;font-size:15px}
+
+/* Duel */
+.kop{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.ploegen{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-inline:20px}
+.ploegen div:last-child{text-align:right}
+.ploegen strong{display:block;font-size:25px;font-weight:800;letter-spacing:-.025em;line-height:1.05}
+.maker{position:absolute;left:0;right:0;top:-46px;font-size:28px;font-weight:800;letter-spacing:-.025em;display:flex;padding-inline:20px;color:#fff;text-shadow:0 2px 14px rgb(0 0 0/.55);pointer-events:none}
+.in{position:relative} .maker span{animation:maker .5s var(--uit)}
+.makers{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:8px 20px 0;font-size:15px;line-height:1.5;color:var(--zacht)} .makers ul{list-style:none} .makers ul:last-child{text-align:right}
+.makers li{transition:opacity .25s} .makers li.straks{opacity:.22} .maker.uit{justify-content:flex-end}
+@keyframes maker{from{opacity:0;transform:translateY(10px) scale(.96)}}
+.klok{position:relative;height:96px;margin:10px 40px 0;touch-action:none;cursor:grab}
+.klok:active{cursor:grabbing}
+.klok .baan{position:absolute;left:0;right:0;top:47px;height:3px;border-radius:2px;background:var(--lijn)}
+.klok .weg-{position:absolute;left:0;top:47px;height:3px;width:100%;border-radius:2px;background:#fff;transform-origin:left}
+.klok .rust{position:absolute;top:40px;height:17px;width:1px;background:var(--zacht)}
+.klok .g{position:absolute;width:13px;height:22px;margin-left:-6.5px;border-radius:3px;border:2px solid #fff;transition:transform .35s var(--uit),opacity .2s;opacity:.35}
+.klok .g.t{bottom:55px;background:var(--k1);transform-origin:50% 100%;transform:scaleY(.4)} .klok .g.u{top:55px;background:var(--k2);transform-origin:50% 0;transform:scaleY(.4)}
+.klok .g.in_{opacity:1;transform:none}
+.klok .greep{position:absolute;top:48.5px;width:54px;height:32px;margin:-16px 0 0 -27px;border-radius:16px;background:#fff;color:var(--mist);font-weight:800;font-size:16px;display:grid;place-items:center;box-shadow:0 2px 10px rgb(0 0 0/.3)}
+.feiten{display:grid;grid-template-columns:1fr 1fr;margin:26px 20px 0;border-top:1px solid var(--lijn)}
+.feiten div{padding:14px 0;border-bottom:1px solid var(--lijn)} .feiten div:nth-child(even){padding-left:16px}
+.feiten b{display:block;font-size:22px;font-weight:700;letter-spacing:-.02em;line-height:1.15} .feiten span{font-size:14px;color:var(--zacht)} .feiten .mijn{color:var(--mijn)}
+.schuif{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:12px 20px 4px;overscroll-behavior-x:contain}
+.schuif::-webkit-scrollbar{display:none}
+.duelkaart{flex:none;width:128px;height:96px;border-radius:12px;scroll-snap-align:center;position:relative;overflow:hidden;background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%);display:grid;grid-template-columns:1fr 1fr;place-items:center;transition:transform .16s var(--uit)}
+.duelkaart:active{transform:scale(.96)} .duelkaart .wapen{width:42px;height:42px;margin-bottom:24px}
+.duelkaart b{position:absolute;inset:auto 0 0;height:30px;background:rgb(0 0 0/.42);text-align:center;line-height:30px;font-weight:700;font-size:17px}
+.duelkaart[aria-pressed=true]{box-shadow:0 0 0 3px #fff}
+
+/* Keuze */
+.keus{display:flex;gap:22px;padding:14px 20px 2px;border-bottom:1px solid var(--lijn)}
+.keus button{height:44px;font-weight:600;font-size:16px;color:var(--zacht);border-bottom:3px solid transparent}
+.keus [aria-pressed=true]{color:#fff;border-color:#fff}
+.g-rij{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;width:100%;min-height:64px;padding:8px 20px;border-bottom:1px solid var(--lijn);transition:background .2s}
+.g-rij:active,.g-rij[aria-pressed=true]{background:rgb(255 255 255/.1)}
+.g-rij .wapen{width:38px;height:38px} .g-rij strong{display:block;font-weight:600;font-size:16px;line-height:1.2} .g-rij small{font-size:14px;color:var(--zacht)}
+.g-rij b{font-size:21px;font-weight:700;color:var(--mijn)}
+
+/* Spelers */
+.namen{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.namen::-webkit-scrollbar{display:none}
+.namen button{flex:0 0 78%;scroll-snap-align:center;text-align:center;opacity:.35;transform:scale(.8);transition:opacity .3s,transform .4s var(--uit);padding:4px 0 8px}
+.namen button:first-child{margin-left:11%} .namen button:last-child{margin-right:11%}
+.namen [aria-current]{opacity:1;transform:none}
+.namen strong{display:block;font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1} .namen small{font-size:15px;color:var(--zacht)}
+.cijfers{display:grid;grid-template-columns:1.9fr 1fr 1fr 1.1fr;align-items:end;margin:18px 20px 0;padding-bottom:20px;border-bottom:1px solid var(--lijn)}
+.cijfers b{display:block;font-weight:700;font-size:26px;letter-spacing:-.03em;line-height:1;color:var(--mijn)} .cijfers div:first-child b{font-size:64px;font-weight:800}
+.cijfers span{font-size:14px;color:var(--zacht)}
+
+/* Album */
+.vakken{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:14px 16px}
+.vakken button{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;transition:transform .2s var(--uit),background .2s}
+.vakken button:active{transform:scale(.9)} .vakken [aria-pressed=true]{background:#fff}
+.vakken .wapen{width:40px;height:40px} .vakken .mist .wapen{filter:grayscale(1) brightness(2.2);opacity:.35}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,-160%);opacity:0;background:#fff;color:#10241a;border-radius:12px;padding:11px 16px;font-weight:600;font-size:14px;width:max-content;max-width:calc(100% - 32px);transition:transform .4s ease,opacity .4s ease}
+.toast.zien{transform:translate(-50%,0);opacity:1}
+</style>
+</head>
+<body>
+<canvas id="tribune" aria-hidden="true"></canvas>
+<header>GroundHop</header>
+<main id="rol"><div class="stand" id="stand"></div><div class="in" id="in"></div></main>
+<nav aria-label="Schermen"><div id="nav"></div></nav>
+<div class="toast" id="toast" role="status"></div>
+<script src="data.js"></script>
+<script src="beelden-club.js"></script>
+<script src="klein.js"></script>
+<script src="kaart.js"></script>
+<script src="basis.js"></script>
+<script src="tribune.js"></script>
+<script>
+{
+const T = Tribune($('#tribune')), IN = $('#in'), rolvak = $('#rol');
+const donker = (k, t = .68) => meng(k, '#000000', t);
+const GROEN = '#0b7a45', NACHT = '#063d27';
+let hier = '', klok = 0, speelt = 0, duelId = 4715062, spelerNr = 0, albumId = 'eredivisie-clubs', teller = 'matches';
+
+/* Kleine beelden als afbeelding, één keer uitgepakt. */
+const voorraad = {};
+function klein(soort, id){
+  return voorraad[soort + id] ??= new Promise(ja => {
+    const b = KLEIN[soort]?.[id]; if (!b) return ja(null);
+    const im = new Image(); im.onload = () => ja(im); im.onerror = () => ja(null);
+    im.src = URL.createObjectURL(new Blob([Uint8Array.from(atob(b), c => c.charCodeAt(0))], {type: 'image/webp'}));
+  });
+}
+function kleed(k, rook, sterk){
+  document.documentElement.style.setProperty('--mist', k); document.body.style.setProperty('--mist', k);
+  $('meta[name=theme-color]').content = k; T?.sfeer(rgb(k), rgb(rook || '#ffffff'), sterk);
+}
+/* Op de kaart flitst er niets: daar is elk licht een ground. */
+const toon = (px, o = {}) => { if (T) T.st.flits = o.kaart ? 0 : 1; T?.toon(px, o); };
+
+/* ── Wat er op de tribune kan staan ─────────────────────────────────── */
+/* Een getal: wit op gemaaid gras. */
+const pGetal = tekst => plaat(c => {
+  for (let x = 0; x < BREED; x++){ c.fillStyle = Math.floor((x + 1) / 5) % 2 ? '#0c8a4c' : '#0a7441'; c.fillRect(x, 0, 1, HOOG); }
+  groot(c, tekst, 4, 8, BREED - 8, HOOG - 16, '#ffffff');
+});
+/* Twee clubkleuren met de stand, of met de logo's. Lijken de kleuren op
+   elkaar, dan wordt de uitkant donkerder. */
+function kleuren(h, a){
+  const k1 = club(h).k, k2 = [...club(a).k], A = rgb(k1[0]), B = rgb(k2[0]);
+  if (Math.hypot(...A.map((x, i) => x - B[i])) < .28) k2[0] = k2[1] === '#ffffff' ? meng(k2[0], '#000000', .38) : meng(k2[0], '#ffffff', .4);
+  return [k1, k2];
+}
+async function pDuel(h, a, tekst){
+  const [k1, k2] = kleuren(h, a), [i1, i2] = tekst ? [] : await Promise.all([klein('club', h), klein('club', a)]);
+  return plaat(c => {
+    const m = BREED / 2;
+    c.fillStyle = k1[0]; c.fillRect(0, 0, m, HOOG); c.fillStyle = k2[0]; c.fillRect(m, 0, m, HOOG);
+    if (tekst){ groot(c, tekst[0], 3, 9, m - 6, HOOG - 18, k1[1]); groot(c, tekst[1], m + 3, 9, m - 6, HOOG - 18, k2[1]); return; }
+    for (const [im, mx, id, k] of [[i1, m / 2, h, k1], [i2, m * 1.5, a, k2]])
+      im ? plaatje(c, im, mx, HOOG / 2, 23) : groot(c, initialen(club(id).n), mx - 11, 18, 22, 18, k[1]);
+  });
+}
+async function pWapen(id, gezien = true){
+  const im = await klein('club', id), [k, t] = gezien ? club(id).k : ['#3c4644', '#ffffff'];
+  return plaat(c => {
+    // Banen vanuit het midden, zoals bij een echte tifo.
+    for (let y = 0; y < HOOG; y++) for (let x = 0; x < BREED; x++){
+      const h = Math.atan2(y - HOOG / 2, x - BREED / 2); c.fillStyle = Math.floor((h / Math.PI + 1) * 12) % 2 ? k : meng(k, helder(k) > .5 ? '#000000' : '#ffffff', .13); c.fillRect(x, y, 1, 1); }
+    if (!gezien) c.filter = 'grayscale(1)';
+    if (im) plaatje(c, im, BREED / 2, HOOG / 2, 40); else groot(c, initialen(club(id).n), 6, 14, 40, 26, t);
+    c.filter = 'none';
+  });
+}
+/* Een gezicht als sjabloon: vijf tinten van de clubkleur. */
+async function pGezicht(s){
+  const im = await klein('speler', s.id), k = club(s.c).k[0];
+  const tint = [meng(k, '#000000', .78), meng(k, '#000000', .45), k, meng(k, '#ffffff', .48), meng(k, '#ffffff', .9)];
+  return plaat(c => {
+    if (!im){ c.fillStyle = k; c.fillRect(0, 0, BREED, HOOG); return groot(c, initialen(s.n), 6, 12, 40, 30, '#ffffff'); }
+    const b = 40, h = b * im.naturalHeight / im.naturalWidth * REK, x0 = (BREED - b) / 2;
+    c.fillStyle = '#fff'; c.fillRect(0, 0, BREED, HOOG); c.imageSmoothingQuality = 'high';
+    c.drawImage(im, x0, -h * .05, b, h);
+    const d = c.getImageData(0, 0, BREED, HOOG), p = d.data, lum = [];
+    for (let i = 0; i < p.length; i += 4) lum.push((.3 * p[i] + .59 * p[i + 1] + .11 * p[i + 2]) / 255);
+    // Het doek achter het hoofd: vul vanaf de randen zolang het licht en egaal is.
+    const achter = new Uint8Array(lum.length), open = [];
+    for (let y = 0; y < HOOG; y++) for (const x of [0, BREED - 1]) open.push(y * BREED + x);
+    for (let x = 0; x < BREED; x++) open.push(x);
+    while (open.length){ const i = open.pop(); if (achter[i] || lum[i] < .74) continue; achter[i] = 1; const x = i % BREED;
+      if (x) open.push(i - 1); if (x < BREED - 1) open.push(i + 1); if (i >= BREED) open.push(i - BREED); if (i < lum.length - BREED) open.push(i + BREED); }
+    const v = lum.filter((_, i) => !achter[i]).sort((a, b) => a - b), q = f => v[Math.floor(f * (v.length - 1))] ?? .5, lo = q(.04), hi = q(.96);
+    lum.forEach((l, i) => { const x = i % BREED, y = i / BREED | 0; let t = klem((l - lo) / (hi - lo || 1), 0, 1);
+      const kl = achter[i] ? (Math.floor((x + y) / 5) % 2 ? k : meng(k, '#000000', .16)) : tint[Math.min(4, Math.floor(Math.pow(t, .92) * 5))];
+      const [r, g, bl] = rgb(kl); p[i * 4] = r * 255; p[i * 4 + 1] = g * 255; p[i * 4 + 2] = bl * 255; p[i * 4 + 3] = 255; });
+    c.putImageData(d, 0, 0);
+  });
+}
+/* De kaart: land in kaartjes, jouw grounds licht, een gekozen ground wit. */
+const ringen = KAARTLAND.split('M').slice(1).map(r => new Path2D('M' + r));
+const ZICHT = {nl: [509.1, 117.5, 13.4], eu: [466, 116, 82]};       // x, y, breedte in kaarteenheden
+function pKaart(welk, kies){
+  const [x0, y0, b] = ZICHT[welk], s = BREED / b;
+  const op = g => [(g.p[0] - x0) * s, (g.p[1] - y0) * s * REK];
+  const was = ringen.map(r => GH.grounds.some(g => dk.isPointInPath(r, g.p[0], g.p[1])));
+  return plaat(c => {
+    c.fillStyle = '#062a33'; c.fillRect(0, 0, BREED, HOOG);
+    c.save(); c.scale(s, s * REK); c.translate(-x0, -y0);
+    ringen.forEach((r, i) => { c.fillStyle = was[i] ? '#0d6b45' : '#155058'; c.fill(r); });
+    c.lineWidth = .55 / s; c.strokeStyle = '#062a33'; if (welk === 'nl') ringen.forEach(r => c.stroke(r));
+    c.restore();
+    for (const g of GH.grounds){ const [x, y] = op(g); c.fillStyle = g.x > 3 ? '#e8ffc2' : '#7dffae'; const m = g.x > 50 ? 2 : 1; c.fillRect(Math.floor(x - m / 2 + .5), Math.floor(y - m / 2 + .5), m, m); }
+    if (kies){ const [x, y] = op(kies).map(Math.floor); c.fillStyle = '#ffffff'; c.fillRect(x - 3, y, 7, 1); c.fillRect(x, y - 3, 1, 7); c.fillRect(x - 1, y - 1, 3, 3); }
+  });
+}
+/* Voor het begin: publiek in donkere jassen. */
+const pPubliek = () => plaat(c => { const k = ['#10231b', '#18352a', '#0d1b15', '#274437', '#3b2420', '#152c3a', '#5b6b60', '#7a1a1e'];
+  for (let y = 0; y < HOOG; y++) for (let x = 0; x < BREED; x++){ c.fillStyle = k[Math.random() * k.length | 0]; c.fillRect(x, y, 1, 1); } });
+
+/* ── Schermen ───────────────────────────────────────────────────────── */
+const TELLERS = [['matches', 'duels'], ['venues', 'grounds'], ['clubs', 'clubs'], ['goals', 'goals'], ['spelers', 'spelers']];
+const tk = (h, a) => { const [x, y] = kleuren(h, a); return `--a:${x[0]};--b:${y[0]};--k1:${x[0]};--k2:${y[0]}`; };
+
+function home(){
+  kleed(NACHT, '#c8ffe0', .1);
+  const v = volgende, jaren = {};
+  GH.duels.forEach(d => (jaren[seizoenVan(d.d)] ??= []).push(d));
+  IN.innerHTML = `
+    <div class="tellers" role="group" aria-label="Kies wat de tribune laat zien">${TELLERS.map(([k, l]) =>
+      `<button data-teller="${k}" aria-pressed="${k === teller}"><b class="num">${getal(GH.totaal[k])}</b><span>${l}</span></button>`).join('')}</div>
+    <div style="--i:1"><button class="komt" id="komt" style="${tk(v.h, v.a)}" aria-label="Laat ${esc(club(v.h).n)} tegen ${esc(club(v.a).n)} op de tribune zien">
+      ${wapen(v.h)}<b>${v.t}<small>${datumKort(v.d)}</small></b>${wapen(v.a)}</button>
+      <div class="onder"><span>${esc(v.st)}</span>${v.n ? `<span>${v.n + 1}e bezoek</span>` : '<em>nieuwe ground</em>'}</div></div>
+    <div class="rand" style="--i:2;margin-top:16px"><button class="knop" id="straks" style="width:100%">Bekijk hoe dit duel straks binnenkomt</button></div>
+    <section class="blok" style="--i:3"><h2 class="rand">Laatste duel</h2>${rij(nieuwste)}</section>
+    <section class="blok" style="--i:4"><h2 class="rand">Elk duel een stoel</h2>
+      <div class="stoelen" id="stoelen">${Object.entries(jaren).reverse().map(([j, l]) => `<div><span class="num">${seizoen(+j)}</span>${l.map(d =>
+        `<i data-id="${d.id}" style="${tk(d.h, d.a)}"></i>`).join('')}</div>`).join('')}</div>
+      <div class="gekozen" id="gekozen"></div></section>`;
+  kiesStoel(4715062);
+  toon(pGetal(getal(GH.totaal[teller])), {richting: 'links', led: rgb('#9dffc6')});
+}
+const rij = d => `<button class="rij" data-duel="${d.id}"><span class="wapens">${wapen(d.h)}${wapen(d.a)}</span>
+  <span><strong>${esc(club(d.h).n)} – ${esc(club(d.a).n)}</strong><small>${datum(d.d)}, ${esc(GH.grounds[d.v].n)}</small></span><b class="num">${d.hs}–${d.as}</b></button>`;
+function kiesStoel(id){
+  const el = $(`#stoelen [data-id="${id}"]`), d = duelMet(+id); if (!d || !el) return;
+  $$('#stoelen .op').forEach(x => x.classList.remove('op')); el.classList.add('op');
+  $('#gekozen').innerHTML = `<span><strong>${esc(club(d.h).n)} ${d.hs}–${d.as} ${esc(club(d.a).n)}</strong><small>${datum(d.d)}, duel ${d.nr}</small></span><button class="knop" data-duel="${d.id}">Open</button>`;
+}
+
+/* Per doelpuntenmaker één regel, met al zijn minuten. */
+const makers = (d, z) => Object.entries(d.g.filter(x => x[2] === z).reduce((o, x) => { (o[achternaam(x[3]) + (x[4] === 'own' ? ' (e.g.)' : x[4] === 'penalty' ? ' (pen.)' : '')] ??= []).push(x); return o; }, {}))
+  .map(([n, l]) => `<li data-m="${l[0][0]}">${esc(n)} ${l.map(minuut).join(' ')}</li>`).join('');
+async function duel(){
+  stop();
+  const d = duelMet(duelId), [k1, k2] = kleuren(d.h, d.a), g = GH.grounds[d.v];
+  const nh = GH.duels.filter(x => x.v === d.v && x.nr <= d.nr).length;
+  kleed(donker(k1[0]), k1[0], .22);
+  const bekend = [4715062, 5035861, 3450515, 4517187, 4098009, 4547631, 3837237, 4243700].map(duelMet).filter(Boolean);
+  IN.innerHTML = `
+    <div class="ploegen"><div><strong>${esc(club(d.h).n)}</strong></div><div><strong>${esc(club(d.a).n)}</strong></div></div>
+    <div class="maker" id="maker" aria-live="polite"></div>
+    <div class="makers">${[0, 1].map(z => `<ul>${makers(d, z)}</ul>`).join('')}</div>
+    <div class="klok" id="klok" style="${tk(d.h, d.a)}" role="slider" tabindex="0" aria-label="Minuut" aria-valuemin="0" aria-valuemax="90" aria-valuenow="90">
+      <div class="baan"></div><div class="weg-" id="gespeeld"></div><div class="rust" style="left:50%"></div>
+      ${d.g.map((x, i) => `<i class="g ${x[2] ? 'u' : 't'} in_" data-i="${i}" style="left:${Math.min(100, x[0] / 90 * 100)}%"></i>`).join('')}
+      <div class="greep num" id="greep"></div></div>
+    <div class="rand" style="--i:1"><button class="knop" id="speel" style="width:100%">Speel het duel af</button></div>
+    <div class="feiten" style="--i:2">
+      <div><b>${getal(d.att)}</b><span>toeschouwers</span></div><div><b class="mijn">Duel ${d.nr}</b><span>van jouw ${GH.totaal.matches}</span></div>
+      <div><b>${esc(g.n)}</b><span>${esc(g.s || g.l)}</span></div><div><b class="mijn">${nh}e keer</b><span>op deze ground</span></div>
+      <div><b>${datum(d.d)}</b><span>${DAG[dag(d.d).getDay()]}</span></div><div><b>${d.nat} landen</b><span>op het veld</span></div></div>
+    <section class="blok" style="--i:3"><h2 class="rand">Andere duels</h2><div class="schuif">${bekend.map(x =>
+      `<button class="duelkaart" data-duel="${x.id}" aria-pressed="${x.id === d.id}" style="${tk(x.h, x.a)}" aria-label="${esc(club(x.h).n)} ${x.hs}–${x.as} ${esc(club(x.a).n)}">${wapen(x.h)}${wapen(x.a)}<b class="num">${x.hs}–${x.as}</b></button>`).join('')}</div></section>`;
+  zetMinuut(90, true); koppelKlok(d);
+  const nr = ++klok;
+  toon(await pDuel(d.h, d.a), {richting: 'midden', led: rgb(k2[0])});
+  await wacht(RUSTIG ? 0 : 1900);
+  if (nr === klok && hier === 'duel' && !speelt) stand(d, 90, 'op');
+}
+const standOp = (d, m) => d.g.reduce((s, x) => { if (x[0] <= m) s[x[2]]++; return s; }, [0, 0]);
+let getoond = '';
+async function stand(d, m, richting){
+  const s = m >= 90 ? [d.hs, d.as] : standOp(d, m), sl = d.id + ':' + s.join('-'); getoond = sl;
+  toon(await pDuel(d.h, d.a, s.map(String)), {richting, led: rgb(kleuren(d.h, d.a)[1][0]), tempo: 1.25});
+}
+let minuutNu = 90;
+function zetMinuut(m, stil){
+  const d = duelMet(duelId), was = minuutNu; minuutNu = m = klem(m, 0, 90);
+  $('#greep').textContent = Math.floor(m) + "'"; $('#greep').style.left = m / 90 * 100 + '%'; $('#gespeeld').style.transform = `scaleX(${m / 90})`;
+  $('#klok').setAttribute('aria-valuenow', Math.floor(m));
+  $$('#klok .g').forEach((el, i) => el.classList.toggle('in_', d.g[i][0] <= m || m >= 90));
+  $$('.makers li').forEach(el => el.classList.toggle('straks', +el.dataset.m > m));
+  if (stil) return;
+  const s = m >= 90 ? [d.hs, d.as] : standOp(d, m);
+  if (getoond !== d.id + ':' + s.join('-')){
+    const l = d.g.filter(x => x[0] <= m).at(-1), kant = m > was && l ? l[2] : 0;
+    stand(d, m, kant ? 'rechts' : 'links');
+    if (m > was && l){ const k = kleuren(d.h, d.a)[kant][0]; T?.stoot(rgb(k)); T?.golf(kant ? 30 : -30);
+      $('#maker').className = 'maker' + (kant ? ' uit' : ''); $('#maker').innerHTML = `<span>${esc(l[3])}${l[4] === 'own' ? ' (eigen goal)' : ''} ${minuut(l)}</span>`;
+      try { navigator.vibrate?.(18); } catch {} }
+    else $('#maker').textContent = '';
+  }
+}
+function koppelKlok(){
+  const k = $('#klok'); let sleept = false;
+  const op = e => { const r = k.getBoundingClientRect(); stop(); klok++; zetMinuut((e.clientX - r.left) / r.width * 90); };
+  k.onpointerdown = e => { sleept = true; k.setPointerCapture(e.pointerId); op(e); };
+  k.onpointermove = e => sleept && op(e); k.onpointerup = k.onpointercancel = () => sleept = false;
+  k.onkeydown = e => { const s = {ArrowRight: 1, ArrowLeft: -1, PageUp: 15, PageDown: -15}[e.key]; if (s){ e.preventDefault(); stop(); klok++; zetMinuut(Math.round(minuutNu) + s); } };
+}
+function stop(){ cancelAnimationFrame(speelt); speelt = 0; const b = $('#speel'); if (b) b.textContent = 'Speel het duel af'; }
+function speel(){
+  if (speelt) return stop();
+  klok++; zetMinuut(0); $('#maker').textContent = ''; $('#speel').textContent = 'Stop';
+  let vorig = performance.now(), m = 0;
+  const d = duelMet(duelId);
+  const f = nu => { const dt = Math.min(50, nu - vorig) / 1000; vorig = nu;
+    // Even inhouden bij een goal, zodat je hem ziet vallen.
+    const dichtbij = d.g.some(x => m >= x[0] && m - x[0] < 2.2); m += dt * (dichtbij ? 2.6 : 14);
+    zetMinuut(m); if (m < 90 && hier === 'duel') speelt = requestAnimationFrame(f); else { stop(); zetMinuut(90); } };
+  speelt = requestAnimationFrame(f);
+}
+const wacht = ms => new Promise(k => setTimeout(k, ms));
+
+let gebied = 'nl', ground = null, volgorde = 'vaak';
+function grounds(){
+  kleed('#06323a', '#9dffc6', .07); ground = null;
+  IN.innerHTML = `<div class="rand"><h1 id="g-kop">48 grounds in 9 landen</h1><p id="g-sub">Je eerste was ${esc(GH.grounds[0].n)}, op ${datum(GH.grounds[0].e)}.</p></div>
+    <div class="keus" style="--i:1" role="group" aria-label="Gebied"><button data-gebied="nl" aria-pressed="${gebied === 'nl'}">Nederland</button><button data-gebied="eu" aria-pressed="${gebied === 'eu'}">Europa</button></div>
+    <div style="--i:2">${[...GH.grounds.keys()].sort((a, b) => GH.grounds[b].x - GH.grounds[a].x || b - a).map(i => { const g = GH.grounds[i];
+      return `<button class="g-rij" data-ground="${i}" aria-pressed="false">${wapen(g.c)}<span><strong>${esc(g.n)}</strong><small>${esc(g.s || g.l)}, sinds ${dag(g.e).getFullYear()}</small></span><b class="num">${g.x}×</b></button>`; }).join('')}</div>`;
+  $('#g-kop').textContent = `${GH.totaal.venues} grounds in ${GH.totaal.countries} landen`;
+  toon(pKaart(gebied), {kaart: true, richting: 'op', led: rgb('#0d8a63')});
+}
+async function kiesGround(i){
+  const g = GH.grounds[i], open = ground !== i; $$('.g-rij').forEach(b => b.setAttribute('aria-pressed', open && +b.dataset.ground === i));
+  rolvak.scrollTo({top: 0, behavior: RUSTIG ? 'auto' : 'smooth'});
+  if (!open) return grounds();
+  ground = i; const k = club(g.c).k;
+  $('#g-kop').textContent = g.n; $('#g-sub').textContent = `Ground ${i + 1}. ${g.x === 1 ? `Eén keer, op ${datum(g.e)}.` : `${g.x} keer, van ${datum(g.e)} tot ${datum(g.z)}.`}`;
+  const inBeeld = gebied === 'nl' ? g.p[0] > ZICHT.nl[0] && g.p[0] < ZICHT.nl[0] + 13.4 && g.p[1] > ZICHT.nl[1] && g.p[1] < ZICHT.nl[1] + 11.6 : g.p[0] > 466;
+  if (inBeeld){ toon(pKaart(gebied, g), {kaart: true, richting: 'toeval', tempo: 1.6, led: rgb('#0d8a63')}); await wacht(1500); }
+  if (ground !== i || hier !== 'grounds') return;
+  kleed(donker(k[0]), k[0], .2); T?.stoot(rgb(k[0]), .8); toon(await pWapen(g.c), {richting: 'midden', led: rgb(k[0])});
+}
+
+function spelers(){
+  const L = GH.spelers;
+  IN.innerHTML = `<div class="namen" id="namen" aria-label="Je vaakst geziene spelers">${L.map((s, i) => `<button data-speler="${i}"><strong>${esc(achternaam(s.n))}</strong><small>${i + 1}. ${esc(s.n)}</small></button>`).join('')}</div>
+    <div class="cijfers" style="--i:1" id="cijfers"></div>
+    <section class="blok" style="--i:2"><h2 class="rand">Alle ${getal(GH.totaal.spelers)} spelers</h2><p class="rand">uit ${Object.keys(GH.landen).length} landen</p>${L.map((s, i) =>
+      `<button class="g-rij" data-speler="${i}">${wapen(s.c)}<span><strong>${esc(s.n)}</strong><small>${landNaam(s.l)}, ${POS[s.pos]}</small></span><b class="num">${s.x}×</b></button>`).join('')}</section>`;
+  const n = $('#namen'); let t;
+  n.onscroll = () => { clearTimeout(t); t = setTimeout(() => { const m = n.scrollLeft + n.clientWidth / 2;
+    const i = [...n.children].reduce((b, x, j, a) => Math.abs(x.offsetLeft + x.offsetWidth / 2 - m) < Math.abs(a[b].offsetLeft + a[b].offsetWidth / 2 - m) ? j : b, 0);
+    if (i !== spelerNr) kiesSpeler(i, true); }, 70); };
+  kiesSpeler(spelerNr);
+}
+async function kiesSpeler(i, rolde){
+  const s = GH.spelers[i], voor = i >= spelerNr, oud = GH.spelers[spelerNr]; spelerNr = i;
+  const n = $('#namen'), el = n.children[i];
+  [...n.children].forEach((b, j) => b.toggleAttribute('aria-current', j === i));
+  if (!rolde){ n.scrollTo({left: el.offsetLeft - (n.clientWidth - el.offsetWidth) / 2, behavior: RUSTIG ? 'auto' : 'smooth'}); rolvak.scrollTo({top: 0, behavior: RUSTIG ? 'auto' : 'smooth'}); }
+  const k = club(s.c).k[0]; kleed(donker(k, .66), k, .14);
+  $('#cijfers').innerHTML = [['x', 'keer gezien'], ['g', 'goals'], ['as', 'assists'], ['min', 'minuten']].map(([v, l]) => `<div><b class="num" data-v="${v}">0</b><span>${l}</span></div>`).join('');
+  $$('#cijfers b').forEach(b => tel(b, s[b.dataset.v], oud === s ? 0 : oud[b.dataset.v], 700));
+  const px = await pGezicht(s); if (spelerNr === i && hier === 'spelers') toon(px, {richting: voor ? 'rechts' : 'links', led: rgb(meng(k, '#ffffff', .2))});
+}
+
+const ALB = ['eredivisie-clubs', 'kkd-clubs', 'pro-league-clubs'];
+function album(){
+  const a = GH.albums.find(x => x.id === albumId), s = GH.albums.find(x => x.id === albumId.replace('clubs', 'stadions'));
+  kleed(NACHT, '#c8ffe0', .1);
+  IN.innerHTML = `<div class="rand"><h1 id="a-kop">${esc(a.g)}</h1><p id="a-sub">${a.x === a.van ? 'Alle clubs gezien.' : `Nog ${a.van - a.x} ${a.van - a.x === 1 ? 'club' : 'clubs'} te gaan.`} Van de ${s.van} stadions was je in ${s.x}.</p></div>
+    <div class="keus" style="--i:1" role="group" aria-label="Album">${ALB.map(i => { const x = GH.albums.find(y => y.id === i); return `<button data-album="${i}" aria-pressed="${i === albumId}">${esc(x.g.replace(/ 20.*/, '').replace('Keuken Kampioen Divisie', 'KKD'))}</button>`; }).join('')}</div>
+    <div class="vakken" style="--i:2">${a.i.map(x => `<button data-club="${x.c}" class="${x.x ? '' : 'mist'}" aria-pressed="false" aria-label="${esc(x.n)}, ${x.x ? x.x + ' keer gezien' : 'nog niet gezien'}">${x.b ? `<img class="wapen" src="${x.b}" alt="">` : `<span class="wapen leeg">${initialen(x.n)}</span>`}</button>`).join('')}</div>
+    <section class="blok" style="--i:3"><h2 class="rand">Alle albums</h2>${GH.albums.filter(x => x.s === 'clubs').map(x => `<div class="g-rij" style="grid-template-columns:1fr auto"><span><strong>${esc(x.g)}</strong></span><b class="num">${x.x}<small>/${x.van}</small></b></div>`).join('')}</section>`;
+  toon(pGetal(`${a.x}/${a.van}`), {richting: 'links', led: rgb('#9dffc6')});
+}
+async function kiesClub(id){
+  const a = GH.albums.find(x => x.id === albumId), x = a.i.find(y => y.c === id), b = $(`[data-club="${id}"]`), open = b.getAttribute('aria-pressed') !== 'true';
+  if (!open) return album();
+  $$('.vakken button').forEach(y => y.setAttribute('aria-pressed', y === b));
+  GH.clubs[id] ??= {n: x.n, x: x.x, b: x.b, k: x.k};
+  $('#a-kop').textContent = x.n; $('#a-sub').textContent = x.x ? `${x.x} keer gezien.` : 'Nog niet gezien. Dit vak is nog grijs.';
+  const k = x.x ? x.k[0] : '#3c4644'; kleed(donker(k), k, .16);
+  if (x.x) T?.golf(0); toon(await pWapen(id, !!x.x), {richting: 'midden', led: rgb(k)});
+}
+
+/* Zo komt een nieuw duel binnen. Alleen een voorbeeld: er wordt niets bewaard. */
+async function straks(){
+  const v = volgende, [k1] = kleuren(v.h, v.a), nr = ++klok; rolvak.scrollTo({top: 0, behavior: RUSTIG ? 'auto' : 'smooth'});
+  meldToast('Voorbeeld. Er is niets toegevoegd.');
+  kleed(donker(k1[0]), k1[0], .3); T?.stoot(rgb(k1[0])); toon(await pDuel(v.h, v.a), {richting: 'midden', led: [1, 1, 1]});
+  await wacht(2100); if (nr !== klok || hier !== 'home') return;
+  kleed(NACHT, '#9dffc6', .1); T?.stoot(rgb('#9dffc6'), 1.3); toon(pGetal(getal(GH.totaal.matches + 1)), {richting: 'links', led: [1, 1, 1]});
+  await wacht(1100); T?.golf(-30); await wacht(900); T?.golf(30);
+  await wacht(2200); if (nr !== klok || hier !== 'home') return;
+  toon(pGetal(getal(GH.totaal[teller])), {richting: 'rechts', led: rgb('#9dffc6')});
+}
+function meldToast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('zien'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('zien'), 2800); }
+
+/* ── Navigatie en tikken ────────────────────────────────────────────── */
+const SCHERM = {home, duel, grounds, spelers, album};
+$('#nav').innerHTML = [['home', 'Home'], ['duel', 'Duels'], ['grounds', 'Grounds'], ['spelers', 'Spelers'], ['album', 'Albums']].map(([k, l]) => `<button data-ga="${k}">${l}<i></i></button>`).join('');
+function ga(s, vanBuiten){
+  if (hier === s && vanBuiten) return;
+  stop(); klok++; hier = s; rolvak.scrollTop = 0;
+  $$('#nav button').forEach(b => b.dataset.ga === s ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  SCHERM[s](); if (!vanBuiten) meld(s);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.ga) ga(d.ga);
+  else if (d.teller){ teller = d.teller; klok++; $$('.tellers button').forEach(x => x.setAttribute('aria-pressed', x === b)); kleed(NACHT, '#c8ffe0', .1); toon(pGetal(getal(GH.totaal[teller])), {richting: 'links', led: rgb('#9dffc6')}); }
+  else if (d.duel){ duelId = +d.duel; if (hier === 'duel'){ rolvak.scrollTo({top: 0, behavior: 'smooth'}); const x = $('.schuif')?.scrollLeft; duel(); if ($('.schuif')) $('.schuif').scrollLeft = x; } else ga('duel'); }
+  else if (b.id === 'speel') speel();
+  else if (b.id === 'straks') straks();
+  else if (b.id === 'komt'){ klok++; const k = kleuren(volgende.h, volgende.a); kleed(donker(k[0][0]), k[0][0], .2); pDuel(volgende.h, volgende.a).then(p => toon(p, {richting: 'midden', led: rgb(k[1][0])})); }
+  else if (d.gebied){ gebied = d.gebied; grounds(); }
+  else if (d.ground) kiesGround(+d.ground);
+  else if (d.speler) kiesSpeler(+d.speler);
+  else if (d.album){ albumId = d.album; album(); }
+  else if (d.club) kiesClub(+d.club);
+});
+IN.addEventListener('pointermove', e => { const s = e.target.closest?.('#stoelen') && document.elementFromPoint(e.clientX, e.clientY); if (s?.dataset?.id && !s.classList.contains('op')) kiesStoel(s.dataset.id); });
+IN.addEventListener('pointerdown', e => { if (e.target.dataset?.id) kiesStoel(e.target.dataset.id); });
+/* Tik op de tribune: een wave, vanaf waar je tikt. */
+$('#stand').addEventListener('click', e => T?.golf((e.clientX / innerWidth - .5) * 64));
+/* De camera leunt mee met de muis en duikt de tribune in als je scrolt. */
+const kx = veer(0, x => T && (T.st.kijkX = x), {stijf: 60, demp: 14}), ky = veer(0, x => T && (T.st.kijkY = x), {stijf: 60, demp: 14});
+addEventListener('pointermove', e => { if (RUSTIG) return; kx.naar(e.clientX / innerWidth - .5); ky.naar(e.clientY / innerHeight - .5); });
+rolvak.addEventListener('scroll', () => { if (!T) return; const p = klem(rolvak.scrollTop / 380, 0, 1); T.st.dicht = p; $('#tribune').style.transform = `translateY(${-rolvak.scrollTop * .32}px)`; T.st.aan = rolvak.scrollTop < 640; }, {passive: true});
+
+document.fonts.load('800 100px Outfit').catch(() => {}).then(() => {
+  toon(pPubliek(), {richting: 'toeval', led: rgb('#0c8a4c')}); setTimeout(() => koppelSchermen(ga), RUSTIG ? 0 : 420);
+});
+window.TIFO = {T, ga};
+}
+</script>
+</body>
+</html>
